@@ -77,7 +77,7 @@ Important:
 - do not use staging for data you expect to preserve between releases
 
 GitHub Actions also deploys staging automatically after the `CI` workflow succeeds for a push to `main`.
-If that staging deploy completes successfully, the production deploy workflow now promotes the same commit automatically.
+Production deploys are manual only through the `Deploy Production` workflow dispatch.
 
 For local/manual staging deploys, provide the deployment coordinates through environment variables:
 

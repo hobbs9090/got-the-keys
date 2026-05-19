@@ -16,9 +16,6 @@ on:
         description: Capistrano deploy root on the Linux host
         required: true
         type: string
-  workflow_run:
-    workflows: ["Deploy Staging"]
-    types: [completed]
 
 permissions:
   actions: read
@@ -30,11 +27,6 @@ concurrency:
 
 jobs:
   deploy:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'workflow_run' &&
-       github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.head_branch == 'main')
     runs-on:
       - self-hosted
       - Linux
@@ -43,32 +35,23 @@ jobs:
     timeout-minutes: 30
     environment:
       name: production
-      url: ${{ format('https://{0}', github.event_name == 'workflow_dispatch' && inputs.app_host || vars.PRODUCTION_APP_HOST) }}
+      url: ${{ format('https://{0}', inputs.app_host) }}
 
     env:
       BUNDLE_PATH: vendor/bundle
       BUNDLE_WITHOUT: "doc staging test"
       DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
       DEPLOY_HOST: ${{ secrets.PRODUCTION_DEPLOY_HOST }}
-      DEPLOY_TO: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_to || secrets.PRODUCTION_DEPLOY_TO }}
+      DEPLOY_TO: ${{ inputs.deploy_to }}
       DEPLOY_REPO_URL: ${{ secrets.PRODUCTION_DEPLOY_REPO_URL || secrets.DEPLOY_REPO_URL }}
       DEPLOY_MIRROR_URL: ${{ secrets.PRODUCTION_DEPLOY_MIRROR_URL }}
-      APP_HOST: ${{ github.event_name == 'workflow_dispatch' && inputs.app_host || secrets.PRODUCTION_APP_HOST }}
+      APP_HOST: ${{ inputs.app_host }}
 
     steps:
       - name: Checkout requested ref
-        if: github.event_name == 'workflow_dispatch'
         uses: actions/checkout@v5
         with:
           ref: ${{ inputs.ref }}
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Checkout staging-tested commit
-        if: github.event_name == 'workflow_run'
-        uses: actions/checkout@v5
-        with:
-          ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
           persist-credentials: false
 
