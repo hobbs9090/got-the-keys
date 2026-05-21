@@ -4,6 +4,11 @@ set -euo pipefail
 repo_root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$repo_root"
 
+if [ -x "bin/activate_shared_ruby" ]; then
+  # shellcheck source=/dev/null
+  source bin/activate_shared_ruby
+fi
+
 if [ ! -x "bin/ensure_spec_changes" ]; then
   echo "Missing executable helper: bin/ensure_spec_changes" >&2
   exit 1

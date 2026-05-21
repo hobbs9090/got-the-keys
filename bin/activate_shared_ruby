@@ -3,17 +3,34 @@ set -euo pipefail
 
 ROOT_DIR="${ROOT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 SHARED_RUBY_VERSION="${SHARED_RUBY_VERSION:-$(tr -d '[:space:]' < "$ROOT_DIR/.ruby-version")}"
+SHARED_RUBY_VERSION="${SHARED_RUBY_VERSION#ruby-}"
 RBENV_ROOT="${RBENV_ROOT:-$HOME/.rbenv}"
 DEFAULT_SHARED_RUBY_BIN="$RBENV_ROOT/versions/$SHARED_RUBY_VERSION/bin"
 SHARED_RUBY_BIN="${SHARED_RUBY_BIN:-$DEFAULT_SHARED_RUBY_BIN}"
 
-if [ -x "$RBENV_ROOT/bin/rbenv" ]; then
+for homebrew_bin in /opt/homebrew/bin /usr/local/bin; do
+  if [ -d "$homebrew_bin" ]; then
+    export PATH="$homebrew_bin:$PATH"
+  fi
+done
+
+if command -v rbenv >/dev/null 2>&1; then
   export RBENV_ROOT
   export PATH="$RBENV_ROOT/bin:$RBENV_ROOT/shims:$PATH"
-  eval "$("$RBENV_ROOT/bin/rbenv" init - bash)"
+  eval "$(rbenv init - bash)"
+
+  if ! rbenv versions --bare | grep -qx "$SHARED_RUBY_VERSION"; then
+    rbenv install "$SHARED_RUBY_VERSION"
+  fi
+
   rbenv shell "$SHARED_RUBY_VERSION"
 elif [ -x "$SHARED_RUBY_BIN/ruby" ]; then
   export PATH="$SHARED_RUBY_BIN:$PATH"
 fi
 
 hash -r
+
+if ! ruby -e "exit RUBY_VERSION == '$SHARED_RUBY_VERSION' ? 0 : 1" >/dev/null 2>&1; then
+  echo "Ruby $SHARED_RUBY_VERSION is required, but $(ruby -v 2>/dev/null || echo 'ruby was not found') is active." >&2
+  exit 1
+fi
