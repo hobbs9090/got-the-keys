@@ -31,7 +31,7 @@ jobs:
       - self-hosted
       - Linux
       - X64
-      - lightsail-production
+      - got-the-keys-production-deploy
     timeout-minutes: 30
     environment:
       name: production
