@@ -42,7 +42,7 @@ Typical stage defaults:
   - same overall host path
   - `APP_HOST=********` by default
   - `PUBLIC_INDEXING_ENABLED=true` by default
-  - `DEPLOY_TO` must be set
+  - `DEPLOY_TO` is supplied from the production deploy secret
 
 ## Capistrano Release Flow
 
@@ -105,7 +105,7 @@ PUBLIC_INDEXING_ENABLED=true \
 bin/deploy_production
 ```
 
-Manual production deploys are still available through the `Deploy Production` workflow dispatch when you need to promote a specific ref or override the default host or deploy path.
+Production deploys are manual only through the `Deploy Production` workflow dispatch. Select the branch or tag in the GitHub Actions run picker, then choose whether to reseed demo data after the deploy.
 
 ## GitHub Actions Deploy Configuration
 
@@ -131,19 +131,18 @@ Required production repository secrets:
 - `PRODUCTION_DEPLOY_HOST`
 - `PRODUCTION_DEPLOY_TO`
 - `PRODUCTION_DEPLOY_MIRROR_URL`
-- `PRODUCTION_APP_HOST`
 - `DEVISE_SECRET_KEY`
 - `SECRET_KEY_BASE`
 
-Required repository variables:
+Repository variables:
 
 - `STAGING_APP_HOST`
-- `PRODUCTION_APP_HOST`
+- `PRODUCTION_APP_HOST` when the production hostname differs from `gotthekeys.uk`
 - `SENTRY_ENVIRONMENT` when the Sentry environment name should differ from the deploy target or Rails environment
 - `SENTRY_RELEASE` when the generated `got-the-keys@<version>+<build-sha>` release name should be overridden
 - `SENTRY_TRACES_SAMPLE_RATE` when the default `0.05` trace sampling rate should be overridden
 
-The staging and production workflows use the secret-backed `APP_HOST` value for the actual deploy and health checks. The same hostname is also stored as a repository variable only so GitHub can render the environment URL without exposing the rest of the deploy coordinates.
+The staging workflow uses the secret-backed `STAGING_APP_HOST` value for the actual deploy and health checks. The production workflow uses `PRODUCTION_APP_HOST` from repository variables, defaulting to `gotthekeys.uk` when it is not set. Deploy host, user, mirror, and deploy-root coordinates stay in repository secrets.
 
 Production database settings are optional when the target host uses local Postgres socket defaults. If discrete or URL-based production database settings are needed, set either:
 

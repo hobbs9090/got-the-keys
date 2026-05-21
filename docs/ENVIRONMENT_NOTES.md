@@ -88,14 +88,14 @@ Repository secrets hold the actual deployment coordinates:
 
 - shared: `DEPLOY_USER`, `DEPLOY_REPO_URL`, optional `DEPLOY_HOST_KEY`, `ACCEPTANCE_REPO_DISPATCH_TOKEN`
 - staging: `STAGING_DEPLOY_HOST`, `STAGING_DEPLOY_TO`, `STAGING_DEPLOY_MIRROR_URL`, `STAGING_APP_HOST=staging.gotthekeys.uk`
-- production: `PRODUCTION_DEPLOY_HOST`, `PRODUCTION_DEPLOY_TO`, `PRODUCTION_DEPLOY_MIRROR_URL`, `PRODUCTION_APP_HOST`, `SECRET_KEY_BASE`, `DEVISE_SECRET_KEY`
+- production: `PRODUCTION_DEPLOY_HOST`, `PRODUCTION_DEPLOY_TO`, `PRODUCTION_DEPLOY_MIRROR_URL`, `SECRET_KEY_BASE`, `DEVISE_SECRET_KEY`
 
 Repository variables hold only the GitHub environment URL hostnames:
 
 - `STAGING_APP_HOST=staging.gotthekeys.uk`
-- `PRODUCTION_APP_HOST`
+- `PRODUCTION_APP_HOST` when the production hostname differs from `gotthekeys.uk`
 
-The workflow deploy steps use the secret-backed values. The variables exist so GitHub can display environment URLs without putting host/path/user details into the public repo.
+The staging deploy step uses the secret-backed hostname. The production deploy step uses `PRODUCTION_APP_HOST` from repository variables, matching the public hostname shown in the GitHub environment URL.
 
 ## SEO Indexing Defaults
 

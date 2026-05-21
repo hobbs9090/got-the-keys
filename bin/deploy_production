@@ -15,6 +15,7 @@ APP_HOST="${APP_HOST:?APP_HOST must be set for production deploys}"
 DEPLOY_REPO_URL="${DEPLOY_REPO_URL:?DEPLOY_REPO_URL must be set for production deploys}"
 DEPLOY_MIRROR_URL="${DEPLOY_MIRROR_URL:?DEPLOY_MIRROR_URL must be set for production deploys}"
 DEPLOY_MIRROR_REMOTE="${DEPLOY_MIRROR_REMOTE:-deploy-mirror}"
+RESEED_PRODUCTION_DATA="${RESEED_PRODUCTION_DATA:-false}"
 
 echo "Deploying ${DEPLOY_SHA} via ${DEPLOY_MIRROR_URL}"
 ruby -v
@@ -36,3 +37,6 @@ export APP_BUILD_NUMBER="${APP_BUILD_NUMBER:-}"
 
 bundle exec cap production deploy:check
 bundle exec cap production deploy
+if [ "$RESEED_PRODUCTION_DATA" = "true" ]; then
+  bundle exec cap production deploy:seed
+fi

@@ -1,21 +1,14 @@
 name: Deploy Production
+run-name: Deploy production from ${{ github.ref_name }}
 
 on:
   workflow_dispatch:
     inputs:
-      ref:
-        description: Git ref or commit SHA to deploy
+      reseed_data:
+        description: Reseed demo data after production deploy
         required: true
-        default: main
-        type: string
-      app_host:
-        description: Public hostname for the production app
-        required: true
-        type: string
-      deploy_to:
-        description: Capistrano deploy root on the Linux host
-        required: true
-        type: string
+        type: boolean
+        default: false
 
 permissions:
   actions: read
@@ -35,23 +28,22 @@ jobs:
     timeout-minutes: 30
     environment:
       name: production
-      url: ${{ format('https://{0}', inputs.app_host) }}
+      url: ${{ format('https://{0}', vars.PRODUCTION_APP_HOST || 'gotthekeys.uk') }}
 
     env:
       BUNDLE_PATH: vendor/bundle
       BUNDLE_WITHOUT: "doc staging test"
       DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
       DEPLOY_HOST: ${{ secrets.PRODUCTION_DEPLOY_HOST }}
-      DEPLOY_TO: ${{ inputs.deploy_to }}
+      DEPLOY_TO: ${{ secrets.PRODUCTION_DEPLOY_TO }}
       DEPLOY_REPO_URL: ${{ secrets.PRODUCTION_DEPLOY_REPO_URL || secrets.DEPLOY_REPO_URL }}
       DEPLOY_MIRROR_URL: ${{ secrets.PRODUCTION_DEPLOY_MIRROR_URL }}
-      APP_HOST: ${{ inputs.app_host }}
+      APP_HOST: ${{ vars.PRODUCTION_APP_HOST || 'gotthekeys.uk' }}
 
     steps:
-      - name: Checkout requested ref
+      - name: Checkout code
         uses: actions/checkout@v5
         with:
-          ref: ${{ inputs.ref }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -216,6 +208,7 @@ jobs:
           SENTRY_ENVIRONMENT: ${{ vars.SENTRY_ENVIRONMENT }}
           SENTRY_RELEASE: ${{ vars.SENTRY_RELEASE }}
           SENTRY_TRACES_SAMPLE_RATE: ${{ vars.SENTRY_TRACES_SAMPLE_RATE }}
+          RESEED_PRODUCTION_DATA: ${{ inputs.reseed_data && 'true' || 'false' }}
         run: bin/deploy_production
 
       - name: Health check production deployment

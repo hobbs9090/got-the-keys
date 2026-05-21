@@ -64,12 +64,11 @@ Production and staging automation should be checked for:
   - `PRODUCTION_DEPLOY_HOST`
   - `PRODUCTION_DEPLOY_TO`
   - `PRODUCTION_DEPLOY_MIRROR_URL`
-  - `PRODUCTION_APP_HOST`
   - `DEVISE_SECRET_KEY`
   - `SECRET_KEY_BASE`
 - environment URL variables:
   - `STAGING_APP_HOST=staging.gotthekeys.uk`
-  - `PRODUCTION_APP_HOST`
+  - `PRODUCTION_APP_HOST` if production should not use `gotthekeys.uk`
 - database secrets where the target host does not rely on local defaults
 - mailer secrets where SMTP is enabled
 - Sentry variables where monitoring is enabled: `SENTRY_ENVIRONMENT`, `SENTRY_TRACES_SAMPLE_RATE`
