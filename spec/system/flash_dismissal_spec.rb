@@ -48,7 +48,7 @@ RSpec.describe "Flash dismissal", type: :system, js: true do
 
     fill_in "user_email", with: user.email
     fill_in "user_password", with: "changeme123"
-    click_button "Sign in"
+    find('[data-testid="sign-in-submit"]').click
 
     visit new_language_path(language: "en", return_to: root_path)
 
