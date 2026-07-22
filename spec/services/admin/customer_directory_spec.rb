@@ -16,7 +16,7 @@ RSpec.describe Admin::CustomerDirectory do
 
     it "filters by search query against email, name, and phone" do
       FactoryBot.create(:appointment, :pending, property:, customer_name: "Alex Buyer", customer_email: "alex@example.com", customer_phone: "07700 900001")
-      FactoryBot.create(:appointment, :pending, property:, customer_name: "Taylor Stone", customer_email: "taylor@example.com", customer_phone: "07700 900002")
+      FactoryBot.create(:appointment, :pending, property:, customer_name: "Taylor Stone", customer_email: "taylor@example.com", customer_phone: "07700 900002", skip_slot_validation: true)
 
       results = described_class.new(query: "alex").grouped_customers
       expect(results.map(&:customer_email)).to eq(["alex@example.com"])

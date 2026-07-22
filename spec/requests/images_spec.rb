@@ -40,4 +40,34 @@ RSpec.describe "Images", type: :request do
 
     expect(response).to have_http_status(:not_found)
   end
+
+  it "does not expose photos belonging to draft properties" do
+    draft_property = create(:property, :draft)
+    photo = create(:photo, property: draft_property, image_filename: "/uploads/property_photos/#{draft_property.id}/123/front.jpeg")
+    image_path = Rails.root.join("tmp", "uploads", "property_photos", draft_property.id.to_s, "123", "front.jpeg")
+    FileUtils.mkdir_p(image_path.dirname)
+    File.binwrite(image_path, "private-jpeg-bytes")
+
+    get photo_image_path(photo)
+
+    expect(response).to have_http_status(:not_found)
+  ensure
+    FileUtils.rm_rf(Rails.root.join("tmp", "uploads", "property_photos", draft_property.id.to_s)) if draft_property
+  end
+
+  it "allows the owner to view a draft property photo" do
+    draft_property = create(:property, :draft)
+    photo = create(:photo, property: draft_property, image_filename: "/uploads/property_photos/#{draft_property.id}/123/front.jpeg")
+    image_path = Rails.root.join("tmp", "uploads", "property_photos", draft_property.id.to_s, "123", "front.jpeg")
+    FileUtils.mkdir_p(image_path.dirname)
+    File.binwrite(image_path, "private-jpeg-bytes")
+    sign_in draft_property.user
+
+    get photo_image_path(photo)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to eq("private-jpeg-bytes")
+  ensure
+    FileUtils.rm_rf(Rails.root.join("tmp", "uploads", "property_photos", draft_property.id.to_s)) if draft_property
+  end
 end

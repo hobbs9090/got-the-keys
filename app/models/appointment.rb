@@ -48,7 +48,9 @@ class Appointment < ApplicationRecord
   scope :recent_first, -> { order(scheduled_at: :desc, created_at: :desc) }
   scope :upcoming, -> { where("scheduled_at >= ?", Time.current).chronological }
   scope :pending_action, -> { where(status: %w[pending rescheduled]).chronological }
-  scope :blocking, -> { where(status: %w[confirmed rescheduled]) }
+  scope :blocking, -> { where(status: ACTIVE_STATUSES) }
+
+  before_save :recheck_slot_under_property_lock, if: :needs_slot_validation?
 
   after_create_commit :record_creation_event
   after_create_commit :send_creation_notification
@@ -188,6 +190,20 @@ class Appointment < ApplicationRecord
     return if availability.slot_available?(scheduled_at, duration_minutes:, excluding_appointment: self)
 
     errors.add(:scheduled_at, I18n.t("ui.appointments.validation.slot_unavailable"))
+  end
+
+  # Model validation alone is vulnerable to two requests validating before
+  # either one commits. Lock the shared property row and repeat the capacity
+  # check immediately before writing; PostgreSQL holds this lock until the
+  # surrounding save transaction commits.
+  def recheck_slot_under_property_lock
+    property.with_lock do
+      availability = AppointmentAvailability.new(property: property)
+      next if availability.slot_available?(scheduled_at, duration_minutes:, excluding_appointment: self)
+
+      errors.add(:scheduled_at, I18n.t("ui.appointments.validation.slot_unavailable")) if errors[:scheduled_at].empty?
+      throw(:abort)
+    end
   end
 
   def past_only_statuses_require_elapsed_slot

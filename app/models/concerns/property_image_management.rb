@@ -69,10 +69,11 @@ module PropertyImageManagement
   def uploaded_image_absolute_path(path)
     return if path.blank? || !uploaded_property_image_path?(path)
 
-    candidate = image_upload_root.join(path.delete_prefix("/uploads/"))
-    return unless candidate.expand_path.to_s.start_with?(image_upload_root.expand_path.to_s)
-
-    candidate
+    UploadPathSafety.confined_path(
+      root: image_upload_root.join("property_images"),
+      relative_path: path.delete_prefix(UPLOADED_IMAGE_PREFIX),
+      must_exist: true
+    )
   end
 
   def purge_uploaded_image(path)

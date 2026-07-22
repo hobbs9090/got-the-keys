@@ -13,7 +13,7 @@ RSpec.describe "Api::V1::Appointments", type: :request do
   describe "GET /api/v1/appointments" do
     it "returns only the user's appointments" do
       mine  = my_appointment
-      _theirs = create(:appointment, property: property)
+      _theirs = create(:appointment, property: property, skip_slot_validation: true)
 
       get "/api/v1/appointments", headers: api_auth_headers(user)
 
@@ -24,7 +24,7 @@ RSpec.describe "Api::V1::Appointments", type: :request do
 
     it "filters by status" do
       pending  = my_appointment(:pending)
-      _confirmed = my_appointment(:confirmed, requested_hour: 11)
+      _confirmed = my_appointment(:confirmed, requested_hour: 11, skip_slot_validation: true)
 
       get "/api/v1/appointments", params: { status: "pending" }, headers: api_auth_headers(user)
 

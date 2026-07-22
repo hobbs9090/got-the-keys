@@ -7,6 +7,10 @@ RSpec.describe "POST /api/v1/auth/refresh", type: :request do
   it "rotates the refresh token and issues a new access token" do
     original_refresh = tokens[:refresh_token]
 
+    expect(ApiRefreshToken).to receive(:find_by_presented)
+      .with(original_refresh, lock: true)
+      .and_call_original
+
     post "/api/v1/auth/refresh",
          params: { refresh_token: original_refresh }.to_json,
          headers: api_json_headers

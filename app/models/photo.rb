@@ -12,6 +12,7 @@ class Photo < ApplicationRecord
   validates :image_filename, presence: true
   validates :position, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validate :image_upload_is_supported
+  validate :image_filename_is_safe
 
   scope :ordered, -> { order(primary: :desc, position: :asc, id: :asc) }
 
@@ -36,6 +37,15 @@ class Photo < ApplicationRecord
     return if extension.in?(IMAGE_UPLOAD_EXTENSIONS) && (content_type.blank? || content_type.in?(IMAGE_UPLOAD_CONTENT_TYPES))
 
     errors.add(:image_upload, I18n.t("ui.properties.validation.image_upload", default: "must be a JPG or JPEG image"))
+  end
+
+  def image_filename_is_safe
+    value = image_filename.to_s
+    relative_path = value.delete_prefix(UPLOADED_IMAGE_PREFIX) if value.start_with?(UPLOADED_IMAGE_PREFIX)
+    relative_path ||= value
+    return if UploadPathSafety.safe_relative_path?(relative_path)
+
+    errors.add(:image_filename, :invalid)
   end
 
   def persist_image_upload!
@@ -82,7 +92,11 @@ class Photo < ApplicationRecord
   def uploaded_image_absolute_path(path)
     return if path.blank? || !uploaded_photo_image_path?(path)
 
-    image_upload_root.join(path.delete_prefix("/uploads/"))
+    UploadPathSafety.confined_path(
+      root: image_upload_root.join("property_photos"),
+      relative_path: path.delete_prefix(UPLOADED_IMAGE_PREFIX),
+      must_exist: true
+    )
   end
 
   def purge_uploaded_image(path)

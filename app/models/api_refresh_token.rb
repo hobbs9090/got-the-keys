@@ -33,14 +33,16 @@ class ApiRefreshToken < ApplicationRecord
     end
 
     # Look up a refresh token from the opaque presented value.
-    def find_by_presented(presented)
+    def find_by_presented(presented, lock: false)
       return nil if presented.blank?
 
       _prefix, id_segment, raw = presented.split(/[._]/, 3) if presented.start_with?("rt_")
       return nil if raw.blank? || id_segment.blank?
 
-      record = active.find_by(id: id_segment)
-      return nil if record.blank?
+      relation = all
+      relation = relation.lock if lock
+      record = relation.find_by(id: id_segment)
+      return nil if record.blank? || !record.active?
 
       ActiveSupport::SecurityUtils.secure_compare(record.token_digest, digest_for(raw)) ? record : nil
     end

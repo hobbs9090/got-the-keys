@@ -16,17 +16,12 @@ module Api
             )
           end
 
-          token = ApiRefreshToken.find_by_presented(presented)
-
-          if token.nil?
-            handle_potential_reuse(presented)
-            return render_unauthenticated(
-              code:    "refresh_invalid",
-              message: I18n.t("api.errors.refresh_invalid", default: "Refresh token is invalid or has expired.")
-            )
-          end
+          response_payload = nil
 
           ActiveRecord::Base.transaction do
+            token = ApiRefreshToken.find_by_presented(presented, lock: true)
+            next if token.nil?
+
             token.revoke!(reason: "rotation")
 
             # Rotate: issue a new refresh token tied to the same device, plus a
@@ -41,13 +36,23 @@ module Api
             )
             access_token, _payload = JwtTokenIssuer.issue(token.user)
 
-            render json: {
+            response_payload = {
               access_token:  access_token,
               refresh_token: refresh_plain,
               token_type:    "Bearer",
               expires_in:    JwtTokenIssuer.expires_in
-            }, status: :ok
+            }
           end
+
+          if response_payload.nil?
+            handle_potential_reuse(presented)
+            return render_unauthenticated(
+              code:    "refresh_invalid",
+              message: I18n.t("api.errors.refresh_invalid", default: "Refresh token is invalid or has expired.")
+            )
+          end
+
+          render json: response_payload, status: :ok
         end
 
         private

@@ -70,6 +70,30 @@ RSpec.describe Appointment do
     expect(overlapping.errors[:scheduled_at]).to include("is not available because it conflicts with another appointment or falls outside the booking rules")
   end
 
+  it "treats pending appointments as blocking capacity" do
+    slot = next_booking_slot(hour: 11)
+    FactoryBot.create(:appointment, :pending, property:, requested_time: slot, scheduled_at: slot)
+
+    overlapping = FactoryBot.build(
+      :appointment,
+      :pending,
+      property:,
+      requested_time: slot,
+      scheduled_at: slot
+    )
+
+    expect(overlapping).not_to be_valid
+    expect(overlapping.errors[:scheduled_at]).to include("is not available because it conflicts with another appointment or falls outside the booking rules")
+  end
+
+  it "rechecks capacity while holding the property lock before saving" do
+    appointment = FactoryBot.build(:appointment, property:, requested_time: next_booking_slot, scheduled_at: next_booking_slot)
+
+    expect(property).to receive(:with_lock).and_call_original
+
+    expect(appointment.save).to be(true)
+  end
+
   it "creates a status event when the appointment is updated" do
     slot = next_booking_slot(hour: 12)
     appointment = FactoryBot.create(
@@ -298,8 +322,8 @@ RSpec.describe Appointment do
       customer_name: matched_user.full_name,
       customer_email: "zoe.bates@older.example",
       customer_phone: matched_user.mobile_number,
-      requested_time: next_booking_slot(hour: 11),
-      scheduled_at: next_booking_slot(hour: 11)
+      requested_time: next_booking_slot(hour: 12),
+      scheduled_at: next_booking_slot(hour: 12)
     )
 
     expect(primary.display_customer_email).to eq(matched_user.email)

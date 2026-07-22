@@ -12,6 +12,7 @@ class FloorPlan < ApplicationRecord
   validates :floor_plans, presence: true
   validates :position, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validate :floor_plan_upload_is_supported
+  validate :stored_file_path_is_safe
 
   scope :ordered, -> { order(:position, :id) }
 
@@ -35,6 +36,15 @@ class FloorPlan < ApplicationRecord
     return if extension.in?(FILE_UPLOAD_EXTENSIONS) && (content_type.blank? || content_type.in?(FILE_UPLOAD_CONTENT_TYPES))
 
     errors.add(:floor_plan_upload, I18n.t("ui.floor_plans.validation.upload", default: "must be a PDF or image file"))
+  end
+
+  def stored_file_path_is_safe
+    value = floor_plans.to_s
+    relative_path = value.delete_prefix(UPLOADED_FILE_PREFIX) if value.start_with?(UPLOADED_FILE_PREFIX)
+    relative_path ||= value
+    return if UploadPathSafety.safe_relative_path?(relative_path)
+
+    errors.add(:floor_plans, :invalid)
   end
 
   def persist_floor_plan_upload!
@@ -77,7 +87,11 @@ class FloorPlan < ApplicationRecord
   def uploaded_file_absolute_path(path)
     return if path.blank? || !uploaded_floor_plan_path?(path)
 
-    upload_root.join(path.delete_prefix("/uploads/"))
+    UploadPathSafety.confined_path(
+      root: upload_root.join("property_floor_plans"),
+      relative_path: path.delete_prefix(UPLOADED_FILE_PREFIX),
+      must_exist: true
+    )
   end
 
   def purge_uploaded_file(path)

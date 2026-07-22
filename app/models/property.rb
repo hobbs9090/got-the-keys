@@ -191,6 +191,10 @@ class Property < ApplicationRecord
       listings = listings.where('bedrooms >= ?', filters[:min_bedrooms].to_i) if filters[:min_bedrooms].present?
       listings = listings.where('asking_price >= ?', filters[:min_price].to_i) if filters[:min_price].present?
       listings = listings.where('asking_price <= ?', filters[:max_price].to_i) if filters[:max_price].present?
+      listings = listings.where(property_type: filters[:property_type]) if filters[:property_type].present?
+      if filters[:featured].present?
+        listings = listings.where(featured: ActiveModel::Type::Boolean.new.cast(filters[:featured]))
+      end
       if filters[:town_city].present?
         listings = listings.where("LOWER(town_city) = ?", filters[:town_city].to_s.downcase)
       end

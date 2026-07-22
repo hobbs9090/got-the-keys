@@ -26,6 +26,7 @@ RSpec.describe "Admin customers", type: :request do
       :appointment,
       :pending,
       property: property,
+      skip_slot_validation: true,
       customer_name: "Taylor Stone",
       customer_email: "taylor.stone@example.com",
       customer_phone: "07700 930011"
@@ -64,6 +65,7 @@ RSpec.describe "Admin customers", type: :request do
       :appointment,
       :confirmed,
       property: property,
+      skip_slot_validation: true,
       customer_name: "Alex Buyer",
       customer_email: "alex.buyer@example.com",
       customer_phone: "07700 930010"
@@ -100,6 +102,7 @@ RSpec.describe "Admin customers", type: :request do
       :appointment,
       :pending,
       property: property,
+      skip_slot_validation: true,
       customer_name: "Taylor Stone",
       customer_email: "taylor.stone@example.com",
       customer_phone: "07700 930011"
@@ -130,6 +133,7 @@ RSpec.describe "Admin customers", type: :request do
       :appointment,
       :pending,
       property: property,
+      skip_slot_validation: true,
       customer_name: "Taylor Stone",
       customer_email: "taylor.stone@example.com",
       customer_phone: "07700 930011"
@@ -156,6 +160,7 @@ RSpec.describe "Admin customers", type: :request do
       :appointment,
       :pending,
       property: property,
+      skip_slot_validation: true,
       customer_name: "Taylor Stone",
       customer_email: "taylor.stone@example.com",
       customer_phone: "07700 930011"

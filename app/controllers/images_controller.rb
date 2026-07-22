@@ -21,6 +21,8 @@ class ImagesController < ActionController::Base
 
   def show
     photo  = Photo.find(params[:id])
+    return head :not_found unless photo_visible_to_request?(photo)
+
     source = source_path(photo)
     return head :not_found unless source&.exist?
 
@@ -47,7 +49,11 @@ class ImagesController < ActionController::Base
     filename = photo.image_filename.to_s
     return nil unless filename.start_with?(Photo::UPLOADED_IMAGE_PREFIX)
 
-    upload_root.join(filename.delete_prefix("/uploads/"))
+    UploadPathSafety.confined_path(
+      root: upload_root.join("property_photos"),
+      relative_path: filename.delete_prefix(Photo::UPLOADED_IMAGE_PREFIX),
+      must_exist: true
+    )
   end
 
   def resized_path(photo_id, source, width)
@@ -73,8 +79,12 @@ class ImagesController < ActionController::Base
   end
 
   def confined_to_upload_root?(path)
-    path.to_s.start_with?(upload_root.realpath.to_s)
-  rescue Errno::ENOENT
+    UploadPathSafety.confined_path(
+      root: upload_root,
+      relative_path: path.relative_path_from(upload_root),
+      must_exist: true
+    ).present?
+  rescue ArgumentError
     false
   end
 
@@ -91,6 +101,10 @@ class ImagesController < ActionController::Base
     return nil if raw <= 0
 
     ALLOWED_WIDTHS.min_by { |w| (w - raw).abs }
+  end
+
+  def photo_visible_to_request?(photo)
+    photo.property.publicly_visible? || current_user&.id == photo.property.user_id || current_admin.present?
   end
 
   def mime_for(path)

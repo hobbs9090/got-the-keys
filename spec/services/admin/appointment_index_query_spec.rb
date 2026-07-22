@@ -102,6 +102,7 @@ RSpec.describe Admin::AppointmentIndexQuery do
       :appointment,
       :rescheduled,
       property: primary_property,
+      skip_slot_validation: true,
       requested_time: booking_time(2026, 4, 3, 11, 0),
       scheduled_at: booking_time(2026, 4, 3, 11, 0)
     )
@@ -134,6 +135,7 @@ RSpec.describe Admin::AppointmentIndexQuery do
     same_time_later_created = FactoryBot.create(
       :appointment,
       property: primary_property,
+      skip_slot_validation: true,
       requested_time: booking_time(2026, 4, 2, 10, 0),
       scheduled_at: booking_time(2026, 4, 2, 10, 0)
     )

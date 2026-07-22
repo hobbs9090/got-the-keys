@@ -30,6 +30,24 @@ RSpec.describe "Api::V1::Properties", type: :request do
       expect(ids).not_to include(visible.id, other.id)
     end
 
+    it "filters by property_type" do
+      flat = create(:property, listing_state: "published", property_type: "Flat")
+
+      get "/api/v1/properties", params: { property_type: "Flat" }
+
+      ids = json_body["data"].map { |row| row["id"] }
+      expect(ids).to eq([flat.id])
+    end
+
+    it "filters by featured state" do
+      featured = create(:property, :featured, listing_state: "published")
+
+      get "/api/v1/properties", params: { featured: "true" }
+
+      ids = json_body["data"].map { |row| row["id"] }
+      expect(ids).to eq([featured.id])
+    end
+
     it "caps per_page at 50" do
       get "/api/v1/properties", params: { per_page: 9999 }
       expect(json_body["meta"]["per_page"]).to eq(50)

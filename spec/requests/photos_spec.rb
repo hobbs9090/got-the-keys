@@ -4,6 +4,12 @@ RSpec.describe "Photos", type: :request do
   let(:property) { FactoryBot.create(:property, address_line_1: "10 Willow Lane") }
   let(:owner) { property.user }
 
+  it "requires authentication for the photo management page" do
+    get property_photos_path(property)
+
+    expect(response).to redirect_to(new_user_session_path)
+  end
+
   it "prefills the first photo form as the primary image" do
     sign_in owner
 

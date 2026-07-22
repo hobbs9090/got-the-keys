@@ -6,9 +6,9 @@
       "check_name": "SendFile",
       "message": "Model attribute used in file name",
       "file": "app/controllers/images_controller.rb",
-      "line": 33,
+      "line": 35,
       "confidence": "Weak",
-      "note": "False positive: source_path validates the UPLOADED_IMAGE_PREFIX and confined_to_upload_root? verifies the resolved path stays within upload_root via realpath before send_file is called."
+      "note": "False positive: UploadPathSafety.confined_path canonicalizes the candidate, enforces a path-component boundary, and verifies the existing target with realpath to prevent traversal and symlink escapes before send_file. Regression coverage also exercises corrupted stored paths."
     },
     {
       "fingerprint": "affacb0df5be47c6fc2c10a214e96fd62bfeba9c38358689fc67c75edfd36b35",

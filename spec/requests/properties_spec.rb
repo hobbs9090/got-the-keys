@@ -1161,6 +1161,8 @@ describe "Properties" do
 
   describe "GET /properties/1/photos" do
     it "should retrieve page" do
+      sign_in user
+
       get property_photos_path(property)
 
       expect(response).to have_http_status(:ok)
