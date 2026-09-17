@@ -28,8 +28,8 @@
 
       <div class="auth-form__stack">
         <div>
-          <%= f.label :email, nil, **form_label_options(resource, :email) %>
-          <%= f.email_field :email, autofocus: true, required: true, autocomplete: "email", **form_control_options(resource, :email) %>
+          <%= f.label :email, required_label(devise_label_text(resource, :email)), **form_label_options(resource, :email) %>
+          <%= f.email_field :email, required: true, autocomplete: "email", **form_control_options(resource, :email) %>
           <%= field_error_messages(resource, :email) %>
         </div>
       </div>

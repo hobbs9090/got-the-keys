@@ -1,0 +1,7 @@
+<%= t("gotthekeys.gotthekeys", default: "GotTheKeys") %>
+<% if message.subject.present? %>
+<%= message.subject %>
+<%= "=" * message.subject.length %>
+<% end %>
+
+<%= yield %>

@@ -1,0 +1,26 @@
+<% audit_date = Date.new(2026, 9, 17) %>
+<section class="page-section legal-page" aria-labelledby="accessibility-title" data-testid="accessibility-statement">
+  <div class="section-heading">
+    <div>
+      <h1 id="accessibility-title"><%= t("ui.accessibility.title") %></h1>
+    </div>
+  </div>
+
+  <p class="lead"><%= t("ui.accessibility.intro") %></p>
+
+  <h2><%= t("ui.accessibility.what_we_do_title") %></h2>
+  <ul>
+    <% %w[keyboard screen_readers contrast motion zoom language].each do |item| %>
+      <li><%= t("ui.accessibility.what_we_do_items.#{item}") %></li>
+    <% end %>
+  </ul>
+
+  <h2><%= t("ui.accessibility.known_issues_title") %></h2>
+  <p><%= t("ui.accessibility.known_issues_body") %></p>
+
+  <h2><%= t("ui.accessibility.feedback_title") %></h2>
+  <p><%= t("ui.accessibility.feedback_body_html", contact_path: contact_us_path) %></p>
+
+  <h2><%= t("ui.accessibility.status_title") %></h2>
+  <p><%= t("ui.accessibility.status_body", date: l(audit_date, format: :long)) %></p>
+</section>

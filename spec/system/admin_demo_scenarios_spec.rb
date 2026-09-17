@@ -7,6 +7,7 @@ RSpec.describe "Admin demo scenarios", type: :system do
     fill_in "admin_email", with: email
     fill_in "admin_password", with: password
     click_button "Sign in"
+    expect(page).to have_css('[data-testid="flash-stack"]', wait: 5) # wait for the sign-in redirect before navigating on
     visit admin_demo_scenarios_path
   end
 

@@ -268,9 +268,9 @@ html[data-theme="dark"] .marketing-wordmark-stack--theme-aware .marketing-wordma
   letter-spacing: 0;
   line-height: 1;
   justify-content: center;
-  min-height: 1.48rem;
-  min-width: 1.48rem;
-  padding: 0.22rem;
+  min-height: 1.75rem;
+  min-width: 1.75rem;
+  padding: 0.3rem;
   text-align: center;
   white-space: nowrap;
   transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
@@ -280,7 +280,6 @@ html[data-theme="dark"] .marketing-wordmark-stack--theme-aware .marketing-wordma
 .theme-toggle__option:focus-visible {
   background: color-mix(in srgb, var(--color-heading) 6%, transparent);
   color: var(--color-heading);
-  outline: none;
 }
 
 .theme-toggle__option.is-active {
@@ -361,7 +360,6 @@ html[data-theme="dark"] .marketing-wordmark-stack--theme-aware .marketing-wordma
   background: var(--color-header-chip-hover);
   border-color: rgba(20, 87, 214, 0.16);
   color: var(--color-primary-strong);
-  outline: none;
 }
 
 .language-dropdown__summary::after {
@@ -379,7 +377,7 @@ html[data-theme="dark"] .marketing-wordmark-stack--theme-aware .marketing-wordma
   color: var(--color-header-chip-text);
   display: inline-flex;
   gap: 0.35rem;
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -446,7 +444,6 @@ html[data-theme="dark"] .marketing-wordmark-stack--theme-aware .marketing-wordma
 .language-dropdown__option.is-active {
   background: rgba(20, 87, 214, 0.08);
   color: var(--color-primary-strong);
-  outline: none;
 }
 
 .language-dropdown__option.is-active {

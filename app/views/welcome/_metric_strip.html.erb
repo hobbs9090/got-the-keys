@@ -1,8 +1,11 @@
-<section class="metric-strip">
-  <% metrics.each do |label, value| %>
-    <article class="metric-card">
-      <strong><%= number_with_delimiter(value, delimiter: ",") %></strong>
-      <span><%= t("ui.welcome.metric_labels.#{label}") %></span>
-    </article>
-  <% end %>
+<section aria-labelledby="site-metrics-title">
+  <h2 id="site-metrics-title" class="show-for-sr"><%= t("ui.a11y.public.welcome.metrics_title") %></h2>
+  <ul class="metric-strip no-bullet">
+    <% metrics.each do |label, value| %>
+      <li class="metric-card">
+        <strong><%= number_with_delimiter(value, delimiter: ",") %></strong>
+        <span><%= t("ui.welcome.metric_labels.#{label}") %></span>
+      </li>
+    <% end %>
+  </ul>
 </section>

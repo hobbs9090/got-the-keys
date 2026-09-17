@@ -117,6 +117,8 @@ GotTheKeys::Application.routes.draw do
 
   resources :legal, only: [:index]
 
+  resources :accessibility, only: [:index]
+
   resources :cookie_policy, only: [:index]
   resource :cookie_preferences, only: [:update]
 

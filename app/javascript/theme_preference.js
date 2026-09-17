@@ -32,7 +32,12 @@ const syncThemeControls = (preference) => {
     const activeOption = toggle.querySelector(`[data-theme-preference-option="${preference}"]`);
     const selectedLabel = activeOption?.textContent?.trim() || preference;
 
-    if (summary) summary.setAttribute("aria-label", `${toggleLabel}: ${selectedLabel}`);
+    if (summary) summary.removeAttribute("aria-label");
+    const status = toggle.querySelector("[data-theme-preference-status]");
+    const template = toggle.dataset.themeToggleStatusTemplate;
+    if (status && template && toggle.dataset.themeToggleReady === "true") {
+      status.textContent = template.split("%{name}").join(selectedLabel);
+    }
 
     toggle.querySelectorAll("[data-theme-preference-option]").forEach((option) => {
       const isActive = option.dataset.themePreferenceOption === preference;

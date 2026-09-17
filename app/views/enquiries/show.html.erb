@@ -26,11 +26,11 @@
 
   <aside class="property-booking-panel">
     <h2><%= t("ui.enquiries.show.next_steps_title") %></h2>
-    <ul class="detail-inline-list">
-      <li><strong>1.</strong> <%= t("ui.enquiries.next_steps.one") %></li>
-      <li><strong>2.</strong> <%= t("ui.enquiries.next_steps.two") %></li>
-      <li><strong>3.</strong> <%= t("ui.enquiries.next_steps.three") %></li>
-    </ul>
+    <ol class="detail-inline-list detail-inline-list--steps">
+      <li><%= t("ui.enquiries.next_steps.one") %></li>
+      <li><%= t("ui.enquiries.next_steps.two") %></li>
+      <li><%= t("ui.enquiries.next_steps.three") %></li>
+    </ol>
     <%= link_to t("ui.enquiries.show.back_to_property"), property_path(@enquiry.property), class: "button primary expanded" %>
   </aside>
 </section>

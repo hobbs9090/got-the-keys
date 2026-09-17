@@ -1,16 +1,16 @@
 <% title t("ui.admin.demo_data.preview.title", name: admin_scenario_name_label(@preview)) %>
 <% quick_reset = @preview.dig(:qa, :quick_reset) %>
 
-<section class="admin-section">
+<section class="admin-section" aria-labelledby="admin-demo-scenario-heading">
   <div class="section-heading">
     <div>
       <p class="section-heading__eyebrow"><%= t("ui.admin.demo_data.preview.eyebrow") %></p>
-      <h1><%= admin_scenario_name_label(@preview) %></h1>
+      <h1 id="admin-demo-scenario-heading"><%= admin_scenario_name_label(@preview) %></h1>
     </div>
 
     <div class="section-heading__actions">
       <% unless quick_reset %>
-        <%= button_to t("ui.admin.demo_data.preview.apply_scenario"), apply_admin_demo_scenario_path(@preview.fetch(:key)), method: :post, class: "button primary" %>
+        <%= button_to t("ui.admin.demo_data.preview.apply_scenario"), apply_admin_demo_scenario_path(@preview.fetch(:key)), method: :post, class: "button primary", form: { data: { turbo_confirm: t("ui.admin.a11y.confirmations.apply_scenario", name: admin_scenario_name_label(@preview)) } } %>
       <% end %>
       <%= link_to t("ui.admin.demo_data.preview.back_to_demo_data"), admin_demo_scenarios_path, class: "button hollow secondary" %>
     </div>
@@ -18,10 +18,10 @@
 </section>
 
 <% if quick_reset %>
-  <section class="admin-panel admin-demo-danger-zone admin-demo-danger-zone--preview" data-testid="scenario-seed-reset-preview-panel">
+  <section class="admin-panel admin-demo-danger-zone admin-demo-danger-zone--preview" aria-labelledby="admin-demo-quick-reset-heading" data-testid="scenario-seed-reset-preview-panel">
     <div class="admin-demo-danger-zone__header">
       <p class="admin-demo-danger-zone__eyebrow"><%= t("ui.admin.demo_data.seed_resets.eyebrow") %></p>
-      <h2><%= t("ui.admin.demo_data.preview.quick_reset_title") %></h2>
+      <h2 id="admin-demo-quick-reset-heading"><%= t("ui.admin.demo_data.preview.quick_reset_title") %></h2>
       <p><%= t("ui.admin.demo_data.preview.quick_reset_body") %></p>
     </div>
 
@@ -31,7 +31,7 @@
   </section>
 <% end %>
 
-<section class="admin-grid">
+<div class="admin-grid">
   <article class="admin-panel">
     <h2><%= t("ui.admin.demo_data.preview.briefing_title") %></h2>
     <p><%= admin_scenario_description_label(@preview) %></p>
@@ -70,9 +70,9 @@
       <% end %>
     </dl>
   </article>
-</section>
+</div>
 
-<section class="admin-grid">
+<div class="admin-grid">
   <article class="admin-panel">
     <h2><%= t("ui.admin.demo_data.preview.trainer_notes_title") %></h2>
     <% trainer_notes = admin_scenario_trainer_notes(@preview) %>
@@ -100,4 +100,4 @@
       <p class="empty-copy"><%= t("ui.admin.demo_data.preview.no_expected_assertions") %></p>
     <% end %>
   </article>
-</section>
+</div>

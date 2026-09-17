@@ -1,0 +1,405 @@
+en:
+  ui:
+    admin:
+      a11y:
+        results_heading: "Results"
+        minutes:
+          one: "%{count} minute"
+          other: "%{count} minutes"
+        forms:
+          max_characters: "Up to %{count} characters."
+        row_actions:
+          details_for_booking: "Details for booking %{reference}"
+          confirm_booking: "Confirm booking %{reference}"
+          cancel_booking: "Cancel booking %{reference}"
+          details_for_offer: "Details for offer %{reference} from %{name}"
+          details_for_application: "Details for rental application %{reference} from %{name}"
+          open_property: "Open %{address}"
+          view_bookings_for: "View bookings for %{name}"
+          download_document: "Download %{title}"
+          view_matches_for_filter: "View %{count} matching properties for the filter saved by %{email}"
+          view_matches_for_user_search: "View %{count} matching properties for the search saved on %{time}"
+          remove_saved_filter: "Remove the filter saved by %{email}"
+          booking_reference: "Booking %{reference}"
+          lead_reference: "Lead %{reference}"
+        confirmations:
+          cancel_booking: "Cancel booking %{reference}? The customer will be notified and the slot will be released."
+          complete_booking: "Mark booking %{reference} as complete?"
+          no_show_booking: "Mark booking %{reference} as a no show? The customer will be notified."
+          listing_transition: "Change the listing state of %{address} to %{state}? This is visible to customers and may end the listing."
+          apply_scenario: "Apply the %{name} scenario? This replaces the current demo data."
+          remove_saved_filter: "Remove this saved filter? This cannot be undone."
+          regenerate_backup_codes: "Generate new backup codes? Your existing backup codes will stop working."
+          disable_two_factor: "Disable two-factor authentication for your admin account?"
+        appointments:
+          view_switch_label: "Calendar view"
+          any_outcome: "Any outcome"
+          from_date: "From"
+          to_date: "To"
+          status_prefix: "Status: %{status}"
+          more_bookings:
+            one: "+%{count} more booking"
+            other: "+%{count} more bookings"
+          no_bookings: "No bookings match these filters."
+        properties:
+          transition_heading: "Change listing state"
+          current_state: "(current)"
+        customers:
+          no_status: "None"
+        dashboard:
+          no_recent_activity: "No recent booking activity."
+        notification_logs:
+          empty: "No notifications have been logged yet."
+        offers:
+          no_history: "No decision history yet."
+        rental_applications:
+          no_history: "No decision history yet."
+        enquiries:
+          spam_reason_hint: "Only used when the enquiry is flagged as spam."
+        saved_filters:
+          card_title: "Filter saved by %{email} on %{time}"
+          user_card_title: "Search saved on %{time}"
+        booking_configuration:
+          hints:
+            booking_window_days: "Whole number between 1 and 60."
+            lead_time_hours: "Whole number between 0 and 336."
+            buffer_minutes: "Number between 0 and 180, in steps of 5."
+            office_opens_at: "24-hour clock, for example 09:00."
+            office_closes_at: "24-hour clock, for example 18:00. Must be later than the opening time."
+        demo_data:
+          export_current_data_yaml: "Export current data (YAML)"
+          ai_dependent_settings: "%{mode} dependent settings"
+          ai_mode_hint: "Choosing Auto or On enables the batch size and AI model fields below."
+          ai_fields_enabled: "Batch size and AI model fields are now enabled."
+          ai_fields_disabled: "Batch size and AI model fields are disabled while AI enrichment is off."
+          confirmation_hint_html: "Type %{phrase} exactly as shown, including upper and lower case, to unlock this reset."
+          confirmation_pattern_message: "Enter %{phrase} exactly as shown. The phrase is case-sensitive."
+        security:
+          qr_label: "QR code for pairing your authenticator app. If you cannot scan it, use the manual entry key shown next to it."
+          otp_hint: "Enter the 6-digit code from your authenticator app."
+          backup_codes_acknowledge: "Store these codes in a password manager or print them before leaving this page. Each code can be used once."
+          backup_codes_done: "I have saved these codes"
+de:
+  ui:
+    admin:
+      a11y:
+        results_heading: "Ergebnisse"
+        minutes:
+          one: "%{count} Minute"
+          other: "%{count} Minuten"
+        forms:
+          max_characters: "Bis zu %{count} Zeichen."
+        row_actions:
+          details_for_booking: "Details zur Buchung %{reference}"
+          confirm_booking: "Buchung %{reference} bestätigen"
+          cancel_booking: "Buchung %{reference} stornieren"
+          details_for_offer: "Details zum Angebot %{reference} von %{name}"
+          details_for_application: "Details zur Mietbewerbung %{reference} von %{name}"
+          open_property: "%{address} öffnen"
+          view_bookings_for: "Buchungen von %{name} anzeigen"
+          download_document: "%{title} herunterladen"
+          view_matches_for_filter: "%{count} passende Immobilien für den von %{email} gespeicherten Filter anzeigen"
+          view_matches_for_user_search: "%{count} passende Immobilien für die am %{time} gespeicherte Suche anzeigen"
+          remove_saved_filter: "Den von %{email} gespeicherten Filter entfernen"
+          booking_reference: "Buchung %{reference}"
+          lead_reference: "Anfrage %{reference}"
+        confirmations:
+          cancel_booking: "Buchung %{reference} stornieren? Der Kunde wird benachrichtigt und der Termin wird freigegeben."
+          complete_booking: "Buchung %{reference} als abgeschlossen markieren?"
+          no_show_booking: "Buchung %{reference} als Nichterscheinen markieren? Der Kunde wird benachrichtigt."
+          listing_transition: "Den Status des Inserats %{address} auf %{state} ändern? Dies ist für Kunden sichtbar und kann das Inserat beenden."
+          apply_scenario: "Das Szenario %{name} anwenden? Die aktuellen Demodaten werden ersetzt."
+          remove_saved_filter: "Diesen gespeicherten Filter entfernen? Dies kann nicht rückgängig gemacht werden."
+          regenerate_backup_codes: "Neue Backup-Codes erzeugen? Ihre bisherigen Backup-Codes funktionieren dann nicht mehr."
+          disable_two_factor: "Zwei-Faktor-Authentifizierung für Ihr Admin-Konto deaktivieren?"
+        appointments:
+          view_switch_label: "Kalenderansicht"
+          any_outcome: "Beliebiges Ergebnis"
+          from_date: "Von"
+          to_date: "Bis"
+          status_prefix: "Status: %{status}"
+          more_bookings:
+            one: "+%{count} weitere Buchung"
+            other: "+%{count} weitere Buchungen"
+          no_bookings: "Keine Buchungen entsprechen diesen Filtern."
+        properties:
+          transition_heading: "Inseratsstatus ändern"
+          current_state: "(aktuell)"
+        customers:
+          no_status: "Keiner"
+        dashboard:
+          no_recent_activity: "Keine aktuellen Buchungsaktivitäten."
+        notification_logs:
+          empty: "Es wurden noch keine Benachrichtigungen protokolliert."
+        offers:
+          no_history: "Noch kein Entscheidungsverlauf."
+        rental_applications:
+          no_history: "Noch kein Entscheidungsverlauf."
+        enquiries:
+          spam_reason_hint: "Wird nur verwendet, wenn die Anfrage als Spam markiert ist."
+        saved_filters:
+          card_title: "Von %{email} am %{time} gespeicherter Filter"
+          user_card_title: "Am %{time} gespeicherte Suche"
+        booking_configuration:
+          hints:
+            booking_window_days: "Ganze Zahl zwischen 1 und 60."
+            lead_time_hours: "Ganze Zahl zwischen 0 und 336."
+            buffer_minutes: "Zahl zwischen 0 und 180, in 5er-Schritten."
+            office_opens_at: "24-Stunden-Format, zum Beispiel 09:00."
+            office_closes_at: "24-Stunden-Format, zum Beispiel 18:00. Muss nach der Öffnungszeit liegen."
+        demo_data:
+          export_current_data_yaml: "Aktuelle Daten exportieren (YAML)"
+          ai_dependent_settings: "Von %{mode} abhängige Einstellungen"
+          ai_mode_hint: "Mit Auto oder Ein werden die Felder Stapelgröße und KI-Modell unten aktiviert."
+          ai_fields_enabled: "Die Felder Stapelgröße und KI-Modell sind jetzt aktiviert."
+          ai_fields_disabled: "Die Felder Stapelgröße und KI-Modell sind deaktiviert, solange die KI-Anreicherung ausgeschaltet ist."
+          confirmation_hint_html: "Geben Sie %{phrase} genau wie angezeigt ein, einschließlich Groß- und Kleinschreibung, um diesen Reset freizuschalten."
+          confirmation_pattern_message: "Geben Sie %{phrase} genau wie angezeigt ein. Die Groß- und Kleinschreibung wird beachtet."
+        security:
+          qr_label: "QR-Code zum Koppeln Ihrer Authenticator-App. Wenn Sie ihn nicht scannen können, verwenden Sie den daneben angezeigten manuellen Schlüssel."
+          otp_hint: "Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein."
+          backup_codes_acknowledge: "Speichern Sie diese Codes in einem Passwort-Manager oder drucken Sie sie aus, bevor Sie diese Seite verlassen. Jeder Code kann nur einmal verwendet werden."
+          backup_codes_done: "Ich habe diese Codes gespeichert"
+fr:
+  ui:
+    admin:
+      a11y:
+        results_heading: "Résultats"
+        minutes:
+          one: "%{count} minute"
+          other: "%{count} minutes"
+        forms:
+          max_characters: "Jusqu'à %{count} caractères."
+        row_actions:
+          details_for_booking: "Détails de la réservation %{reference}"
+          confirm_booking: "Confirmer la réservation %{reference}"
+          cancel_booking: "Annuler la réservation %{reference}"
+          details_for_offer: "Détails de l'offre %{reference} de %{name}"
+          details_for_application: "Détails de la candidature locative %{reference} de %{name}"
+          open_property: "Ouvrir %{address}"
+          view_bookings_for: "Voir les réservations de %{name}"
+          download_document: "Télécharger %{title}"
+          view_matches_for_filter: "Voir %{count} biens correspondant au filtre enregistré par %{email}"
+          view_matches_for_user_search: "Voir %{count} biens correspondant à la recherche enregistrée le %{time}"
+          remove_saved_filter: "Supprimer le filtre enregistré par %{email}"
+          booking_reference: "Réservation %{reference}"
+          lead_reference: "Demande %{reference}"
+        confirmations:
+          cancel_booking: "Annuler la réservation %{reference} ? Le client sera prévenu et le créneau sera libéré."
+          complete_booking: "Marquer la réservation %{reference} comme terminée ?"
+          no_show_booking: "Marquer la réservation %{reference} comme absence ? Le client sera prévenu."
+          listing_transition: "Passer l'annonce %{address} à l'état %{state} ? Ce changement est visible par les clients et peut clôturer l'annonce."
+          apply_scenario: "Appliquer le scénario %{name} ? Les données de démonstration actuelles seront remplacées."
+          remove_saved_filter: "Supprimer ce filtre enregistré ? Cette action est irréversible."
+          regenerate_backup_codes: "Générer de nouveaux codes de secours ? Vos codes de secours actuels cesseront de fonctionner."
+          disable_two_factor: "Désactiver l'authentification à deux facteurs pour votre compte administrateur ?"
+        appointments:
+          view_switch_label: "Vue du calendrier"
+          any_outcome: "Tout résultat"
+          from_date: "Du"
+          to_date: "Au"
+          status_prefix: "Statut : %{status}"
+          more_bookings:
+            one: "+%{count} autre réservation"
+            other: "+%{count} autres réservations"
+          no_bookings: "Aucune réservation ne correspond à ces filtres."
+        properties:
+          transition_heading: "Changer l'état de l'annonce"
+          current_state: "(actuel)"
+        customers:
+          no_status: "Aucun"
+        dashboard:
+          no_recent_activity: "Aucune activité de réservation récente."
+        notification_logs:
+          empty: "Aucune notification n'a encore été enregistrée."
+        offers:
+          no_history: "Aucun historique de décision pour le moment."
+        rental_applications:
+          no_history: "Aucun historique de décision pour le moment."
+        enquiries:
+          spam_reason_hint: "Utilisé uniquement lorsque la demande est signalée comme spam."
+        saved_filters:
+          card_title: "Filtre enregistré par %{email} le %{time}"
+          user_card_title: "Recherche enregistrée le %{time}"
+        booking_configuration:
+          hints:
+            booking_window_days: "Nombre entier entre 1 et 60."
+            lead_time_hours: "Nombre entier entre 0 et 336."
+            buffer_minutes: "Nombre entre 0 et 180, par pas de 5."
+            office_opens_at: "Format 24 heures, par exemple 09:00."
+            office_closes_at: "Format 24 heures, par exemple 18:00. Doit être postérieur à l'heure d'ouverture."
+        demo_data:
+          export_current_data_yaml: "Exporter les données actuelles (YAML)"
+          ai_dependent_settings: "Paramètres dépendant du %{mode}"
+          ai_mode_hint: "Choisir Auto ou Activé active les champs taille de lot et modèle IA ci-dessous."
+          ai_fields_enabled: "Les champs taille de lot et modèle IA sont maintenant activés."
+          ai_fields_disabled: "Les champs taille de lot et modèle IA sont désactivés tant que l'enrichissement IA est désactivé."
+          confirmation_hint_html: "Saisissez %{phrase} exactement comme indiqué, majuscules et minuscules comprises, pour déverrouiller cette réinitialisation."
+          confirmation_pattern_message: "Saisissez %{phrase} exactement comme indiqué. La phrase est sensible à la casse."
+        security:
+          qr_label: "QR code pour associer votre application d'authentification. Si vous ne pouvez pas le scanner, utilisez la clé de saisie manuelle affichée à côté."
+          otp_hint: "Saisissez le code à 6 chiffres de votre application d'authentification."
+          backup_codes_acknowledge: "Conservez ces codes dans un gestionnaire de mots de passe ou imprimez-les avant de quitter cette page. Chaque code ne peut être utilisé qu'une seule fois."
+          backup_codes_done: "J'ai enregistré ces codes"
+it:
+  ui:
+    admin:
+      a11y:
+        results_heading: "Risultati"
+        minutes:
+          one: "%{count} minuto"
+          other: "%{count} minuti"
+        forms:
+          max_characters: "Fino a %{count} caratteri."
+        row_actions:
+          details_for_booking: "Dettagli della prenotazione %{reference}"
+          confirm_booking: "Conferma la prenotazione %{reference}"
+          cancel_booking: "Annulla la prenotazione %{reference}"
+          details_for_offer: "Dettagli dell'offerta %{reference} di %{name}"
+          details_for_application: "Dettagli della candidatura per l'affitto %{reference} di %{name}"
+          open_property: "Apri %{address}"
+          view_bookings_for: "Vedi le prenotazioni di %{name}"
+          download_document: "Scarica %{title}"
+          view_matches_for_filter: "Vedi %{count} immobili corrispondenti al filtro salvato da %{email}"
+          view_matches_for_user_search: "Vedi %{count} immobili corrispondenti alla ricerca salvata il %{time}"
+          remove_saved_filter: "Rimuovi il filtro salvato da %{email}"
+          booking_reference: "Prenotazione %{reference}"
+          lead_reference: "Richiesta %{reference}"
+        confirmations:
+          cancel_booking: "Annullare la prenotazione %{reference}? Il cliente sarà avvisato e la fascia oraria sarà liberata."
+          complete_booking: "Contrassegnare la prenotazione %{reference} come completata?"
+          no_show_booking: "Contrassegnare la prenotazione %{reference} come mancata presentazione? Il cliente sarà avvisato."
+          listing_transition: "Cambiare lo stato dell'annuncio %{address} in %{state}? La modifica è visibile ai clienti e può chiudere l'annuncio."
+          apply_scenario: "Applicare lo scenario %{name}? I dati demo attuali saranno sostituiti."
+          remove_saved_filter: "Rimuovere questo filtro salvato? L'operazione non può essere annullata."
+          regenerate_backup_codes: "Generare nuovi codici di backup? I codici di backup attuali smetteranno di funzionare."
+          disable_two_factor: "Disattivare l'autenticazione a due fattori per il tuo account amministratore?"
+        appointments:
+          view_switch_label: "Vista calendario"
+          any_outcome: "Qualsiasi esito"
+          from_date: "Dal"
+          to_date: "Al"
+          status_prefix: "Stato: %{status}"
+          more_bookings:
+            one: "+%{count} altra prenotazione"
+            other: "+%{count} altre prenotazioni"
+          no_bookings: "Nessuna prenotazione corrisponde a questi filtri."
+        properties:
+          transition_heading: "Cambia lo stato dell'annuncio"
+          current_state: "(attuale)"
+        customers:
+          no_status: "Nessuno"
+        dashboard:
+          no_recent_activity: "Nessuna attività di prenotazione recente."
+        notification_logs:
+          empty: "Nessuna notifica è stata ancora registrata."
+        offers:
+          no_history: "Nessuna cronologia delle decisioni per ora."
+        rental_applications:
+          no_history: "Nessuna cronologia delle decisioni per ora."
+        enquiries:
+          spam_reason_hint: "Usato solo quando la richiesta è segnalata come spam."
+        saved_filters:
+          card_title: "Filtro salvato da %{email} il %{time}"
+          user_card_title: "Ricerca salvata il %{time}"
+        booking_configuration:
+          hints:
+            booking_window_days: "Numero intero tra 1 e 60."
+            lead_time_hours: "Numero intero tra 0 e 336."
+            buffer_minutes: "Numero tra 0 e 180, a passi di 5."
+            office_opens_at: "Formato 24 ore, ad esempio 09:00."
+            office_closes_at: "Formato 24 ore, ad esempio 18:00. Deve essere successivo all'orario di apertura."
+        demo_data:
+          export_current_data_yaml: "Esporta i dati attuali (YAML)"
+          ai_dependent_settings: "Impostazioni dipendenti da %{mode}"
+          ai_mode_hint: "Scegliendo Auto o Attivo si abilitano i campi dimensione del lotto e modello IA qui sotto."
+          ai_fields_enabled: "I campi dimensione del lotto e modello IA sono ora abilitati."
+          ai_fields_disabled: "I campi dimensione del lotto e modello IA sono disabilitati finché l'arricchimento IA è disattivato."
+          confirmation_hint_html: "Digita %{phrase} esattamente come mostrato, maiuscole e minuscole comprese, per sbloccare questo ripristino."
+          confirmation_pattern_message: "Inserisci %{phrase} esattamente come mostrato. La frase distingue tra maiuscole e minuscole."
+        security:
+          qr_label: "Codice QR per associare la tua app di autenticazione. Se non riesci a scansionarlo, usa la chiave di inserimento manuale mostrata accanto."
+          otp_hint: "Inserisci il codice a 6 cifre della tua app di autenticazione."
+          backup_codes_acknowledge: "Conserva questi codici in un gestore di password o stampali prima di lasciare questa pagina. Ogni codice può essere usato una sola volta."
+          backup_codes_done: "Ho salvato questi codici"
+zh:
+  ui:
+    admin:
+      a11y:
+        results_heading: "结果"
+        minutes:
+          one: "%{count} 分钟"
+          other: "%{count} 分钟"
+        forms:
+          max_characters: "最多 %{count} 个字符。"
+        row_actions:
+          details_for_booking: "查看预约 %{reference} 的详情"
+          confirm_booking: "确认预约 %{reference}"
+          cancel_booking: "取消预约 %{reference}"
+          details_for_offer: "查看 %{name} 的报价 %{reference} 的详情"
+          details_for_application: "查看 %{name} 的租赁申请 %{reference} 的详情"
+          open_property: "打开 %{address}"
+          view_bookings_for: "查看 %{name} 的预约"
+          download_document: "下载 %{title}"
+          view_matches_for_filter: "查看 %{email} 保存的筛选条件匹配的 %{count} 处房源"
+          view_matches_for_user_search: "查看于 %{time} 保存的搜索匹配的 %{count} 处房源"
+          remove_saved_filter: "移除 %{email} 保存的筛选条件"
+          booking_reference: "预约 %{reference}"
+          lead_reference: "咨询 %{reference}"
+        confirmations:
+          cancel_booking: "取消预约 %{reference}？客户将收到通知，该时段将被释放。"
+          complete_booking: "将预约 %{reference} 标记为已完成？"
+          no_show_booking: "将预约 %{reference} 标记为未到场？客户将收到通知。"
+          listing_transition: "将房源 %{address} 的状态更改为 %{state}？此更改对客户可见，并可能结束该房源的展示。"
+          apply_scenario: "应用 %{name} 场景？当前演示数据将被替换。"
+          remove_saved_filter: "移除此已保存的筛选条件？此操作无法撤销。"
+          regenerate_backup_codes: "生成新的备用码？现有备用码将失效。"
+          disable_two_factor: "为您的管理员账户停用双重验证？"
+        appointments:
+          view_switch_label: "日历视图"
+          any_outcome: "任意结果"
+          from_date: "开始日期"
+          to_date: "结束日期"
+          status_prefix: "状态：%{status}"
+          more_bookings:
+            one: "还有 %{count} 个预约"
+            other: "还有 %{count} 个预约"
+          no_bookings: "没有符合这些筛选条件的预约。"
+        properties:
+          transition_heading: "更改房源状态"
+          current_state: "（当前）"
+        customers:
+          no_status: "无"
+        dashboard:
+          no_recent_activity: "暂无最近的预约活动。"
+        notification_logs:
+          empty: "尚未记录任何通知。"
+        offers:
+          no_history: "暂无决策记录。"
+        rental_applications:
+          no_history: "暂无决策记录。"
+        enquiries:
+          spam_reason_hint: "仅在咨询被标记为垃圾信息时使用。"
+        saved_filters:
+          card_title: "%{email} 于 %{time} 保存的筛选条件"
+          user_card_title: "于 %{time} 保存的搜索"
+        booking_configuration:
+          hints:
+            booking_window_days: "1 到 60 之间的整数。"
+            lead_time_hours: "0 到 336 之间的整数。"
+            buffer_minutes: "0 到 180 之间的数字，以 5 为步长。"
+            office_opens_at: "24 小时制，例如 09:00。"
+            office_closes_at: "24 小时制，例如 18:00。必须晚于开门时间。"
+        demo_data:
+          export_current_data_yaml: "导出当前数据（YAML）"
+          ai_dependent_settings: "取决于%{mode}的设置"
+          ai_mode_hint: "选择“自动”或“开启”后，下方的批次大小和 AI 模型字段将被启用。"
+          ai_fields_enabled: "批次大小和 AI 模型字段现已启用。"
+          ai_fields_disabled: "AI 增强关闭期间，批次大小和 AI 模型字段已停用。"
+          confirmation_hint_html: "请完全按照显示输入 %{phrase}（区分大小写）以解锁此重置。"
+          confirmation_pattern_message: "请完全按照显示输入 %{phrase}。该短语区分大小写。"
+        security:
+          qr_label: "用于配对验证器应用的二维码。如果无法扫描，请使用旁边显示的手动输入密钥。"
+          otp_hint: "请输入验证器应用中的 6 位数字代码。"
+          backup_codes_acknowledge: "离开此页面前，请将这些代码保存到密码管理器或打印出来。每个代码只能使用一次。"
+          backup_codes_done: "我已保存这些代码"

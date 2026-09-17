@@ -1,0 +1,17 @@
+<%= t("ui.appointment_mailer.greeting", name: @appointment.customer_name) %>
+
+<%= strip_tags(t("ui.appointment_mailer.updated_html", address: @property.address_line_1)) %>
+
+- <%= t("ui.appointment_mailer.reference", reference: @appointment.public_reference) %>
+- <%= strip_tags(t("ui.appointment_mailer.status_html", status: @appointment.display_status)) %>
+- <%= t("ui.appointment_mailer.requested_slot", time: l(@appointment.requested_time, format: :long)) %>
+- <%= t("ui.appointment_mailer.current_slot", time: l(@appointment.scheduled_at, format: :long)) %>
+<% if @appointment.notes.present? %>
+
+<%= t("ui.appointment_mailer.notes", notes: @appointment.notes) %>
+<% end %>
+
+<%= strip_tags(t("ui.appointment_mailer.revisit_html", link: t("ui.appointment_mailer.revisit_link"))) %>
+<%= @appointment_url %>
+
+<%= strip_tags(t("ui.appointment_mailer.thanks_html")) %>

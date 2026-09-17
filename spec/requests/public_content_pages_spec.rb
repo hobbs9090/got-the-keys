@@ -17,8 +17,9 @@ RSpec.describe "Public content pages", type: :request do
     parsed_html.at_css(%(input##{field_id}))&.[](attribute)
   end
 
-  def hint_attribute(field_id, attribute)
-    parsed_html.at_css(%(##{field_id}_listing_type_hint))&.[](attribute)
+  # Both price inputs share one visible listing-type hint (F14).
+  def hint_attribute(_field_id, attribute)
+    parsed_html.at_css("#price_listing_type_hint")&.[](attribute)
   end
 
   pages = [
@@ -177,20 +178,20 @@ RSpec.describe "Public content pages", type: :request do
 
   it "uses monthly rental labels on rent-only search forms and generic price labels elsewhere" do
     get searches_path
-    expect(label_text("min_price")).to eq(I18n.t("ui.properties.filters.min_price"))
-    expect(label_text("max_price")).to eq(I18n.t("ui.properties.filters.max_price"))
+    expect(label_text("min_price")).to eq(I18n.t("ui.a11y.public.filters.min_price"))
+    expect(label_text("max_price")).to eq(I18n.t("ui.a11y.public.filters.max_price"))
     expect(input_placeholder("min_price")).to be_nil
     expect(input_placeholder("max_price")).to be_nil
     expect(input_attribute("min_price", "disabled")).to eq("disabled")
     expect(input_attribute("max_price", "disabled")).to eq("disabled")
-    expect(input_attribute("min_price", "aria-describedby")).to eq("min_price_listing_type_hint")
-    expect(input_attribute("max_price", "aria-describedby")).to eq("max_price_listing_type_hint")
-    expect(parsed_html.at_css("#min_price_listing_type_hint").text.squish).to eq(I18n.t("ui.properties.filters.price_requires_listing_type"))
-    expect(parsed_html.at_css("#max_price_listing_type_hint").text.squish).to eq(I18n.t("ui.properties.filters.price_requires_listing_type"))
+    expect(input_attribute("min_price", "aria-describedby")).to eq("price_listing_type_hint")
+    expect(input_attribute("max_price", "aria-describedby")).to eq("price_listing_type_hint")
+    expect(parsed_html.at_css("#price_listing_type_hint").text.squish).to eq(I18n.t("ui.properties.filters.price_requires_listing_type"))
+    expect(parsed_html.at_css("#price_listing_type_hint")["hidden"]).to be_nil
 
     get searches_path, params: { sale_status: Property::SALE_STATUSES[:for_rent] }
-    expect(label_text("min_price")).to eq(I18n.t("ui.properties.filters.min_monthly_rental"))
-    expect(label_text("max_price")).to eq(I18n.t("ui.properties.filters.max_monthly_rental"))
+    expect(label_text("min_price")).to eq(I18n.t("ui.a11y.public.filters.min_monthly_rental"))
+    expect(label_text("max_price")).to eq(I18n.t("ui.a11y.public.filters.max_monthly_rental"))
     expect(input_placeholder("min_price")).to be_nil
     expect(input_placeholder("max_price")).to be_nil
     expect(input_attribute("min_price", "disabled")).to be_nil
@@ -199,24 +200,22 @@ RSpec.describe "Public content pages", type: :request do
     expect(hint_attribute("max_price", "hidden")).not_to be_nil
 
     get for_sale_index_path
-    expect(label_text("min_price")).to eq(I18n.t("ui.properties.filters.min_price"))
-    expect(label_text("max_price")).to eq(I18n.t("ui.properties.filters.max_price"))
+    expect(label_text("min_price")).to eq(I18n.t("ui.a11y.public.filters.min_price"))
+    expect(label_text("max_price")).to eq(I18n.t("ui.a11y.public.filters.max_price"))
     expect(input_placeholder("min_price")).to be_nil
     expect(input_placeholder("max_price")).to be_nil
     expect(input_attribute("min_price", "disabled")).to be_nil
     expect(input_attribute("max_price", "disabled")).to be_nil
-    expect(parsed_html.at_css("#min_price_listing_type_hint")).to be_nil
-    expect(parsed_html.at_css("#max_price_listing_type_hint")).to be_nil
+    expect(parsed_html.at_css("#price_listing_type_hint")).to be_nil
 
     get for_rent_index_path
-    expect(label_text("min_price")).to eq(I18n.t("ui.properties.filters.min_monthly_rental"))
-    expect(label_text("max_price")).to eq(I18n.t("ui.properties.filters.max_monthly_rental"))
+    expect(label_text("min_price")).to eq(I18n.t("ui.a11y.public.filters.min_monthly_rental"))
+    expect(label_text("max_price")).to eq(I18n.t("ui.a11y.public.filters.max_monthly_rental"))
     expect(input_placeholder("min_price")).to be_nil
     expect(input_placeholder("max_price")).to be_nil
     expect(input_attribute("min_price", "disabled")).to be_nil
     expect(input_attribute("max_price", "disabled")).to be_nil
-    expect(parsed_html.at_css("#min_price_listing_type_hint")).to be_nil
-    expect(parsed_html.at_css("#max_price_listing_type_hint")).to be_nil
+    expect(parsed_html.at_css("#price_listing_type_hint")).to be_nil
   end
 
   it "does not render placeholder examples or visible question-mark hints on public price filters" do

@@ -24,8 +24,9 @@
 
   <body class="admin-shell"
         data-native-validation-messages="<%= json_escape(native_validation_messages.to_json) %>">
+    <a class="skip-link" href="#admin-main-content" data-testid="skip-link"><%= t("ui.common.skip_to_content") %></a>
     <div class="admin-layout">
-      <aside class="admin-sidebar" data-testid="admin-sidebar">
+      <aside class="admin-sidebar" data-testid="admin-sidebar" aria-label="<%= t("ui.admin.navigation.sidebar_label", default: "Admin sidebar") %>">
         <div class="admin-sidebar__brand">
           <%= link_to root_path, class: "admin-sidebar__brand-link" do %>
             <span class="admin-sidebar__eyebrow"><%= t("ui.site_header.eyebrow") %></span>
@@ -62,11 +63,13 @@
 
         <%= render "layouts/flashes" %>
 
-        <div class="admin-main" id="admin-main-content" tabindex="-1">
+        <main class="admin-main" id="admin-main-content" tabindex="-1">
           <%= yield %>
-        </div>
+        </main>
       </div>
     </div>
+    <%= render "layouts/session_timeout" %>
+    <div class="show-for-sr" id="live-status" role="status" aria-live="polite" data-live-status></div>
 
   </body>
 </html>

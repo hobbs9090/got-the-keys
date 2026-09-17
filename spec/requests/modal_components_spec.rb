@@ -18,7 +18,8 @@ RSpec.describe "Modal components" do
     expect(modal.at_css(".site-modal__close")["aria-label"]).to eq(I18n.t("ui.common.close_dialog"))
     expect(modal.at_css(".site-modal__dialog")["tabindex"]).to eq("-1")
     expect(document.css("iframe").map { |frame| frame["title"] }).to all(eq(I18n.t("contact_us.where_we_are")))
-    expect(document.css("iframe").map { |frame| frame["tabindex"] }).to all(eq("-1"))
+    # The map must stay keyboard reachable (WCAG 2.1.1), so no iframe is removed from the tab order.
+    expect(document.css("iframe").map { |frame| frame["tabindex"] }).to all(be_nil)
     expect(document.css("iframe").map { |frame| frame["loading"] }).to all(eq("lazy"))
     expect(response.headers["Content-Security-Policy"]).to include("frame-src 'self' https://maps.google.co.uk https://maps.google.com https://www.google.com")
   end

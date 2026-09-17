@@ -1,16 +1,16 @@
 <% title t("ui.admin.customers.index.title") %>
 
-<section class="admin-section">
+<section class="admin-section" aria-labelledby="admin-customers-heading">
   <div class="section-heading">
     <div>
       <p class="section-heading__eyebrow"><%= t("ui.admin.customers.index.eyebrow") %></p>
-      <h1><%= t("ui.admin.customers.index.title") %></h1>
+      <h1 id="admin-customers-heading"><%= t("ui.admin.customers.index.title") %></h1>
       <p data-testid="admin-customers-count"><%= translate_count("ui.admin.customers.index.count_label", @customers.total_count) %></p>
     </div>
   </div>
 </section>
 
-<section class="admin-panel">
+<section class="admin-panel" aria-label="<%= t("ui.admin.customers.index.search.label") %>">
   <%= form_with url: admin_customers_path, method: :get, class: "admin-filter-form", local: true, data: { testid: "admin-customers-search" } do |f| %>
     <div>
       <%= f.label :q, t("ui.admin.customers.index.search.label") %>
@@ -23,13 +23,15 @@
   <% end %>
 </section>
 
-<section class="admin-panel">
+<section class="admin-panel" aria-labelledby="admin-customers-results-heading">
+  <h2 id="admin-customers-results-heading" class="show-for-sr"><%= t("ui.admin.a11y.results_heading") %></h2>
   <% if @customers.any? %>
-    <div class="admin-list">
+    <ul class="admin-list">
       <% @customers.each do |customer| %>
-        <article class="admin-list__item" data-testid="admin-customer-row-<%= customer.email_key.parameterize %>">
+        <% customer_label = customer.customer_name.presence || admin_customer_display_email(customer.customer_email) %>
+        <li class="admin-list__item" data-testid="admin-customer-row-<%= customer.email_key.parameterize %>">
           <div>
-            <%= link_to customer.customer_name.presence || customer.customer_email, admin_customer_path(customer.email_key) %>
+            <h3 class="admin-list__title"><%= link_to customer.customer_name.presence || customer.customer_email, admin_customer_path(customer.email_key) %></h3>
             <p><%= admin_customer_display_email(customer.customer_email) %> · <%= customer.customer_phone.presence || t("ui.admin.appointments.show.not_supplied") %></p>
             <% badges = admin_customer_badges(customer) %>
             <% if badges.any? %>
@@ -49,11 +51,11 @@
             </p>
           </div>
           <div class="admin-inline-actions">
-            <%= link_to t("ui.admin.customers.index.view_bookings"), admin_appointments_path(view: "agenda", customer_email: customer.customer_email), class: "button primary hollow", data: { testid: "admin-customer-view-bookings-#{customer.email_key.parameterize}" } %>
+            <%= link_to t("ui.admin.customers.index.view_bookings"), admin_appointments_path(view: "agenda", customer_email: customer.customer_email), class: "button primary hollow", aria: { label: t("ui.admin.a11y.row_actions.view_bookings_for", name: customer_label) }, data: { testid: "admin-customer-view-bookings-#{customer.email_key.parameterize}" } %>
           </div>
-        </article>
+        </li>
       <% end %>
-    </div>
+    </ul>
 
     <%= paginate @customers %>
   <% else %>

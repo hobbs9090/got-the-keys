@@ -1,11 +1,11 @@
 <% return unless cookie_consent_pending? %>
 <% return if current_page?(cookie_policy_index_path) %>
 
-<section class="cookie-banner" aria-label="<%= t('cookie_policy.banner_title') %>" role="dialog" aria-live="polite">
+<section class="cookie-banner" aria-labelledby="cookie-banner-title" data-testid="cookie-banner">
   <div class="cookie-banner__inner">
     <div class="cookie-banner__copy">
       <p class="cookie-banner__eyebrow"><%= t("cookie_policy.banner_eyebrow") %></p>
-      <h2><%= t("cookie_policy.banner_title") %></h2>
+      <h2 id="cookie-banner-title"><%= t("cookie_policy.banner_title") %></h2>
       <p><%= t("cookie_policy.banner_body") %></p>
 
       <ul class="cookie-banner__list no-bullet">

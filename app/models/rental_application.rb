@@ -10,6 +10,11 @@ class RentalApplication < ApplicationRecord
   has_many :rental_application_events, dependent: :destroy
   has_many :audit_logs, as: :auditable, dependent: :destroy
 
+  # Virtual "I confirm the details are accurate" acknowledgement (WCAG 3.3.4). Only the HTML form sets
+  # `confirmation_required`, so JSON API and admin-created applications are unaffected.
+  attr_accessor :confirmed
+  attr_writer :confirmation_required
+
   before_validation :apply_defaults
   normalizes_phone_number :applicant_phone
 
@@ -20,6 +25,7 @@ class RentalApplication < ApplicationRecord
   validates :applicant_name, length: { maximum: 100 }
   validates :affordability_notes, :notes, :internal_notes, length: { maximum: 3000 }, allow_blank: true
   validate :rental_listing_only
+  validates :confirmed, acceptance: { allow_nil: false }, on: :create, if: :confirmation_required?
 
   scope :recent_first, -> { order(created_at: :desc, id: :desc) }
 
@@ -34,6 +40,10 @@ class RentalApplication < ApplicationRecord
 
   def withdrawable?
     status.in?(%w[received referencing])
+  end
+
+  def confirmation_required?
+    @confirmation_required == true
   end
 
   private

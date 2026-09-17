@@ -181,7 +181,7 @@ describe "Properties" do
       download_link = page.at_css(%([data-testid="property-card-document-download-#{property.id}-#{document.id}"]))
 
       expect(download_link).to be_present
-      expect(download_link.text).to eq("Brochure")
+      expect(download_link.text).to eq("Brochure (PDF)")
       expect(download_link["href"]).to eq(download_property_property_document_path(property, document))
       expect(download_link["data-turbo"]).to eq("false")
       expect(download_link["download"]).to eq("request-user-brochure.pdf")
@@ -367,7 +367,8 @@ describe "Properties" do
       expect(load_map_button).to be_present
       expect(load_map_button.text.squish).to eq(I18n.t("ui.properties.show.load_map"))
       expect(apple_maps_link["href"]).to eq("https://maps.apple.com/?q=#{expected_map_query}")
-      expect(apple_maps_link.text.squish).to eq(I18n.t("ui.properties.show.open_in_apple_maps"))
+      expect(apple_maps_link.text.squish).to include(I18n.t("ui.properties.show.open_in_apple_maps"))
+      expect(apple_maps_link.text.squish).to include(I18n.t("ui.common.opens_in_new_tab"))
       expect(booking_panel).to be_present
       expect(booking_shortcut_form).not_to be_present
       expect(booking_form).not_to be_present
@@ -1198,7 +1199,7 @@ describe "Properties" do
       expect(response.body).to include("Garden view")
     end
 
-    it "uses radio buttons for the shared primary image selection" do
+    it "uses a labelled checkbox per photo for the primary image selection" do
       sign_in user
       primary_photo = property.photos.create!(
         image_filename: "/uploads/property_photos/#{property.id}/1/primary-photo.jpg",
@@ -1216,12 +1217,19 @@ describe "Properties" do
       get property_photos_path(property)
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include(%(id="new-photo-primary-#{property.id}"))
-      expect(response.body).to include(%(id="photo-#{primary_photo.id}-primary"))
-      expect(response.body).to include(%(id="photo-#{secondary_photo.id}-primary"))
-      expect(response.body).to include(%(type="radio"))
-      expect(response.body).to include(%(data-primary-photo-radio="true"))
-      expect(response.body).not_to include(%(type="checkbox" name="photo[primary]"))
+      document = Nokogiri::HTML.parse(response.body)
+      checkboxes = document.css('input[type="checkbox"][name="photo[primary]"]')
+
+      # One for the add form plus one per existing photo, each with its own label (WCAG 1.3.1 / 4.1.2).
+      expect(checkboxes.size).to eq(3)
+      checkboxes.each do |checkbox|
+        expect(document.at_css(%(label[for="#{checkbox['id']}"]))).to be_present
+      end
+      expect(checkboxes.map { |checkbox| checkbox["id"] }.uniq.size).to eq(3)
+      expect(checkboxes.count { |checkbox| checkbox["checked"] }).to eq(1)
+      expect(response.body).not_to include(%(type="radio"))
+      expect(response.body).to include(%(photo_#{primary_photo.id}))
+      expect(response.body).to include(%(photo_#{secondary_photo.id}))
     end
 
     it "lets the owner create a marketing photo" do
@@ -1350,7 +1358,7 @@ describe "Properties" do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include('role="content"')
-      expect(response.body).to include(%(alt="Map showing the area around #{property.address_line_1}"))
+      expect(response.body).to include(%(alt="Map showing the area around #{property.address_line_1}, #{property.postcode}"))
       expect(document.at_css("h1")&.text&.strip).to include(property.address_line_1)
     end
   end

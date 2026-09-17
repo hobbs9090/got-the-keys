@@ -1,26 +1,47 @@
-<section class="hero-carousel site-hero site-hero--full-bleed" data-carousel data-auto-play="true" role="region" aria-label="<%= t('welcome.title') %>">
+<section class="hero-carousel site-hero site-hero--full-bleed"
+         data-carousel
+         data-auto-play="true"
+         data-carousel-status-template="<%= t('ui.carousel.showing_slide', number: '%{number}', total: '%{total}') %>"
+         role="region"
+         aria-roledescription="carousel"
+         aria-label="<%= t('ui.carousel.region_label') %>">
   <div class="hero-carousel__viewport">
-    <button class="hero-carousel__control hero-carousel__control--previous" data-carousel-prev data-testid="hero-carousel-previous" aria-label="<%= t('ui.welcome.carousel.previous') %>" type="button">
-      <span class="show-for-sr"><%= t("ui.welcome.carousel.previous") %></span>&#9664;&#65038;
+    <button class="hero-carousel__control hero-carousel__control--previous" data-carousel-prev data-testid="hero-carousel-previous" type="button">
+      <span class="show-for-sr"><%= t("ui.welcome.carousel.previous") %></span><span aria-hidden="true">&#9664;&#65038;</span>
     </button>
-    <button class="hero-carousel__control hero-carousel__control--next" data-carousel-next data-testid="hero-carousel-next" aria-label="<%= t('ui.welcome.carousel.next') %>" type="button">
-      <span class="show-for-sr"><%= t("ui.welcome.carousel.next") %></span>&#9654;&#65038;
+    <button class="hero-carousel__control hero-carousel__control--next" data-carousel-next data-testid="hero-carousel-next" type="button">
+      <span class="show-for-sr"><%= t("ui.welcome.carousel.next") %></span><span aria-hidden="true">&#9654;&#65038;</span>
+    </button>
+    <button class="hero-carousel__control hero-carousel__control--toggle"
+            data-carousel-toggle
+            data-testid="hero-carousel-toggle"
+            data-label-pause="<%= t('ui.carousel.pause') %>"
+            data-label-play="<%= t('ui.carousel.play') %>"
+            type="button">
+      <span class="show-for-sr" data-carousel-toggle-label><%= t("ui.carousel.pause") %></span><span aria-hidden="true" data-carousel-toggle-icon>&#10074;&#10074;</span>
     </button>
 
-    <ul class="hero-carousel__track">
+    <div class="hero-carousel__track">
       <% slides.each_with_index do |slide, index| %>
-        <li class="hero-carousel__slide <%= "is-active" if index.zero? %>" data-carousel-slide aria-hidden="<%= index.zero? ? "false" : "true" %>">
+        <div class="hero-carousel__slide <%= "is-active" if index.zero? %>"
+            data-carousel-slide
+            role="group"
+            aria-roledescription="slide"
+            aria-label="<%= t('ui.carousel.slide_of', number: index + 1, total: slides.size) %>"
+            aria-hidden="<%= index.zero? ? "false" : "true" %>">
           <%= slide %>
-        </li>
+        </div>
       <% end %>
-    </ul>
+    </div>
   </div>
 
-  <nav class="hero-carousel__bullets" aria-label="<%= t('ui.welcome.carousel.next') %>">
+  <div class="hero-carousel__bullets" role="group" aria-label="<%= t('ui.carousel.choose_slide') %>">
     <% labels.each_with_index do |label, index| %>
-      <button class="<%= "is-active" if index.zero? %>" data-carousel-bullet data-testid="hero-carousel-bullet-<%= index + 1 %>" aria-current="<%= index.zero? ? "true" : "false" %>" data-slide="<%= index %>" type="button">
+      <button class="<%= "is-active" if index.zero? %>" data-carousel-bullet data-testid="hero-carousel-bullet-<%= index + 1 %>"<%= ' aria-current="true"'.html_safe if index.zero? %> data-slide="<%= index %>" type="button">
         <span class="show-for-sr"><%= t("ui.welcome.carousel.#{label}") %></span>
       </button>
     <% end %>
-  </nav>
+  </div>
+
+  <p class="show-for-sr hero-carousel__status" role="status" data-carousel-status></p>
 </section>

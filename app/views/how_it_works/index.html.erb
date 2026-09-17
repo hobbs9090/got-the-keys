@@ -89,9 +89,9 @@ timeline_steps = [
     </div>
   </div>
 
-  <aside class="site-card how-hero__panel">
+  <aside class="site-card how-hero__panel" aria-labelledby="how-hero-panel-title">
     <span class="badge badge--neutral how-hero__badge"><%= t('how_it_works.hero_badge') %></span>
-    <h2><%= t('how_it_works.hero_panel_title') %></h2>
+    <h2 id="how-hero-panel-title"><%= t('how_it_works.hero_panel_title') %></h2>
     <p><%= t('how_it_works.hero_panel_body') %></p>
 
     <ul class="how-hero__checklist no-bullet">
@@ -104,19 +104,19 @@ timeline_steps = [
 
 <nav class="how-jump-nav" aria-label="<%= t('how_it_works.jump_nav_label') %>">
   <a href="#how-process" class="how-jump-tab">
-    <span class="how-jump-tab__index">01</span>
+    <span class="how-jump-tab__index" aria-hidden="true">01</span>
     <span class="how-jump-tab__label"><%= t('how_it_works.jump_tab_process') %></span>
   </a>
   <a href="#marketing-playbook" class="how-jump-tab">
-    <span class="how-jump-tab__index">02</span>
+    <span class="how-jump-tab__index" aria-hidden="true">02</span>
     <span class="how-jump-tab__label"><%= t('how_it_works.jump_tab_marketing') %></span>
   </a>
   <a href="#viewings-and-offers" class="how-jump-tab">
-    <span class="how-jump-tab__index">03</span>
+    <span class="how-jump-tab__index" aria-hidden="true">03</span>
     <span class="how-jump-tab__label"><%= t('how_it_works.jump_tab_viewings') %></span>
   </a>
   <a href="#after-agreement" class="how-jump-tab">
-    <span class="how-jump-tab__index">04</span>
+    <span class="how-jump-tab__index" aria-hidden="true">04</span>
     <span class="how-jump-tab__label"><%= t('how_it_works.jump_tab_finish') %></span>
   </a>
 </nav>
@@ -133,7 +133,7 @@ timeline_steps = [
   <div class="how-process-grid">
     <% process_stages.each do |stage| %>
       <article class="site-card how-stage-card">
-        <span class="how-stage-card__step"><%= stage[:step] %></span>
+        <span class="how-stage-card__step" aria-hidden="true"><%= stage[:step] %></span>
         <h3><%= stage[:title] %></h3>
         <p><%= stage[:body] %></p>
       </article>
@@ -173,7 +173,7 @@ timeline_steps = [
       </section>
     </div>
 
-    <aside class="how-marketing-sidebar">
+    <aside class="how-marketing-sidebar" aria-label="<%= t('ui.a11y.public.how_it_works.sidebar_label') %>">
       <section class="callout how-callout">
         <p class="section-heading__eyebrow"><%= t('how_it_works.pricing_badge') %></p>
         <h3><%= t('how_it_works.pricing_title') %></h3>

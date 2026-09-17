@@ -52,8 +52,9 @@ RSpec.describe "JavaScript runtime", type: :system, js: true do
       const maxLabel = document.querySelector("label[for='max_price']");
       const minInput = document.querySelector("[data-property-search-min-price-input]");
       const maxInput = document.querySelector("[data-property-search-max-price-input]");
-      const minHint = document.getElementById("min_price_listing_type_hint");
-      const maxHint = document.getElementById("max_price_listing_type_hint");
+      // One visible hint now describes both price fields.
+      const minHint = document.getElementById("price_listing_type_hint");
+      const maxHint = minHint;
 
       if (!select || !minLabel || !maxLabel || !minInput || !maxInput) {
         done(null);
@@ -111,6 +112,7 @@ RSpec.describe "JavaScript runtime", type: :system, js: true do
     fill_in "user_email", with: user.email
     fill_in "user_password", with: password
     click_button "Sign in"
+    expect(page).to have_css('[data-testid="flash-stack"]', wait: 5) # wait for the sign-in redirect before navigating on
   end
 
   def sign_in_as_admin(admin, password: "changeme123")
@@ -119,6 +121,7 @@ RSpec.describe "JavaScript runtime", type: :system, js: true do
     fill_in "admin_email", with: admin.email
     fill_in "admin_password", with: password
     click_button "Sign in"
+    expect(page).to have_css('[data-testid="flash-stack"]', wait: 5) # wait for the sign-in redirect before navigating on
   end
 
   def admin_user_search_styles
@@ -166,15 +169,23 @@ RSpec.describe "JavaScript runtime", type: :system, js: true do
     expect(page).to have_css("#map-modal[aria-hidden='false']", visible: true)
     expect(page).to have_css("body.site-modal-open", visible: false)
     expect(page).to have_link("View Larger Map")
+    # Focus starts on the dialog itself so the title and description are announced first.
+    expect(page).to have_css("#map-modal .site-modal__dialog:focus", wait: 5)
+
+    page.driver.browser.action.send_keys(:tab).perform
     expect(page).to have_css("#map-modal .site-modal__close:focus", wait: 5)
 
-    find("body").send_keys(:tab)
+    # The map iframe is keyboard-reachable (D2); whether the browser lands on it depends on the embedded
+    # document loading, so the spec moves focus to the link directly before checking the wrap-around.
+    page.execute_script(<<~JS)
+      Array.from(document.querySelectorAll("#map-modal a")).find((link) => link.textContent.includes("View Larger Map")).focus();
+    JS
     expect(page).to have_css("#map-modal a:focus", text: "View Larger Map", wait: 5)
 
-    find("body").send_keys(:tab)
+    page.driver.browser.action.send_keys(:tab).perform
     expect(page).to have_css("#map-modal .site-modal__close:focus", wait: 5)
 
-    find("body").send_keys(:escape)
+    page.driver.browser.action.send_keys(:escape).perform
 
     expect(page).to have_css("#map-modal[hidden][aria-hidden='true']", visible: false)
     expect(page).to have_no_css("body.site-modal-open", visible: false)
@@ -363,21 +374,21 @@ RSpec.describe "JavaScript runtime", type: :system, js: true do
     dismiss_cookie_banner
     expect(page).to have_css("[data-property-search-filters-ready='true']")
 
-    expect(page).to have_css("label[for='min_price']", text: "Min price")
-    expect(page).to have_css("label[for='max_price']", text: "Max price")
+    expect(page).to have_css("label[for='min_price']", text: "Min price (£)")
+    expect(page).to have_css("label[for='max_price']", text: "Max price (£)")
     expect(page).to have_css("input[data-property-search-min-price-input]:not([placeholder])")
     expect(page).to have_css("input[data-property-search-max-price-input]:not([placeholder])")
     expect(page).to have_field("min_price", disabled: true)
     expect(page).to have_field("max_price", disabled: true)
-    expect(page).to have_css("#min_price_listing_type_hint.visually-hidden:not([hidden])", text: "Choose a listing type", visible: :all)
-    expect(page).to have_css("#max_price_listing_type_hint.visually-hidden:not([hidden])", text: "Choose a listing type", visible: :all)
+    # The hint is visible (not only for screen readers) while the price fields are disabled.
+    expect(page).to have_css("#price_listing_type_hint:not([hidden])", text: "Choose a listing type")
 
     rental_state = update_shared_search_filter_state("For Rent")
 
     expect(rental_state).to include(
       "selectedValue" => "For Rent",
-      "minLabel" => "Min monthly rental",
-      "maxLabel" => "Max monthly rental",
+      "minLabel" => "Min monthly rent (£ per month)",
+      "maxLabel" => "Max monthly rent (£ per month)",
       "minPlaceholder" => nil,
       "maxPlaceholder" => nil,
       "minDisabled" => false,
@@ -390,8 +401,8 @@ RSpec.describe "JavaScript runtime", type: :system, js: true do
 
     expect(sale_state).to include(
       "selectedValue" => "For Sale",
-      "minLabel" => "Min price",
-      "maxLabel" => "Max price",
+      "minLabel" => "Min price (£)",
+      "maxLabel" => "Max price (£)",
       "minPlaceholder" => nil,
       "maxPlaceholder" => nil,
       "minDisabled" => false,
@@ -519,7 +530,7 @@ RSpec.describe "JavaScript runtime", type: :system, js: true do
       "labelColor" => "rgb(244, 248, 255)",
       "inputColor" => "rgb(230, 238, 249)",
       "inputBackground" => "rgb(24, 36, 59)",
-      "placeholderColor" => "rgb(147, 168, 200)"
+      "placeholderColor" => "rgb(179, 195, 220)"
     )
     boot_runtime(admin_qa_path)
 
@@ -585,7 +596,7 @@ RSpec.describe "JavaScript runtime", type: :system, js: true do
       "theme" => "light",
       "inputColor" => "rgb(29, 36, 51)",
       "inputBackground" => "rgb(255, 255, 255)",
-      "placeholderColor" => "rgb(106, 116, 135)"
+      "placeholderColor" => "rgb(90, 100, 120)"
     )
   end
 
@@ -863,7 +874,7 @@ RSpec.describe "JavaScript runtime", type: :system, js: true do
     styles = page.evaluate_script(<<~JS)
       (() => {
         const link = document.querySelector(".pagination li:not(.current):not(.disabled):not(.ellipsis) a");
-        const current = document.querySelector(".pagination .current a");
+        const current = document.querySelector(".pagination .current > span");
         const disabled = document.querySelector(".pagination .disabled span");
 
         return {
@@ -917,7 +928,7 @@ RSpec.describe "JavaScript runtime", type: :system, js: true do
     page_two_href = page.evaluate_script(<<~JS)
       (() => {
         const links = Array.from(document.querySelectorAll("[data-pagination-scroll-nav] .pagination a"));
-        return links.filter((link) => link.textContent.trim() === "2").at(-1)?.href;
+        return links.filter((link) => link.textContent.replace(/\s+/g, " ").trim().endsWith(" 2")).at(-1)?.href;
       })();
     JS
     page.execute_script(<<~JS, page_two_href)
@@ -945,7 +956,7 @@ RSpec.describe "JavaScript runtime", type: :system, js: true do
     JS
 
     expect(styles["state"]).to eq("complete")
-    expect(styles["currentPage"]).to eq("2")
+    expect(styles["currentPage"]).to eq("Page 2")
     expect(styles["scrollY"]).to be > 200
     expect(styles["targetTop"]).to be_between(0, 160)
   end
@@ -968,7 +979,7 @@ RSpec.describe "JavaScript runtime", type: :system, js: true do
     styles = page.evaluate_script(<<~JS)
       (() => {
         const link = document.querySelector(".pagination li:not(.current):not(.disabled):not(.ellipsis) a");
-        const current = document.querySelector(".pagination .current a");
+        const current = document.querySelector(".pagination .current > span");
         const disabled = document.querySelector(".pagination .disabled span");
 
         return {

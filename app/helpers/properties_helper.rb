@@ -23,7 +23,7 @@ module PropertiesHelper
     if image_name.blank?
       property_image_small(class_name: 'property-card__image')
     else
-      listing_image_tag(image_name, class_name: 'property-card__image', alt: property.headline, loading: "lazy", fetchpriority: "low")
+      listing_image_tag(image_name, class_name: 'property-card__image', alt: "", loading: "lazy", fetchpriority: "low")
     end
   end
 
@@ -33,7 +33,7 @@ module PropertiesHelper
     if image_name.blank?
       property_image_medium(class_name: 'property-hero__image')
     else
-      listing_image_tag(image_name, class_name: 'property-hero__image', alt: property.headline, fetchpriority: "high")
+      listing_image_tag(image_name, class_name: 'property-hero__image', alt: t("ui.a11y.public.properties.hero_image_alt", address: property.address_line_1), fetchpriority: "high")
     end
   end
 
@@ -43,7 +43,7 @@ module PropertiesHelper
     if image_name.blank?
       property_image_small(class_name: "admin-asset-item__thumbnail")
     else
-      listing_image_tag(image_name, class_name: "admin-asset-item__thumbnail", alt: property.headline, loading: "lazy", fetchpriority: "low")
+      listing_image_tag(image_name, class_name: "admin-asset-item__thumbnail", alt: "", loading: "lazy", fetchpriority: "low")
     end
   end
 
@@ -121,7 +121,42 @@ module PropertiesHelper
   end
 
   def property_filter_price_label(bound, sale_status = nil)
-    t(property_filter_price_translation_key(bound, sale_status))
+    t(property_filter_price_translation_key(bound, sale_status, namespace: "ui.a11y.public.filters"))
+  end
+
+  # Meta description built from translated strings rather than English `pluralize` calls (I4).
+  def property_meta_description(property)
+    bedrooms = property.bedrooms.to_i.zero? ? t(:studio_flat) : translate_count("ui.properties.bedroom_count", property.bedrooms)
+
+    t(
+      "ui.a11y.public.properties.meta_description",
+      headline: property.headline.presence || property.property_type,
+      town: property.town_city,
+      price: format_price(property),
+      bedrooms: bedrooms,
+      bathrooms: format_bathrooms(property.bathrooms)
+    )
+  end
+
+  # Upper-case file extension ("PDF", "DOCX") so download links can disclose the file type (I7).
+  def property_document_file_type_label(document)
+    File.extname(document.file_name.to_s).delete(".").upcase.presence
+  end
+
+  # Card download label with the file type appended, e.g. "Brochure (PDF)".
+  def property_card_document_link_label(document)
+    file_type = property_document_file_type_label(document)
+    return property_card_document_label(document) if file_type.blank?
+
+    "#{property_card_document_label(document)} #{t('ui.a11y.public.property_card.file_type_suffix', file_type: file_type)}"
+  end
+
+  def branch_phone_link(phone, **options)
+    link_to phone, "tel:#{phone.to_s.gsub(/[^\d+]/, '')}", **options
+  end
+
+  def branch_email_link(email, **options)
+    mail_to email, email, **options
   end
 
   def property_location_label(property)
@@ -255,7 +290,7 @@ module PropertiesHelper
 
   private
 
-  def property_filter_price_translation_key(bound, sale_status, suffix: nil)
+  def property_filter_price_translation_key(bound, sale_status, suffix: nil, namespace: "ui.properties.filters")
     normalized_bound = bound.to_s
     normalized_suffix = suffix.present? ? "_#{suffix}" : ""
     base_key =
@@ -265,7 +300,7 @@ module PropertiesHelper
         "#{normalized_bound}_price"
       end
 
-    "ui.properties.filters.#{base_key}#{normalized_suffix}"
+    "#{namespace}.#{base_key}#{normalized_suffix}"
   end
 
   def listing_image_tag(image_name, class_name:, alt:, loading: nil, fetchpriority: nil)

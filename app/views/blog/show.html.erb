@@ -22,7 +22,7 @@
       <% end %>
     </div>
 
-    <aside class="blog-post__sidebar">
+    <aside class="blog-post__sidebar" aria-label="<%= t('ui.a11y.public.blog.post_sidebar_label') %>">
       <% if @post[:takeaways].present? %>
         <section class="site-card blog-feature__takeaways">
           <p class="section-heading__eyebrow"><%= t('blog.takeaways_eyebrow') %></p>

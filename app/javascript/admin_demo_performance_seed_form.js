@@ -19,6 +19,20 @@ const writePersistedState = (next) => {
   }
 };
 
+// Polite live-region announcement so screen-reader users hear when the AI-dependent
+// fields are enabled or disabled (WCAG 4.1.3 Status Messages).
+const announce = (message) => {
+  if (!message) return;
+
+  const region = document.getElementById("live-status");
+  if (!region) return;
+
+  region.textContent = "";
+  window.setTimeout(() => {
+    region.textContent = message;
+  }, 50);
+};
+
 const setAiDependentDisabled = (state, isAiModeOff) => {
   state.batchSizeInput.disabled = isAiModeOff;
   state.modelInput.disabled = isAiModeOff;
@@ -28,10 +42,16 @@ const setAiDependentDisabled = (state, isAiModeOff) => {
   state.modelInput.required = !isAiModeOff;
 };
 
-const updateAiModeDependentFields = (state) => {
+const updateAiModeDependentFields = (state, { announceChange = false } = {}) => {
   const aiModeValue = state.aiModeSelect.value.toString().trim().toLowerCase();
   const isAiModeOff = aiModeValue === "off";
+  const wasAiModeOff = state.batchSizeInput.disabled;
   setAiDependentDisabled(state, isAiModeOff);
+
+  if (announceChange && wasAiModeOff !== isAiModeOff) {
+    const { aiFieldsEnabledMessage, aiFieldsDisabledMessage } = state.form.dataset;
+    announce(isAiModeOff ? aiFieldsDisabledMessage : aiFieldsEnabledMessage);
+  }
 };
 
 const applyPersistedStateToForm = (state) => {
@@ -61,7 +81,7 @@ const setupDemoPerformanceSeedForm = (form) => {
 
   if (!aiModeSelect || !batchSizeInput || !modelInput) return;
 
-  const state = { aiModeSelect, batchSizeInput, modelInput };
+  const state = { form, aiModeSelect, batchSizeInput, modelInput };
   const persistHandler = () => {
     writePersistedState({
       ai_mode: state.aiModeSelect.value,
@@ -71,7 +91,7 @@ const setupDemoPerformanceSeedForm = (form) => {
   };
 
   const changeHandler = () => {
-    updateAiModeDependentFields(state);
+    updateAiModeDependentFields(state, { announceChange: true });
     persistHandler();
   };
 

@@ -380,8 +380,9 @@ module ApplicationHelper
   end
 
   def pixel_density_image_tag(source, retina_source: nil, **options)
+    raise ArgumentError, "pixel_density_image_tag requires an explicit alt: (use \"\" for decorative images)" unless options.key?(:alt)
+
     image_options = image_options_with_intrinsic_dimensions(source, **options)
-    image_options[:alt] = "" unless image_options.key?(:alt)
     image_options[:decoding] ||= "async"
 
     if retina_source.present?
@@ -412,19 +413,50 @@ module ApplicationHelper
     }
   end
 
-  def form_control_options(object, attribute, classes: nil, **options)
+  # Builds the HTML options for a form control so errors and hints are exposed to assistive technology.
+  #
+  # * `hint_id:` — id of a visible hint paragraph (see `form_hint_tag`) that is appended to `aria-describedby`.
+  # * Caller-supplied `aria: { describedby: }` values are preserved and the error id is appended, never replaced.
+  def form_control_options(object, attribute, classes: nil, hint_id: nil, **options)
     has_error = object.present? && object.errors[attribute].present?
     merged_classes = [classes, ("is-invalid-input" if has_error)].compact.join(" ").presence
-    aria = options.delete(:aria).to_h
+    aria = options.delete(:aria).to_h.transform_keys(&:to_sym)
 
-    if has_error
-      aria[:invalid] = true
-      aria[:describedby] = field_error_id(object, attribute)
-    end
+    described_by = [aria.delete(:describedby), hint_id].flatten.compact.map(&:to_s).flat_map(&:split)
+    described_by << field_error_id(object, attribute) if has_error
+
+    aria[:invalid] = true if has_error
+    aria[:describedby] = described_by.uniq.join(" ") if described_by.any?
 
     options[:class] = merged_classes if merged_classes.present?
     options[:aria] = aria if aria.present?
     options
+  end
+
+  # Conventional id for a field's hint paragraph so views can pair `form_hint_tag` with `form_control_options(hint_id:)`.
+  def field_hint_id(object, attribute)
+    "#{object.model_name.singular}_#{attribute}_hint"
+  end
+
+  # Renders a visible hint paragraph that a control can reference via `aria-describedby`.
+  def form_hint_tag(id, text = nil, classes: "form-hint", **options, &block)
+    content = block_given? ? capture(&block) : text
+    content_tag(:p, content, id: id, class: classes, **options)
+  end
+
+  # Label text with a visible "(required)" marker so the requirement is conveyed to everyone, not only via the attribute.
+  def required_label(text)
+    safe_join([text, " ", content_tag(:span, t("ui.forms.required_marker"), class: "form-label__requirement")])
+  end
+
+  # Label text with a visible "(optional)" marker.
+  def optional_label(text)
+    safe_join([text, " ", content_tag(:span, t("ui.forms.optional_marker"), class: "form-label__requirement form-label__requirement--optional")])
+  end
+
+  # Visually hidden text announcing that a link opens in a new tab. Append inside the link content.
+  def new_tab_hint
+    content_tag(:span, " #{t('ui.common.opens_in_new_tab')}", class: "show-for-sr")
   end
 
   def form_label_options(object, attribute, classes: nil, **options)

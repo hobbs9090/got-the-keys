@@ -10,17 +10,22 @@ import { bootPaginationScroll, teardownPaginationScroll } from "./pagination_scr
 import { bootPasswordStrengthMeters, teardownPasswordStrengthMeters } from "./password_strength_meter";
 import { bootPropertyListingForms, teardownPropertyListingForms } from "./property_listing_form";
 import { bootPropertyMaps, teardownPropertyMaps } from "./property_maps";
-import { bootPhotoPrimaryRadios, teardownPhotoPrimaryRadios } from "./photo_primary_radios";
 import { bootPropertySearchFilters, teardownPropertySearchFilters } from "./property_search_filters";
 import { bootPropertyFilterSave, teardownPropertyFilterSave } from "./property_filter_save";
 import { bootAccountDeleteConfirm, teardownAccountDeleteConfirm } from "./account_delete_confirm";
 import { bootAutoscroll } from "./autoscroll";
 import { bootResponsiveTables, teardownResponsiveTables } from "./responsive_tables";
 import { bootThemePreference, teardownThemePreference } from "./theme_preference";
+import { bootFlashes, teardownFlashes } from "./flashes";
+import { bootFocusManagement, teardownFocusManagement } from "./focus_management";
+import { bootSessionTimeout, teardownSessionTimeout } from "./session_timeout";
 
 const bootApplication = () => {
   bootAutoscroll();
   bootThemePreference();
+  bootFlashes();
+  bootFocusManagement();
+  bootSessionTimeout();
   bootAppointmentSlotPickers();
   bootCarousels();
   bootModals();
@@ -31,7 +36,6 @@ const bootApplication = () => {
   bootPasswordStrengthMeters();
   bootPropertyListingForms();
   bootPropertyMaps();
-  bootPhotoPrimaryRadios();
   bootPropertySearchFilters();
   bootPropertyFilterSave();
   bootAccountDeleteConfirm();
@@ -40,6 +44,9 @@ const bootApplication = () => {
 
 const teardownApplication = () => {
   teardownThemePreference();
+  teardownFlashes();
+  teardownFocusManagement();
+  teardownSessionTimeout();
   teardownAppointmentSlotPickers();
   teardownCarousels();
   teardownModals();
@@ -50,7 +57,6 @@ const teardownApplication = () => {
   teardownPasswordStrengthMeters();
   teardownPropertyListingForms();
   teardownPropertyMaps();
-  teardownPhotoPrimaryRadios();
   teardownPropertySearchFilters();
   teardownPropertyFilterSave();
   teardownAccountDeleteConfirm();

@@ -7,7 +7,7 @@ RSpec.describe SharedHelper, type: :helper do
         markup = helper.public_send("hero_#{index}_image")
 
         expect(markup).to match(%r{src="/assets/hero_#{index}-[^"]+\.webp"})
-        expect(markup).to include('alt=""')
+        expect(markup).to include(%(alt="#{I18n.t("ui.carousel.slides.hero_#{index}")}"))
         expect(markup).to include('decoding="async"')
         expect(markup).to include('width="641"')
         expect(markup).to include('height="392"')
@@ -50,7 +50,7 @@ RSpec.describe SharedHelper, type: :helper do
     it "renders a small property placeholder with the provided class" do
       markup = helper.property_image_small(class_name: "listing-card__image")
 
-      expect(markup).to include('alt="Property placeholder image"')
+      expect(markup).to include('alt=""')
       expect(markup).to include('class="listing-card__image"')
       expect(markup).to include('width="1000"')
       expect(markup).to include('height="675"')
@@ -59,7 +59,7 @@ RSpec.describe SharedHelper, type: :helper do
     it "renders a medium property placeholder" do
       markup = helper.property_image_medium
 
-      expect(markup).to include('alt="Property placeholder image"')
+      expect(markup).to include('alt=""')
       expect(markup).to include('width="1000"')
       expect(markup).to include('height="675"')
     end

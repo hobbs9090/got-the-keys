@@ -31,14 +31,14 @@
 
       <div class="auth-form__stack">
         <div>
-          <%= f.label :password, t('devise.views.passwords.edit.new_password'), **form_label_options(resource, :password) %>
-          <%= f.password_field :password, autofocus: true, required: true, minlength: 6, autocomplete: "new-password", **form_control_options(resource, :password) %>
-          <p class="auth-form__hint"><%= t("devise.views.password_rule_hint") %></p>
+          <%= f.label :password, required_label(t('devise.views.passwords.edit.new_password')), **form_label_options(resource, :password) %>
+          <%= f.password_field :password, required: true, minlength: 6, autocomplete: "new-password", **form_control_options(resource, :password, hint_id: field_hint_id(resource, :password)) %>
+          <%= form_hint_tag field_hint_id(resource, :password), t("devise.views.password_rule_hint"), classes: "auth-form__hint" %>
           <%= field_error_messages(resource, :password) %>
         </div>
 
         <div>
-          <%= f.label :password_confirmation, t('devise.views.passwords.edit.confirm_new_password'), **form_label_options(resource, :password_confirmation) %>
+          <%= f.label :password_confirmation, required_label(t('devise.views.passwords.edit.confirm_new_password')), **form_label_options(resource, :password_confirmation) %>
           <%= f.password_field :password_confirmation, required: true, minlength: 6, autocomplete: "new-password", **form_control_options(resource, :password_confirmation) %>
           <%= field_error_messages(resource, :password_confirmation) %>
         </div>

@@ -11,12 +11,12 @@
 
       <div class="form-grid">
         <div>
-          <%= f.label :buyer_name, t("ui.common.full_name"), **form_label_options(@offer, :buyer_name) %>
-          <%= f.text_field :buyer_name, required: true, maxlength: 100, data: { testid: "offer-buyer-name" }, **form_control_options(@offer, :buyer_name) %>
+          <%= f.label :buyer_name, required_label(t("ui.common.full_name")), **form_label_options(@offer, :buyer_name) %>
+          <%= f.text_field :buyer_name, required: true, autocomplete: "name", maxlength: 100, data: { testid: "offer-buyer-name" }, **form_control_options(@offer, :buyer_name) %>
           <%= field_error_messages(@offer, :buyer_name) %>
         </div>
         <div>
-          <%= f.label :buyer_email, t("ui.common.email_address"), **form_label_options(@offer, :buyer_email) %>
+          <%= f.label :buyer_email, required_label(t("ui.common.email_address")), **form_label_options(@offer, :buyer_email) %>
           <% if user_signed_in? %>
             <%= render "shared/account_email_display",
                        form: f,
@@ -24,22 +24,24 @@
                        email: current_user.email,
                        testid: "offer-buyer-email-display" %>
           <% else %>
-            <%= f.email_field :buyer_email, required: true, data: { testid: "offer-buyer-email" }, **form_control_options(@offer, :buyer_email) %>
+            <%= f.email_field :buyer_email, required: true, autocomplete: "email", data: { testid: "offer-buyer-email" }, **form_control_options(@offer, :buyer_email) %>
           <% end %>
           <%= field_error_messages(@offer, :buyer_email) %>
         </div>
         <div>
-          <%= f.label :buyer_phone, t("ui.common.phone_number"), **form_label_options(@offer, :buyer_phone) %>
+          <%= f.label :buyer_phone, required_label(t("ui.common.phone_number")), **form_label_options(@offer, :buyer_phone) %>
           <%= f.telephone_field :buyer_phone,
                                 required: true,
+                                autocomplete: "tel",
                                 pattern: uk_phone_pattern,
                                 data: { testid: "offer-buyer-phone", validation_pattern_message: t("ui.validation.phone_number_hint") },
-                                **form_control_options(@offer, :buyer_phone) %>
-          <p class="form-hint"><%= t("ui.validation.phone_number_hint") %></p>
+                                **form_control_options(@offer, :buyer_phone, hint_id: field_hint_id(@offer, :buyer_phone)) %>
+          <%= form_hint_tag field_hint_id(@offer, :buyer_phone), t("ui.validation.phone_number_hint") %>
           <%= field_error_messages(@offer, :buyer_phone) %>
         </div>
         <div>
-          <%= f.label :amount, t("ui.offers.fields.amount"), **form_label_options(@offer, :amount) %>
+          <%= f.label :amount, required_label(t("ui.offers.fields.amount")), **form_label_options(@offer, :amount) %>
+          <%= form_hint_tag field_hint_id(@offer, :amount), t("ui.member_forms.offer_amount_hint", step: number_with_delimiter(1000, delimiter: ",")) %>
           <div class="offer-amount-stepper" data-testid="offer-amount-stepper">
             <%= f.text_field :amount,
                              value: (@offer.amount.present? ? number_with_delimiter(@offer.amount, delimiter: ",") : nil),
@@ -53,7 +55,7 @@
                                offer_amount_step: 1000,
                                validation_pattern_message: t("ui.validation.number")
                              },
-                             **form_control_options(@offer, :amount) %>
+                             **form_control_options(@offer, :amount, hint_id: field_hint_id(@offer, :amount)) %>
             <div class="offer-amount-stepper__buttons">
               <button type="button"
                       class="offer-amount-stepper__button"
@@ -74,14 +76,27 @@
           <%= field_error_messages(@offer, :amount) %>
         </div>
         <div class="form-grid__full">
-          <%= f.label :chain_position, t("ui.offers.fields.chain_position"), **form_label_options(@offer, :chain_position) %>
+          <%= f.label :chain_position, optional_label(t("ui.offers.fields.chain_position")), **form_label_options(@offer, :chain_position) %>
           <%= f.text_field :chain_position, placeholder: t("ui.offers.fields.chain_position_placeholder"), maxlength: 120, data: { testid: "offer-chain-position" }, **form_control_options(@offer, :chain_position) %>
           <%= field_error_messages(@offer, :chain_position) %>
         </div>
         <div class="form-grid__full">
-          <%= f.label :notes, t("ui.offers.fields.notes"), **form_label_options(@offer, :notes) %>
+          <%= f.label :notes, optional_label(t("ui.offers.fields.notes")), **form_label_options(@offer, :notes) %>
           <%= f.text_area :notes, rows: 6, maxlength: 3000, data: { testid: "offer-notes" }, **form_control_options(@offer, :notes) %>
           <%= field_error_messages(@offer, :notes) %>
+        </div>
+        <div class="form-grid__full form-grid__checkbox form-grid__checkbox--confirmation">
+          <%= f.check_box :confirmed, required: true, data: { testid: "offer-confirmed" }, **form_control_options(@offer, :confirmed) %>
+          <div>
+            <%= f.label :confirmed, class: "checkbox-label", **form_label_options(@offer, :confirmed) do %>
+              <%= required_label(
+                    t("ui.member_forms.offer_confirmation_html",
+                      amount: tag.span(number_to_currency(@offer.amount.presence || @property.asking_price, unit: "£", precision: 0), data: { offer_confirm_amount: true }),
+                      address: @property.address_line_1)
+                  ) %>
+            <% end %>
+            <%= field_error_messages(@offer, :confirmed) %>
+          </div>
         </div>
       </div>
 

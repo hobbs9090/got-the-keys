@@ -8,6 +8,7 @@ const focusableSelector = [
   "input:not([disabled]):not([type='hidden']):not([tabindex='-1'])",
   "select:not([disabled]):not([tabindex='-1'])",
   "textarea:not([disabled]):not([tabindex='-1'])",
+  "iframe:not([tabindex='-1'])",
   "[tabindex]:not([tabindex='-1'])"
 ].join(", ");
 
@@ -16,8 +17,10 @@ const focusableElementsFor = (modal) =>
     (element) => !element.hidden && element.getAttribute("aria-hidden") !== "true" && element.offsetParent !== null
   );
 
+// Focus the dialog container itself so assistive technology reads the title and description before the
+// close button; Tab then moves to the first control (WCAG 2.4.3).
 const focusFirstElement = (modal) => {
-  const focusTarget = focusableElementsFor(modal)[0] || modal.querySelector(".site-modal__dialog");
+  const focusTarget = modal.querySelector(".site-modal__dialog") || focusableElementsFor(modal)[0];
   focusTarget?.focus();
 };
 

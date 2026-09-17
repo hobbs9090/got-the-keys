@@ -6,9 +6,9 @@
   <ol data-testid="viewing-times-list">
     <% @viewing_times.each do |viewing_time| %>
       <li data-testid="viewing-time-item">
-        <span><strong><%= t("ui.legacy.from") %></strong> <%= format_time(viewing_time.start_time) %></span>
+        <span><strong><%= t("ui.legacy.from") %></strong> <time datetime="<%= viewing_time.start_time.iso8601 %>"><%= format_time(viewing_time.start_time) %></time></span>
         <strong><%= t("ui.legacy.to") %></strong>
-        <span><%= format_time(viewing_time.end_time) %></span>
+        <span><time datetime="<%= viewing_time.end_time.iso8601 %>"><%= format_time(viewing_time.end_time) %></time></span>
       </li>
     <% end %>
   </ol>

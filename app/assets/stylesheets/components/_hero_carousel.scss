@@ -20,6 +20,12 @@
   will-change: transform;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .hero-carousel__track {
+    transition: none;
+  }
+}
+
 .hero-carousel__slide {
   display: block;
   flex: 0 0 100%;
@@ -74,17 +80,39 @@
   z-index: 2;
 }
 
+/* 24px minimum target (WCAG 2.5.8) with a small visual dot. */
 .hero-carousel__bullets button {
-  background: var(--color-line-strong);
+  background: transparent;
   border: 0;
   border-radius: 999px;
   cursor: pointer;
-  height: 0.8rem;
+  height: 1.75rem;
   margin: 0;
   padding: 0;
-  width: 0.8rem;
+  position: relative;
+  width: 1.75rem;
 }
 
-.hero-carousel__bullets button.is-active {
+.hero-carousel__bullets button::before {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(15, 24, 40, 0.5);
+  border-radius: 999px;
+  content: "";
+  inset: 0.45rem;
+  position: absolute;
+}
+
+.hero-carousel__bullets button.is-active::before {
   background: var(--color-primary);
+  border-color: #fff;
+}
+
+.hero-carousel__control--toggle {
+  right: 1rem;
+  top: 1rem;
+  transform: none;
+}
+
+.hero-carousel__status {
+  position: absolute;
 }

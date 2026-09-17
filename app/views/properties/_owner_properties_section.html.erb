@@ -1,6 +1,6 @@
-<div class="property-workspace__grid">
+<ul class="property-workspace__grid no-bullet">
   <% @properties.each do |property| %>
-    <article class="site-card property-workspace-card" data-testid="owner-property-card">
+    <li class="site-card property-workspace-card" data-testid="owner-property-card">
       <div class="property-workspace-card__media">
         <%= small_image_for(property) %>
       </div>
@@ -14,7 +14,7 @@
         </div>
 
         <div>
-          <h2><%= link_to property.address_line_1, property_path(property) %></h2>
+          <h3><%= link_to property.address_line_1, property_path(property) %></h3>
           <p><%= property.headline %></p>
         </div>
 
@@ -42,8 +42,8 @@
         </p>
         <% appointment_buckets = @appointments_by_property.fetch(property.id, { upcoming: [], previous: [], cancelled: [] }) %>
 
-        <section class="property-workspace-card__appointments">
-          <h3><%= t("ui.properties.mine.appointments_title", default: "Appointments") %></h3>
+        <section class="property-workspace-card__appointments" aria-labelledby="<%= dom_id(property, :appointments_title) %>">
+          <h4 id="<%= dom_id(property, :appointments_title) %>"><%= t("ui.properties.mine.appointments_title", default: "Appointments") %></h4>
 
           <div class="property-workspace-bookings">
             <% [
@@ -52,28 +52,32 @@
               [:cancelled, t("ui.properties.mine.cancelled_appointments", default: "Cancelled"), t("ui.properties.mine.no_cancelled_appointments", default: "No cancelled appointments.")]
             ].each do |bucket_key, heading, empty_copy| %>
               <% appointments = appointment_buckets.fetch(bucket_key) %>
+              <% group_title_id = dom_id(property, :"appointments_#{bucket_key}_title") %>
 
-              <section class="property-workspace-bookings__section">
+              <section class="property-workspace-bookings__section" aria-labelledby="<%= group_title_id %>">
                 <div class="property-workspace-bookings__header">
-                  <p class="property-workspace-card__appointment-heading"><%= heading %></p>
+                  <h5 class="property-workspace-card__appointment-heading" id="<%= group_title_id %>"><%= heading %></h5>
                   <span class="badge badge--neutral"><%= display_number(appointments.count) %></span>
                 </div>
 
                 <% if appointments.any? %>
-                  <div class="property-workspace-card__appointment-list">
+                  <ul class="property-workspace-card__appointment-list no-bullet">
                     <% appointments.each do |appointment| %>
-                      <div class="property-workspace-card__appointment property-workspace-card__appointment--customer">
+                      <li class="property-workspace-card__appointment property-workspace-card__appointment--customer">
                         <div class="property-workspace-bookings__details">
                           <strong><%= appointment.customer_name %></strong>
                           <p><%= appointment.display_customer_email %> · <%= formatted_date_time(appointment.scheduled_at) %></p>
                         </div>
                         <div class="property-workspace-card__appointment-actions">
                           <span class="<%= appointment_status_badge_class(appointment.status) %>"><%= appointment.display_status %></span>
-                          <%= link_to t("ui.properties.mine.open_details", default: "Open details"), appointment_path(appointment), class: "button hollow secondary" %>
+                          <%= link_to appointment_path(appointment), class: "button hollow secondary" do %>
+                            <%= t("ui.properties.mine.open_details", default: "Open details") %>
+                            <span class="show-for-sr"><%= t("ui.a11y.public.workspace.appointment_link_context", name: appointment.customer_name, time: formatted_date_time(appointment.scheduled_at)) %></span>
+                          <% end %>
                         </div>
-                      </div>
+                      </li>
                     <% end %>
-                  </div>
+                  </ul>
                 <% else %>
                   <p class="empty-copy"><%= empty_copy %></p>
                 <% end %>
@@ -83,13 +87,19 @@
         </section>
 
         <div class="property-workspace-card__actions">
-          <%= link_to t("ui.properties.mine.open_details", default: "Open details"), property_path(property), class: "button primary" %>
-          <%= link_to t("ui.properties.show.edit_listing"), edit_property_path(property), class: "button hollow secondary" %>
+          <%= link_to property_path(property), class: "button primary" do %>
+            <%= t("ui.properties.mine.open_details", default: "Open details") %>
+            <span class="show-for-sr"><%= t("ui.a11y.public.workspace.link_context", address: property.address_line_1) %></span>
+          <% end %>
+          <%= link_to edit_property_path(property), class: "button hollow secondary" do %>
+            <%= t("ui.properties.show.edit_listing") %>
+            <span class="show-for-sr"><%= t("ui.a11y.public.workspace.link_context", address: property.address_line_1) %></span>
+          <% end %>
         </div>
       </div>
-    </article>
+    </li>
   <% end %>
-</div>
+</ul>
 
 <div class="property-workspace__footer">
   <%= paginate @properties %>

@@ -6,3 +6,4 @@
     <%= translate_count("ui.admin.properties.index.saved_filters.count_label", @remaining_saved_searches_count) %>
   <% end %>
 <% end %>
+<%= turbo_stream.update "live-status", t("ui.member_forms.saved_search_removed") %>

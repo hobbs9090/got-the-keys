@@ -1,0 +1,2 @@
+class AccessibilityController < ApplicationController
+end

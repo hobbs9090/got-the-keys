@@ -1,0 +1,9 @@
+<%= t("ui.enquiries.mailer.greeting", name: @enquiry.customer_name) %>
+
+<%= strip_tags(t("ui.enquiries.mailer.acknowledgement_body_html", address: @property.address_line_1)) %>
+
+- <%= t("ui.enquiries.mailer.lead_reference", reference: @enquiry.lead_reference) %>
+- <%= t("ui.enquiries.mailer.enquiry_type", source: @enquiry.display_source) %>
+- <%= t("ui.enquiries.mailer.property", address: [@property.address_line_1, @property.town_city].compact.join(", ")) %>
+
+<%= t("ui.enquiries.mailer.reply_body") %>

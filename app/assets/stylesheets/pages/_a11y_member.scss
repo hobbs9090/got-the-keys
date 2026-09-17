@@ -1,0 +1,58 @@
+// Accessibility remediation styles (a11y_member area). Imported from the bundle files.
+
+// Read-only account email shown in place of an editable field (F19).
+.readonly-account-field__input {
+  background: var(--color-neutral-soft, #f4f7fb);
+  cursor: default;
+}
+
+// Numbered "what happens next" steps (enquiries): real <ol> semantics with visible numbering.
+.detail-inline-list--steps {
+  counter-reset: steps;
+  display: block;
+  padding-left: 0;
+
+  li {
+    counter-increment: steps;
+    margin-bottom: 0.6rem;
+    padding-left: 2rem;
+    position: relative;
+
+    &::before {
+      content: counter(steps) ".";
+      font-weight: 700;
+      left: 0;
+      position: absolute;
+    }
+  }
+}
+
+// Delete forms that are driven by a button elsewhere via its `form` attribute (E5) render nothing visible.
+.asset-item__delete-form {
+  display: none;
+}
+
+.asset-item__title {
+  font-size: 1.1rem;
+  margin: 0 0 0.75rem;
+}
+
+// Confirmation checkbox rows on offer / rental application forms (E1).
+.form-grid__checkbox--confirmation {
+  align-items: flex-start;
+
+  .checkbox-label {
+    font-weight: 600;
+  }
+}
+
+// Password strength status text sits beside the meter.
+.password-strength [role="status"] {
+  display: inline-block;
+  min-height: 1.2em;
+}
+
+.legacy-page-summary {
+  color: var(--color-muted, #5b6675);
+  margin: -0.5rem 0 1rem;
+}

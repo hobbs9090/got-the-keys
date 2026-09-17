@@ -14,6 +14,7 @@ RSpec.describe "User registration", type: :system, js: true do
     fill_in "user_email", with: user.email
     fill_in "user_password", with: password
     click_button "Sign in"
+    expect(page).to have_css('[data-testid="flash-stack"]', wait: 5) # wait for the sign-in redirect before navigating on
   end
 
   it "does not leave an overlay blocking the page after sign up" do

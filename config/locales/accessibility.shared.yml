@@ -1,0 +1,355 @@
+en:
+  views:
+    pagination:
+      first: "First"
+      last: "Last"
+      previous: "Previous"
+      next: "Next"
+      truncate: "…"
+  ui:
+    seo:
+      titles:
+        accessibility:
+          index: "Accessibility statement"
+    site_footer:
+      landmark_label: "Site footer"
+      links_label: "Site information"
+    forms:
+      required_marker: "(required)"
+      optional_marker: "(optional)"
+      error_summary_intro: "Select a message to jump to the field that needs attention."
+    common:
+      opens_in_new_tab: "(opens in a new tab)"
+      dismiss_notification: "Dismiss notification"
+      notifications: "Notifications"
+    pagination:
+      label: "Results pages"
+      page: "Page %{number}"
+      current_page: "Page %{number}, current page"
+    language_switcher:
+      current: "Language: %{name}"
+      menu: "Choose a language"
+    theme_toggle:
+      status: "Theme set to %{name}"
+    carousel:
+      slides:
+        hero_1: "Two children kicking through fallen autumn leaves under a golden tree in front of an old stone house"
+        hero_2: "Cows grazing on a sunlit green hillside beneath a large oak tree"
+        hero_3: "Five children wrapped in beach towels laughing on a wooden sea groyne"
+        hero_4: "A smiling red-haired boy holding the pole of a painted fairground carousel horse"
+        hero_5: "Two children laughing at home, one wearing joke glasses with a false nose, a Christmas tree behind them"
+      region_label: "Featured property photos"
+      pause: "Pause slideshow"
+      play: "Play slideshow"
+      choose_slide: "Choose a slide"
+      slide_of: "Slide %{number} of %{total}"
+      showing_slide: "Showing slide %{number} of %{total}"
+    session_timeout:
+      title: "Your session is about to expire"
+      body: "You will be signed out after 30 minutes without activity. Unsaved changes on this page will be lost. Choose Stay signed in to continue."
+      remaining: "Time remaining: %{minutes} minutes and %{seconds} seconds."
+      extend: "Stay signed in"
+      sign_out: "Sign out now"
+      extended: "Your session has been extended."
+    accessibility:
+      title: "Accessibility statement"
+      footer_link: "Accessibility"
+      intro: "GotTheKeys is committed to making this website usable by as many people as possible. We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at Level AA, and Level AAA wherever it is achievable."
+      what_we_do_title: "What we do to support you"
+      what_we_do_items:
+        keyboard: "Every feature, including booking viewings, making offers and managing listings, can be used with a keyboard alone."
+        screen_readers: "Pages use meaningful headings, landmarks, labels and status messages so screen readers can describe them accurately."
+        contrast: "Text and controls meet contrast requirements in both the light and dark themes, and you can switch theme from the header."
+        motion: "Animations and slideshows respect your operating system's reduced-motion setting and can be paused."
+        zoom: "Pages reflow when you zoom the browser to 400% or use larger text settings."
+        language: "Content is available in English, German, French, Italian and Chinese, and the page language is declared for assistive technologies."
+      known_issues_title: "Known limitations"
+      known_issues_body: "Embedded third-party maps are provided by Google and may not meet all criteria; a text address and an alternative map link are always provided. Some older documents uploaded by sellers may not be tagged for accessibility."
+      feedback_title: "Tell us about a problem"
+      feedback_body_html: "If you find something you cannot use, or need this information in another format, <a href=\"%{contact_path}\">contact us</a> and we will respond within five working days."
+      status_title: "Conformance status"
+      status_body: "This statement was prepared on %{date} following a code-level audit of every page and a rendered-page check of the public site, member area and administration area. It is reviewed whenever the site changes substantially."
+de:
+  views:
+    pagination:
+      first: "Erste"
+      last: "Letzte"
+      previous: "Zurück"
+      next: "Weiter"
+      truncate: "…"
+  ui:
+    seo:
+      titles:
+        accessibility:
+          index: "Erklärung zur Barrierefreiheit"
+    site_footer:
+      landmark_label: "Fußzeile"
+      links_label: "Informationen zur Website"
+    forms:
+      required_marker: "(Pflichtfeld)"
+      optional_marker: "(optional)"
+      error_summary_intro: "Wählen Sie eine Meldung, um zum betreffenden Feld zu springen."
+    common:
+      opens_in_new_tab: "(öffnet in neuem Tab)"
+      dismiss_notification: "Benachrichtigung schließen"
+      notifications: "Benachrichtigungen"
+    pagination:
+      label: "Ergebnisseiten"
+      page: "Seite %{number}"
+      current_page: "Seite %{number}, aktuelle Seite"
+    language_switcher:
+      current: "Sprache: %{name}"
+      menu: "Sprache wählen"
+    theme_toggle:
+      status: "Design auf %{name} gesetzt"
+    carousel:
+      slides:
+        hero_1: "Zwei Kinder toben durch Herbstlaub unter einem goldenen Baum vor einem alten Steinhaus"
+        hero_2: "Kühe grasen auf einem sonnigen grünen Hang unter einer großen Eiche"
+        hero_3: "Fünf in Badetücher gehüllte Kinder lachen auf einer hölzernen Buhne am Meer"
+        hero_4: "Ein lächelnder rothaariger Junge hält die Stange eines bemalten Karussellpferds"
+        hero_5: "Zwei lachende Kinder zu Hause, eines mit Scherzbrille und falscher Nase, dahinter ein Weihnachtsbaum"
+      region_label: "Ausgewählte Immobilienfotos"
+      pause: "Diashow anhalten"
+      play: "Diashow abspielen"
+      choose_slide: "Folie auswählen"
+      slide_of: "Folie %{number} von %{total}"
+      showing_slide: "Folie %{number} von %{total} wird angezeigt"
+    session_timeout:
+      title: "Ihre Sitzung läuft bald ab"
+      body: "Nach 30 Minuten ohne Aktivität werden Sie abgemeldet. Nicht gespeicherte Änderungen auf dieser Seite gehen verloren. Wählen Sie Angemeldet bleiben, um fortzufahren."
+      remaining: "Verbleibende Zeit: %{minutes} Minuten und %{seconds} Sekunden."
+      extend: "Angemeldet bleiben"
+      sign_out: "Jetzt abmelden"
+      extended: "Ihre Sitzung wurde verlängert."
+    accessibility:
+      title: "Erklärung zur Barrierefreiheit"
+      footer_link: "Barrierefreiheit"
+      intro: "GotTheKeys möchte diese Website für möglichst viele Menschen nutzbar machen. Wir orientieren uns an den Web Content Accessibility Guidelines (WCAG) 2.2 auf Stufe AA und, wo es machbar ist, an Stufe AAA."
+      what_we_do_title: "Was wir für Sie tun"
+      what_we_do_items:
+        keyboard: "Alle Funktionen, einschließlich Besichtigungsbuchung, Angebotsabgabe und Verwaltung von Anzeigen, lassen sich vollständig mit der Tastatur bedienen."
+        screen_readers: "Seiten verwenden aussagekräftige Überschriften, Landmarken, Beschriftungen und Statusmeldungen, damit Screenreader sie korrekt beschreiben können."
+        contrast: "Text und Bedienelemente erfüllen die Kontrastanforderungen im hellen und im dunklen Design; das Design kann in der Kopfzeile umgeschaltet werden."
+        motion: "Animationen und Diashows berücksichtigen die Einstellung Ihres Betriebssystems für reduzierte Bewegung und können angehalten werden."
+        zoom: "Seiten passen sich an, wenn Sie den Browser auf 400 % vergrößern oder größere Schrift einstellen."
+        language: "Inhalte sind auf Englisch, Deutsch, Französisch, Italienisch und Chinesisch verfügbar; die Seitensprache wird für Hilfstechnologien ausgewiesen."
+      known_issues_title: "Bekannte Einschränkungen"
+      known_issues_body: "Eingebettete Karten von Google erfüllen möglicherweise nicht alle Kriterien; eine Textadresse und ein alternativer Kartenlink werden immer bereitgestellt. Einige ältere, von Verkäufern hochgeladene Dokumente sind möglicherweise nicht barrierefrei getaggt."
+      feedback_title: "Ein Problem melden"
+      feedback_body_html: "Wenn Sie etwas nicht nutzen können oder diese Informationen in einem anderen Format benötigen, <a href=\"%{contact_path}\">kontaktieren Sie uns</a>. Wir antworten innerhalb von fünf Werktagen."
+      status_title: "Konformitätsstatus"
+      status_body: "Diese Erklärung wurde am %{date} nach einer Prüfung des Quellcodes aller Seiten und einer Prüfung der gerenderten Seiten der öffentlichen Website, des Mitgliederbereichs und des Verwaltungsbereichs erstellt. Sie wird bei wesentlichen Änderungen der Website überprüft."
+fr:
+  views:
+    pagination:
+      first: "Première"
+      last: "Dernière"
+      previous: "Précédente"
+      next: "Suivante"
+      truncate: "…"
+  ui:
+    seo:
+      titles:
+        accessibility:
+          index: "Déclaration d'accessibilité"
+    site_footer:
+      landmark_label: "Pied de page"
+      links_label: "Informations sur le site"
+    forms:
+      required_marker: "(obligatoire)"
+      optional_marker: "(facultatif)"
+      error_summary_intro: "Sélectionnez un message pour accéder au champ concerné."
+    common:
+      opens_in_new_tab: "(s'ouvre dans un nouvel onglet)"
+      dismiss_notification: "Fermer la notification"
+      notifications: "Notifications"
+    pagination:
+      label: "Pages de résultats"
+      page: "Page %{number}"
+      current_page: "Page %{number}, page actuelle"
+    language_switcher:
+      current: "Langue : %{name}"
+      menu: "Choisir une langue"
+    theme_toggle:
+      status: "Thème réglé sur %{name}"
+    carousel:
+      slides:
+        hero_1: "Deux enfants jouant dans les feuilles d'automne sous un arbre doré devant une vieille maison en pierre"
+        hero_2: "Des vaches broutant sur une colline verte ensoleillée sous un grand chêne"
+        hero_3: "Cinq enfants enveloppés dans des serviettes de plage riant sur un brise-lames en bois"
+        hero_4: "Un garçon roux souriant tenant la barre d'un cheval de manège peint"
+        hero_5: "Deux enfants riant à la maison, l'un portant des lunettes farceuses avec un faux nez, un sapin de Noël derrière eux"
+      region_label: "Photos de biens en vedette"
+      pause: "Mettre le diaporama en pause"
+      play: "Lancer le diaporama"
+      choose_slide: "Choisir une diapositive"
+      slide_of: "Diapositive %{number} sur %{total}"
+      showing_slide: "Diapositive %{number} sur %{total} affichée"
+    session_timeout:
+      title: "Votre session va bientôt expirer"
+      body: "Vous serez déconnecté après 30 minutes d'inactivité. Les modifications non enregistrées sur cette page seront perdues. Choisissez Rester connecté pour continuer."
+      remaining: "Temps restant : %{minutes} minutes et %{seconds} secondes."
+      extend: "Rester connecté"
+      sign_out: "Se déconnecter maintenant"
+      extended: "Votre session a été prolongée."
+    accessibility:
+      title: "Déclaration d'accessibilité"
+      footer_link: "Accessibilité"
+      intro: "GotTheKeys s'engage à rendre ce site utilisable par le plus grand nombre. Nous visons la conformité aux Web Content Accessibility Guidelines (WCAG) 2.2 niveau AA, et niveau AAA lorsque c'est réalisable."
+      what_we_do_title: "Ce que nous faisons pour vous"
+      what_we_do_items:
+        keyboard: "Toutes les fonctionnalités, y compris la réservation de visites, les offres et la gestion des annonces, sont utilisables au clavier seul."
+        screen_readers: "Les pages utilisent des titres, des régions, des étiquettes et des messages d'état explicites afin que les lecteurs d'écran puissent les décrire correctement."
+        contrast: "Le texte et les commandes respectent les exigences de contraste dans les thèmes clair et sombre ; le thème se change depuis l'en-tête."
+        motion: "Les animations et diaporamas respectent le réglage de réduction des animations de votre système et peuvent être mis en pause."
+        zoom: "Les pages se réorganisent lorsque vous zoomez à 400 % ou utilisez une taille de texte plus grande."
+        language: "Le contenu est disponible en anglais, allemand, français, italien et chinois, et la langue de la page est déclarée pour les technologies d'assistance."
+      known_issues_title: "Limitations connues"
+      known_issues_body: "Les cartes intégrées fournies par Google peuvent ne pas satisfaire à tous les critères ; une adresse textuelle et un lien vers une carte alternative sont toujours proposés. Certains documents anciens téléversés par des vendeurs peuvent ne pas être balisés pour l'accessibilité."
+      feedback_title: "Signaler un problème"
+      feedback_body_html: "Si vous ne parvenez pas à utiliser un élément ou si vous avez besoin de ces informations dans un autre format, <a href=\"%{contact_path}\">contactez-nous</a> ; nous répondrons sous cinq jours ouvrés."
+      status_title: "État de conformité"
+      status_body: "Cette déclaration a été rédigée le %{date} après un audit du code de chaque page et une vérification des pages rendues du site public, de l'espace membre et de l'espace d'administration. Elle est revue à chaque évolution importante du site."
+it:
+  views:
+    pagination:
+      first: "Prima"
+      last: "Ultima"
+      previous: "Precedente"
+      next: "Successiva"
+      truncate: "…"
+  ui:
+    seo:
+      titles:
+        accessibility:
+          index: "Dichiarazione di accessibilità"
+    site_footer:
+      landmark_label: "Piè di pagina"
+      links_label: "Informazioni sul sito"
+    forms:
+      required_marker: "(obbligatorio)"
+      optional_marker: "(facoltativo)"
+      error_summary_intro: "Seleziona un messaggio per passare al campo da correggere."
+    common:
+      opens_in_new_tab: "(si apre in una nuova scheda)"
+      dismiss_notification: "Chiudi notifica"
+      notifications: "Notifiche"
+    pagination:
+      label: "Pagine dei risultati"
+      page: "Pagina %{number}"
+      current_page: "Pagina %{number}, pagina corrente"
+    language_switcher:
+      current: "Lingua: %{name}"
+      menu: "Scegli una lingua"
+    theme_toggle:
+      status: "Tema impostato su %{name}"
+    carousel:
+      slides:
+        hero_1: "Due bambini che giocano tra le foglie autunnali sotto un albero dorato davanti a una vecchia casa di pietra"
+        hero_2: "Mucche al pascolo su una collina verde e soleggiata sotto una grande quercia"
+        hero_3: "Cinque bambini avvolti in teli da mare che ridono su un frangiflutti di legno"
+        hero_4: "Un bambino sorridente dai capelli rossi che tiene il palo di un cavallo di giostra dipinto"
+        hero_5: "Due bambini che ridono in casa, uno con occhiali scherzo e naso finto, con un albero di Natale alle spalle"
+      region_label: "Foto degli immobili in evidenza"
+      pause: "Metti in pausa la presentazione"
+      play: "Avvia la presentazione"
+      choose_slide: "Scegli una diapositiva"
+      slide_of: "Diapositiva %{number} di %{total}"
+      showing_slide: "Diapositiva %{number} di %{total} visualizzata"
+    session_timeout:
+      title: "La sessione sta per scadere"
+      body: "Verrai disconnesso dopo 30 minuti di inattività. Le modifiche non salvate in questa pagina andranno perse. Scegli Resta connesso per continuare."
+      remaining: "Tempo rimanente: %{minutes} minuti e %{seconds} secondi."
+      extend: "Resta connesso"
+      sign_out: "Esci ora"
+      extended: "La sessione è stata prolungata."
+    accessibility:
+      title: "Dichiarazione di accessibilità"
+      footer_link: "Accessibilità"
+      intro: "GotTheKeys si impegna a rendere questo sito utilizzabile dal maggior numero possibile di persone. Puntiamo a soddisfare le Web Content Accessibility Guidelines (WCAG) 2.2 al livello AA e, ove possibile, al livello AAA."
+      what_we_do_title: "Cosa facciamo per te"
+      what_we_do_items:
+        keyboard: "Ogni funzione, inclusi la prenotazione delle visite, la presentazione di offerte e la gestione degli annunci, è utilizzabile con la sola tastiera."
+        screen_readers: "Le pagine usano intestazioni, regioni, etichette e messaggi di stato significativi, così i lettori di schermo possono descriverle con precisione."
+        contrast: "Testo e controlli rispettano i requisiti di contrasto sia nel tema chiaro sia in quello scuro; il tema si cambia dall'intestazione."
+        motion: "Animazioni e presentazioni rispettano l'impostazione di riduzione del movimento del sistema operativo e possono essere messe in pausa."
+        zoom: "Le pagine si adattano quando ingrandisci il browser al 400% o usi un testo più grande."
+        language: "I contenuti sono disponibili in inglese, tedesco, francese, italiano e cinese e la lingua della pagina è dichiarata per le tecnologie assistive."
+      known_issues_title: "Limitazioni note"
+      known_issues_body: "Le mappe incorporate fornite da Google potrebbero non soddisfare tutti i criteri; sono sempre forniti un indirizzo testuale e un link a una mappa alternativa. Alcuni documenti meno recenti caricati dai venditori potrebbero non essere etichettati per l'accessibilità."
+      feedback_title: "Segnala un problema"
+      feedback_body_html: "Se trovi qualcosa che non riesci a usare o hai bisogno di queste informazioni in un altro formato, <a href=\"%{contact_path}\">contattaci</a>: risponderemo entro cinque giorni lavorativi."
+      status_title: "Stato di conformità"
+      status_body: "Questa dichiarazione è stata redatta il %{date} dopo una verifica del codice di ogni pagina e un controllo delle pagine renderizzate del sito pubblico, dell'area membri e dell'area di amministrazione. Viene rivista ogni volta che il sito cambia in modo sostanziale."
+zh:
+  views:
+    pagination:
+      first: "首页"
+      last: "末页"
+      previous: "上一页"
+      next: "下一页"
+      truncate: "…"
+  ui:
+    seo:
+      titles:
+        accessibility:
+          index: "无障碍声明"
+    site_footer:
+      landmark_label: "网站页脚"
+      links_label: "网站信息"
+    forms:
+      required_marker: "（必填）"
+      optional_marker: "（选填）"
+      error_summary_intro: "选择一条信息即可跳转到需要修改的字段。"
+    common:
+      opens_in_new_tab: "（在新标签页中打开）"
+      dismiss_notification: "关闭通知"
+      notifications: "通知"
+    pagination:
+      label: "结果页码"
+      page: "第 %{number} 页"
+      current_page: "第 %{number} 页，当前页"
+    language_switcher:
+      current: "语言：%{name}"
+      menu: "选择语言"
+    theme_toggle:
+      status: "主题已设为 %{name}"
+    carousel:
+      slides:
+        hero_1: "两个孩子在一棵金黄色的树下踢着落叶，身后是一座古老的石屋"
+        hero_2: "阳光下的绿色山坡上，奶牛在一棵大橡树下吃草"
+        hero_3: "五个裹着沙滩浴巾的孩子坐在木制防波堤上开怀大笑"
+        hero_4: "一个微笑的红发男孩握着游乐场彩绘旋转木马的立柱"
+        hero_5: "两个孩子在家中大笑，其中一个戴着带假鼻子的搞笑眼镜，身后是一棵圣诞树"
+      region_label: "精选房源图片"
+      pause: "暂停轮播"
+      play: "播放轮播"
+      choose_slide: "选择图片"
+      slide_of: "第 %{number} 张，共 %{total} 张"
+      showing_slide: "正在显示第 %{number} 张，共 %{total} 张"
+    session_timeout:
+      title: "您的会话即将过期"
+      body: "30 分钟无操作后将自动退出登录，本页未保存的更改将会丢失。请选择“保持登录”以继续。"
+      remaining: "剩余时间：%{minutes} 分 %{seconds} 秒。"
+      extend: "保持登录"
+      sign_out: "立即退出"
+      extended: "您的会话已延长。"
+    accessibility:
+      title: "无障碍声明"
+      footer_link: "无障碍"
+      intro: "GotTheKeys 致力于让尽可能多的人能够使用本网站。我们的目标是符合《Web 内容无障碍指南》(WCAG) 2.2 AA 级，并在可行之处达到 AAA 级。"
+      what_we_do_title: "我们为您提供的支持"
+      what_we_do_items:
+        keyboard: "所有功能，包括预约看房、出价和管理房源，都可以仅用键盘完成。"
+        screen_readers: "页面使用清晰的标题、地标、标签和状态信息，便于屏幕阅读器准确描述。"
+        contrast: "浅色和深色主题下的文字与控件均满足对比度要求，您可以在页眉切换主题。"
+        motion: "动画和轮播会遵循操作系统的减少动态效果设置，并且可以暂停。"
+        zoom: "浏览器缩放至 400% 或使用更大字号时，页面会自动重排。"
+        language: "内容提供英语、德语、法语、意大利语和中文版本，并为辅助技术声明页面语言。"
+      known_issues_title: "已知限制"
+      known_issues_body: "由 Google 提供的嵌入式地图可能无法满足全部标准；我们始终提供文字地址和替代地图链接。部分由卖家上传的旧文档可能未做无障碍标记。"
+      feedback_title: "反馈问题"
+      feedback_body_html: "如果您遇到无法使用的内容，或需要其他格式的信息，请<a href=\"%{contact_path}\">联系我们</a>，我们将在五个工作日内回复。"
+      status_title: "符合性状态"
+      status_body: "本声明于 %{date} 编写，基于对每个页面的代码级审核以及对公共网站、会员区和管理区渲染页面的检查。网站发生重大变化时会重新审核。"

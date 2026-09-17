@@ -28,9 +28,9 @@ editorial_points = [
     </div>
   </div>
 
-  <aside class="site-card blog-hero__panel">
+  <aside class="site-card blog-hero__panel" aria-labelledby="blog-hero-panel-title">
     <span class="badge badge--neutral"><%= t('blog.hero_panel_badge') %></span>
-    <h2><%= t('blog.hero_panel_title') %></h2>
+    <h2 id="blog-hero-panel-title"><%= t('blog.hero_panel_title') %></h2>
     <ul class="blog-hero__checklist no-bullet">
       <li><%= t('blog.hero_panel_point_1') %></li>
       <li><%= t('blog.hero_panel_point_2') %></li>
@@ -43,8 +43,8 @@ editorial_points = [
   <div class="blog-main">
     <article class="site-card blog-feature" data-testid="blog-featured-post">
       <div class="blog-feature__media">
-        <%= link_to blog_path(@featured_post[:slug]), class: "blog-feature__image-link", aria: { label: @featured_post[:title] } do %>
-          <%= pixel_density_image_tag(@featured_post[:image][0], retina_source: @featured_post[:image][1], class: 'blog-feature__image', alt: @featured_post[:title]) %>
+        <%= link_to blog_path(@featured_post[:slug]), class: "blog-feature__image-link", aria: { hidden: true }, tabindex: -1 do %>
+          <%= pixel_density_image_tag(@featured_post[:image][0], retina_source: @featured_post[:image][1], class: 'blog-feature__image', alt: "") %>
         <% end %>
       </div>
 
@@ -62,12 +62,12 @@ editorial_points = [
             <% @featured_post[:paragraphs].first(4).each do |paragraph| %>
               <p><%= paragraph %></p>
             <% end %>
-            <p><%= link_to t('blog.read_full_post'), blog_path(@featured_post[:slug]), class: "blog-read-link" %></p>
+            <p><%= link_to blog_path(@featured_post[:slug]), class: "blog-read-link" do %><%= t('blog.read_full_post') %><span class="show-for-sr">: <%= @featured_post[:title] %></span><% end %></p>
           </div>
 
-          <aside class="blog-feature__takeaways">
+          <aside class="blog-feature__takeaways" aria-labelledby="blog-feature-takeaways-title">
             <p class="section-heading__eyebrow"><%= t('blog.takeaways_eyebrow') %></p>
-            <h3><%= t('blog.takeaways_title') %></h3>
+            <h3 id="blog-feature-takeaways-title"><%= t('blog.takeaways_title') %></h3>
             <ul class="blog-takeaway-list no-bullet">
               <% @featured_post[:takeaways].each do |item| %>
                 <li><%= item %></li>
@@ -89,8 +89,8 @@ editorial_points = [
         <% @story_posts.each do |story| %>
           <article class="site-card blog-story-card" data-testid="blog-story-card">
             <div class="blog-story-card__media">
-              <%= link_to blog_path(story[:slug]), aria: { label: story[:title] } do %>
-                <%= pixel_density_image_tag(story[:image][0], retina_source: story[:image][1], class: 'blog-story-card__image', alt: story[:title]) %>
+              <%= link_to blog_path(story[:slug]), aria: { hidden: true }, tabindex: -1 do %>
+                <%= pixel_density_image_tag(story[:image][0], retina_source: story[:image][1], class: 'blog-story-card__image', alt: "") %>
               <% end %>
             </div>
 
@@ -101,7 +101,7 @@ editorial_points = [
               </div>
               <h3><%= link_to story[:title], blog_path(story[:slug]) %></h3>
               <p><%= story[:excerpt] %></p>
-              <p><%= link_to t('blog.read_full_post'), blog_path(story[:slug]), class: "blog-read-link" %></p>
+              <p><%= link_to blog_path(story[:slug]), class: "blog-read-link" do %><%= t('blog.read_full_post') %><span class="show-for-sr">: <%= story[:title] %></span><% end %></p>
             </div>
           </article>
         <% end %>
@@ -109,7 +109,7 @@ editorial_points = [
     </section>
   </div>
 
-  <aside class="blog-sidebar">
+  <aside class="blog-sidebar" aria-label="<%= t('ui.a11y.public.blog.sidebar_label') %>">
     <section class="site-card blog-sidebar__topics">
       <p class="section-heading__eyebrow"><%= t('blog.topics_eyebrow') %></p>
       <h2><%= t('blog.topics_title') %></h2>

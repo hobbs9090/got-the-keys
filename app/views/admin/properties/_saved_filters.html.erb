@@ -2,17 +2,20 @@
 
 <details class="admin-panel admin-saved-filters-disclosure" id="admin-saved-filters-panel" data-testid="admin-saved-filters-panel">
   <summary class="property-results-panel__head admin-saved-filters-disclosure__summary" data-testid="admin-saved-filters-toggle">
-    <div>
-      <p class="section-heading__eyebrow"><%= t("ui.admin.properties.index.saved_filters.eyebrow", default: "Saved search filters") %></p>
-      <h2><%= t("ui.admin.properties.index.saved_filters.title", default: "Apply a saved filter") %></h2>
-    </div>
+    <span class="admin-saved-filters-disclosure__summary-text">
+      <%= t("ui.admin.properties.index.saved_filters.title", default: "Apply a saved filter") %>
+    </span>
     <span class="badge badge--neutral admin-saved-filters-disclosure__count" id="admin-saved-filters-count" data-testid="admin-saved-filters-count">
       <%= translate_count("ui.admin.properties.index.saved_filters.count_label", saved_searches.size) %>
     </span>
   </summary>
 
   <div class="admin-saved-filters-disclosure__content">
-    <div class="property-workspace__grid property-saved-searches-grid">
+    <div>
+      <p class="section-heading__eyebrow"><%= t("ui.admin.properties.index.saved_filters.eyebrow", default: "Saved search filters") %></p>
+      <h2 id="admin-saved-filters-heading"><%= t("ui.admin.properties.index.saved_filters.title", default: "Apply a saved filter") %></h2>
+    </div>
+    <ul class="property-workspace__grid property-saved-searches-grid admin-list--grid" aria-labelledby="admin-saved-filters-heading">
       <% saved_searches.each do |search| %>
         <% chip_labels = [] %>
         <% admin_params = search.admin_filter_params %>
@@ -30,8 +33,10 @@
           <%# Fall back to 0 if the match-count query fails (bad legacy data, casting, etc). %>
           <% matches_count = 0 %>
         <% end %>
-        <article class="site-card property-saved-search-card" id="<%= dom_id(search, :admin_saved_filter) %>" data-testid="admin-saved-filter-card">
+        <% card_title = t("ui.admin.a11y.saved_filters.card_title", email: search.user&.email.to_s, time: formatted_date_time(search.created_at)) %>
+        <li class="site-card property-saved-search-card" id="<%= dom_id(search, :admin_saved_filter) %>" data-testid="admin-saved-filter-card">
           <div class="property-saved-search-card__main">
+            <h3 class="admin-list__title" id="<%= dom_id(search, :admin_saved_filter_title) %>"><%= card_title %></h3>
             <div class="property-saved-search-card__chips">
               <% if chip_labels.any? %>
                 <% chip_labels.each do |label| %>
@@ -49,11 +54,11 @@
           </div>
 
           <div class="property-saved-search-card__actions">
-            <%= link_to translate_count("ui.properties.catalogue.saved_search.view_matches", matches_count), admin_properties_path(admin_params), class: "button primary hollow", data: { testid: "admin-apply-saved-filter-#{search.id}" } %>
-            <%= button_to t("ui.properties.catalogue.saved_search.remove"), saved_search_path(search), method: :delete, class: "button secondary hollow", params: { admin_saved_filter_removal: "1" }, data: { testid: "admin-remove-saved-filter-#{search.id}" }, form: { data: { turbo_stream: true } } %>
+            <%= link_to translate_count("ui.properties.catalogue.saved_search.view_matches", matches_count), admin_properties_path(admin_params), class: "button primary hollow", aria: { label: t("ui.admin.a11y.row_actions.view_matches_for_filter", count: matches_count, email: search.user&.email.to_s) }, data: { testid: "admin-apply-saved-filter-#{search.id}" } %>
+            <%= button_to t("ui.properties.catalogue.saved_search.remove"), saved_search_path(search), method: :delete, class: "button secondary hollow", params: { admin_saved_filter_removal: "1" }, aria: { label: t("ui.admin.a11y.row_actions.remove_saved_filter", email: search.user&.email.to_s) }, data: { testid: "admin-remove-saved-filter-#{search.id}" }, form: { data: { turbo_stream: true, turbo_confirm: t("ui.admin.a11y.confirmations.remove_saved_filter") } } %>
           </div>
-        </article>
+        </li>
       <% end %>
-    </div>
+    </ul>
   </div>
 </details>

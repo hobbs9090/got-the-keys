@@ -6,6 +6,7 @@ RSpec.describe "Offer progression", type: :system do
     fill_in "user_email", with: user.email
     fill_in "user_password", with: "changeme123"
     click_button "Sign in"
+    expect(page).to have_css('[data-testid="flash-stack"]', wait: 5) # wait for the sign-in redirect before navigating on
   end
 
   def sign_in_as(admin)
@@ -14,6 +15,7 @@ RSpec.describe "Offer progression", type: :system do
     fill_in "admin_email", with: admin.email
     fill_in "admin_password", with: "changeme123"
     click_button "Sign in"
+    expect(page).to have_css('[data-testid="flash-stack"]', wait: 5) # wait for the sign-in redirect before navigating on
     visit admin_sales_path
   end
 
@@ -34,12 +36,15 @@ RSpec.describe "Offer progression", type: :system do
       fill_in "offer_amount", with: "620000"
       fill_in "offer_chain_position", with: "Cash buyer"
       fill_in "offer_notes", with: "Flexible on completion and keen to move quickly."
+      find('[data-testid="offer-confirmed"]').check
       click_button "Submit offer"
     end
 
     offer = Offer.order(:created_at).last
 
     sign_in_as(admin)
+    # Admins always land on the dashboard after sign-in; the board holds the per-record Details links.
+    visit admin_sales_path
     click_link "Details"
     select I18n.t("ui.offers.statuses.accepted"), from: "offer_status"
     fill_in "offer_internal_notes", with: "Seller accepted headline amount."

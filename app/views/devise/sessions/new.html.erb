@@ -53,14 +53,14 @@
       <%= hidden_field_tag "#{resource_name}[two_factor_challenge_token]", @admin_two_factor_challenge_token if admin_two_factor_challenge %>
 
       <% if resource.errors[:base].any? %>
-        <div class="auth-form__hint" role="alert" aria-live="polite">
+        <div class="auth-form__hint" role="alert" tabindex="-1" data-error-summary>
           <%= resource.errors[:base].to_sentence %>
         </div>
       <% end %>
 
       <div class="auth-form__stack">
         <div>
-          <%= f.label :email, nil, **form_label_options(resource, :email) %>
+          <%= f.label :email, required_label(devise_label_text(resource, :email)), **form_label_options(resource, :email) %>
           <% if admin_two_factor_challenge %>
             <%= f.email_field :email, readonly: true, required: true, autocomplete: "email", data: { testid: "sign-in-email" }, **form_control_options(resource, :email) %>
           <% else %>
@@ -71,7 +71,7 @@
 
         <% unless admin_two_factor_challenge %>
           <div>
-            <%= f.label :password, nil, **form_label_options(resource, :password) %>
+            <%= f.label :password, required_label(devise_label_text(resource, :password)), **form_label_options(resource, :password) %>
             <%= f.password_field :password, required: true, autocomplete: "current-password", data: { testid: "sign-in-password" }, **form_control_options(resource, :password) %>
             <%= field_error_messages(resource, :password) %>
           </div>
@@ -80,8 +80,8 @@
         <% if admin_otp_prompt %>
           <div>
             <%= f.label :otp_attempt, t("devise.views.sessions.new.otp_attempt", default: "Verification code or backup code"), **form_label_options(resource, :otp_attempt) %>
-            <%= f.text_field :otp_attempt, autocomplete: "one-time-code", autocapitalize: "off", spellcheck: false, maxlength: 64, data: { testid: "sign-in-otp-attempt" }, **form_control_options(resource, :otp_attempt) %>
-            <p class="help-text auth-form__hint"><%= t("devise.views.sessions.new.otp_attempt_hint", default: "Enter an authenticator code or one of your backup codes.") %></p>
+            <%= f.text_field :otp_attempt, autocomplete: "one-time-code", autocapitalize: "off", spellcheck: false, maxlength: 64, data: { testid: "sign-in-otp-attempt" }, **form_control_options(resource, :otp_attempt, hint_id: field_hint_id(resource, :otp_attempt)) %>
+            <%= form_hint_tag field_hint_id(resource, :otp_attempt), t("devise.views.sessions.new.otp_attempt_hint", default: "Enter an authenticator code or one of your backup codes."), classes: "help-text auth-form__hint" %>
             <%= field_error_messages(resource, :otp_attempt) %>
           </div>
         <% end %>

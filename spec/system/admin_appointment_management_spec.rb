@@ -17,6 +17,7 @@ RSpec.describe "Admin appointment management", type: :system do
     fill_in "admin_email", with: admin.email
     fill_in "admin_password", with: "changeme123"
     click_button "Sign in"
+    expect(page).to have_css('[data-testid="flash-stack"]', wait: 5) # wait for the sign-in redirect before navigating on
     visit admin_bookings_path
   end
 

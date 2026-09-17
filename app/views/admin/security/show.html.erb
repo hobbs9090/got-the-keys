@@ -1,17 +1,17 @@
 <% title t("ui.admin.security.title") %>
 <% provisioning_uri = current_admin.otp_provisioning_uri(current_admin.email, otp_secret: @pending_otp_secret, issuer: "GotTheKeys Admin") if @pending_otp_secret.present? %>
 
-<section class="admin-section">
+<section class="admin-section" aria-labelledby="admin-security-heading">
   <div class="section-heading">
     <div>
       <p class="section-heading__eyebrow"><%= t("ui.admin.security.eyebrow") %></p>
-      <h1><%= t("ui.admin.security.title") %></h1>
+      <h1 id="admin-security-heading"><%= t("ui.admin.security.title") %></h1>
       <p><%= t("ui.admin.security.intro") %></p>
     </div>
   </div>
 </section>
 
-<section class="admin-grid">
+<div class="admin-grid">
   <article class="admin-panel" data-testid="admin-security-status-panel">
     <h2><%= t("ui.admin.security.status_title") %></h2>
 
@@ -54,8 +54,8 @@
 
     <div class="form-actions admin-security-actions">
       <% if current_admin.two_factor_enrolled? %>
-        <%= button_to t("ui.admin.security.regenerate_backup_codes"), regenerate_backup_codes_admin_security_path, method: :post, class: "button secondary hollow" %>
-        <%= button_to t("ui.admin.security.disable_action"), disable_admin_security_path, method: :delete, class: "button alert hollow" %>
+        <%= button_to t("ui.admin.security.regenerate_backup_codes"), regenerate_backup_codes_admin_security_path, method: :post, class: "button secondary hollow", form: { data: { turbo_confirm: t("ui.admin.a11y.confirmations.regenerate_backup_codes") } } %>
+        <%= button_to t("ui.admin.security.disable_action"), disable_admin_security_path, method: :delete, class: "button alert hollow", form: { data: { turbo_confirm: t("ui.admin.a11y.confirmations.disable_two_factor") } } %>
       <% else %>
         <%= button_to(@pending_otp_secret.present? ? t("ui.admin.security.restart_setup") : t("ui.admin.security.begin_setup"), enroll_admin_security_path, method: :post, class: "button primary") %>
       <% end %>
@@ -63,18 +63,18 @@
   </article>
 
   <% if @pending_otp_secret.present? %>
-    <article id="admin-security-enrollment-panel" class="admin-panel admin-security-enrollment" data-testid="admin-security-enrollment-panel" <%= 'data-scroll-into-view-on-load="true"' if @scroll_to_enrollment_panel %>>
-      <h2><%= t("ui.admin.security.enrollment_title") %></h2>
+    <article id="admin-security-enrollment-panel" class="admin-panel admin-security-enrollment" tabindex="-1" aria-labelledby="admin-security-enrollment-heading" data-testid="admin-security-enrollment-panel" <%= 'data-scroll-into-view-on-load="true"' if @scroll_to_enrollment_panel %>>
+      <h2 id="admin-security-enrollment-heading"><%= t("ui.admin.security.enrollment_title") %></h2>
       <p><%= t("ui.admin.security.enrollment_body") %></p>
 
       <div class="admin-security-enrollment__grid">
         <div class="admin-security-enrollment__qr" data-testid="admin-security-qr">
-          <%= admin_two_factor_qr_svg(provisioning_uri) %>
+          <%= admin_two_factor_qr_svg(provisioning_uri, label: t("ui.admin.a11y.security.qr_label")) %>
         </div>
 
         <div class="admin-security-enrollment__details">
-          <p class="admin-security-enrollment__label"><%= t("ui.admin.security.manual_key") %></p>
-          <div class="code-block" data-testid="admin-security-manual-key"><%= @pending_otp_secret %></div>
+          <h3 class="admin-security-enrollment__label" id="admin-security-manual-key-heading"><%= t("ui.admin.security.manual_key") %></h3>
+          <p class="code-block"><code data-testid="admin-security-manual-key"><%= @pending_otp_secret %></code></p>
           <p class="help-text"><%= t("ui.admin.security.manual_key_hint") %></p>
         </div>
       </div>
@@ -83,8 +83,17 @@
 
       <%= form_with url: confirm_admin_security_path, method: :patch, class: "stacked-form", local: true do %>
         <div>
-          <%= label_tag "admin_otp_attempt", t("ui.admin.security.confirm_code"), **form_label_options(current_admin, :otp_attempt) %>
-          <%= text_field_tag "admin[otp_attempt]", params.dig(:admin, :otp_attempt), required: true, autofocus: current_admin.errors[:otp_attempt].present?, autocomplete: "one-time-code", data: { testid: "admin-security-otp-attempt" }, **form_control_options(current_admin, :otp_attempt) %>
+          <%= label_tag "admin_otp_attempt", required_label(t("ui.admin.security.confirm_code")), **form_label_options(current_admin, :otp_attempt) %>
+          <%= text_field_tag "admin[otp_attempt]",
+                             params.dig(:admin, :otp_attempt),
+                             required: true,
+                             autofocus: current_admin.errors[:otp_attempt].present?,
+                             autocomplete: "one-time-code",
+                             inputmode: "numeric",
+                             pattern: "[0-9]*",
+                             data: { testid: "admin-security-otp-attempt", validation_pattern_message: t("ui.admin.a11y.security.otp_hint") },
+                             **form_control_options(current_admin, :otp_attempt, hint_id: "admin-security-otp-hint") %>
+          <%= form_hint_tag "admin-security-otp-hint", t("ui.admin.a11y.security.otp_hint") %>
           <%= field_error_messages(current_admin, :otp_attempt) %>
         </div>
 
@@ -94,8 +103,8 @@
       <% end %>
     </article>
   <% elsif @fresh_backup_codes.any? %>
-    <article class="admin-panel admin-security-backup-codes" data-testid="admin-security-backup-codes-panel">
-      <h2><%= t("ui.admin.security.backup_codes_title") %></h2>
+    <article class="admin-panel admin-security-backup-codes" aria-labelledby="admin-security-backup-codes-heading" data-testid="admin-security-backup-codes-panel">
+      <h2 id="admin-security-backup-codes-heading"><%= t("ui.admin.security.backup_codes_title") %></h2>
       <p><%= t("ui.admin.security.backup_codes_body") %></p>
       <ol class="admin-security-backup-codes__list" data-testid="admin-security-backup-codes">
         <% @fresh_backup_codes.each do |backup_code| %>
@@ -104,6 +113,10 @@
           </li>
         <% end %>
       </ol>
+      <p class="help-text"><strong><%= t("ui.admin.a11y.security.backup_codes_acknowledge") %></strong></p>
+      <div class="form-actions">
+        <%= link_to t("ui.admin.a11y.security.backup_codes_done"), admin_security_path, class: "button primary hollow", data: { testid: "admin-security-backup-codes-done" } %>
+      </div>
     </article>
   <% else %>
     <article class="admin-panel">
@@ -115,10 +128,10 @@
       </ol>
     </article>
   <% end %>
-</section>
+</div>
 
-<section class="admin-panel" data-testid="admin-security-activity-panel">
-  <h2><%= t("ui.admin.security.activity_title") %></h2>
+<section class="admin-panel" aria-labelledby="admin-security-activity-heading" data-testid="admin-security-activity-panel">
+  <h2 id="admin-security-activity-heading"><%= t("ui.admin.security.activity_title") %></h2>
 
   <% if @security_audit_logs.any? %>
     <ol class="timeline">

@@ -25,7 +25,7 @@ RSpec.describe "Saved properties", type: :request do
     page = Nokogiri::HTML(response.body)
 
     expect(response).to have_http_status(:ok)
-    expect(page.at_css(%(label[for="user_email"])).text.squish).to eq("Email")
+    expect(page.at_css(%(label[for="user_email"])).text.squish).to eq("Email (required)")
     expect(response.body).to include("Sign in to save this home")
     expect(response.body).to include("Save homes, return to your shortlist")
     expect(page.at_css(".auth-panel").text.squish).to include("Sign in to manage your saved homes, viewings, offers, and any listings you're working on.")

@@ -35,6 +35,7 @@
                       withdraw_property_rental_application_path(@rental_application.property, @rental_application),
                       method: :patch,
                       class: "button alert hollow expanded",
+                      form: { data: { turbo_confirm: t("ui.member_forms.withdraw_application_confirm") } },
                       data: { turbo: false, testid: "withdraw-rental-application-button" } %>
       <% end %>
     </div>
@@ -44,7 +45,7 @@
       <% @rental_application.timeline.each do |event| %>
         <li>
           <strong><%= t("ui.rental_applications.statuses.#{event.event_type}", default: event.event_type.tr("_", " ").humanize) %></strong>
-          <span><%= formatted_date_time(event.occurred_at) %></span>
+          <time datetime="<%= event.occurred_at.iso8601 %>"><%= formatted_date_time(event.occurred_at) %></time>
           <p><%= event.message %></p>
         </li>
       <% end %>

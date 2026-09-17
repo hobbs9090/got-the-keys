@@ -1,12 +1,14 @@
 <% modal_size = local_assigns.fetch(:size, "medium") %>
+<% heading_level = local_assigns.fetch(:heading_level, :h2) %>
+<% description_id = local_assigns[:description_id] %>
 <% title_id = "#{id}-title" %>
 
-<div class="site-modal site-modal--<%= modal_size %>" id="<%= id %>" data-modal hidden aria-hidden="true" aria-labelledby="<%= title_id %>" aria-modal="true" role="dialog">
+<div class="site-modal site-modal--<%= modal_size %>" id="<%= id %>" data-modal hidden aria-hidden="true" aria-labelledby="<%= title_id %>"<%= " aria-describedby=\"#{description_id}\"".html_safe if description_id.present? %> aria-modal="true" role="dialog">
   <div class="site-modal__backdrop" data-modal-close></div>
 
   <div class="site-modal__dialog" tabindex="-1">
     <div class="site-modal__header">
-      <h4 id="<%= title_id %>"><%= title %></h4>
+      <%= content_tag(heading_level, title, id: title_id, class: "site-modal__title") %>
       <button class="site-modal__close" data-modal-close data-testid="<%= "#{id}-close" %>" aria-label="<%= t("ui.common.close_dialog") %>" type="button">
         <span aria-hidden="true">&times;</span>
       </button>

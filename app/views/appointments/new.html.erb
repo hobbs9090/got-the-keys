@@ -21,25 +21,24 @@
     <% if @available_slots.any? %>
       <%= form_with model: [@property, @appointment], class: "stacked-form", data: { testid: "appointment-form" } do |f| %>
         <div>
-          <%= f.label :customer_name, t("ui.common.full_name"), **form_label_options(@appointment, :customer_name) %>
+          <%= f.label :customer_name, required_label(t("ui.common.full_name")), **form_label_options(@appointment, :customer_name) %>
           <%= f.text_field :customer_name, required: true, autocomplete: "name", maxlength: 100, **form_control_options(@appointment, :customer_name) %>
           <%= field_error_messages(@appointment, :customer_name) %>
         </div>
 
         <div>
-          <%= f.label :customer_email, t("ui.common.email_address"), **form_label_options(@appointment, :customer_email) %>
+          <%= f.label :customer_email, required_label(t("ui.common.email_address")), **form_label_options(@appointment, :customer_email) %>
           <%= f.email_field :customer_email, required: true, autocomplete: "email", **form_control_options(@appointment, :customer_email) %>
           <%= field_error_messages(@appointment, :customer_email) %>
         </div>
 
         <div>
-          <%= f.label :customer_phone, t("ui.common.phone_number"), **form_label_options(@appointment, :customer_phone) %>
+          <%= f.label :customer_phone, required_label(t("ui.common.phone_number")), **form_label_options(@appointment, :customer_phone) %>
           <%= f.telephone_field :customer_phone, required: true, autocomplete: "tel", maxlength: 20, **form_control_options(@appointment, :customer_phone) %>
           <%= field_error_messages(@appointment, :customer_phone) %>
         </div>
 
         <div>
-          <%= f.label :requested_time, t("ui.appointments.new.preferred_slot"), **form_label_options(@appointment, :requested_time) %>
           <%= render "slot_picker",
                      slots: @available_slots,
                      field_name: "appointment[requested_time]",
@@ -56,8 +55,9 @@
         </div>
 
         <div>
-          <%= f.label :notes, t("ui.appointments.new.notes_label"), **form_label_options(@appointment, :notes) %>
-          <%= f.text_area :notes, rows: 4, maxlength: 2000, placeholder: t("ui.appointments.new.notes_placeholder"), **form_control_options(@appointment, :notes) %>
+          <%= f.label :notes, optional_label(t("ui.appointments.new.notes_label")), **form_label_options(@appointment, :notes) %>
+          <%= form_hint_tag field_hint_id(@appointment, :notes), t("ui.appointments.new.notes_placeholder") %>
+          <%= f.text_area :notes, rows: 4, maxlength: 2000, **form_control_options(@appointment, :notes, hint_id: field_hint_id(@appointment, :notes)) %>
           <%= field_error_messages(@appointment, :notes) %>
         </div>
 

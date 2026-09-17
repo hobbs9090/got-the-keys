@@ -7,9 +7,9 @@
     <p><%= t("cookie_policy.hero_body") %></p>
   </div>
 
-  <aside class="site-card cookie-policy-status">
+  <aside class="site-card cookie-policy-status" aria-labelledby="cookie-policy-status-title">
     <span class="<%= cookie_consent_status_badge_class %>"><%= cookie_consent_status_label %></span>
-    <h2><%= t("cookie_policy.status_title") %></h2>
+    <h2 id="cookie-policy-status-title"><%= t("cookie_policy.status_title") %></h2>
     <p><%= t("cookie_policy.status_body") %></p>
   </aside>
 </section>
@@ -49,7 +49,7 @@
     </div>
   </div>
 
-  <aside class="cookie-policy-sidebar">
+  <aside class="cookie-policy-sidebar" aria-label="<%= t("ui.a11y.public.cookie_policy.sidebar_label") %>">
     <article class="site-card cookie-policy-card cookie-policy-card--summary">
       <p class="section-heading__eyebrow"><%= t("cookie_policy.summary_eyebrow") %></p>
       <h2><%= t("cookie_policy.summary_title") %></h2>

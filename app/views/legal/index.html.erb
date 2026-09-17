@@ -54,10 +54,10 @@
 </section>
 
 <section class="legal-layout">
-  <aside class="legal-sidebar">
+  <aside class="legal-sidebar" aria-labelledby="legal-quick-guide-title">
     <div class="callout legal-callout">
       <p class="section-heading__eyebrow"><%= t("legal.quick_guide_label") %></p>
-      <h2><%= t("legal.quick_guide_title") %></h2>
+      <h2 id="legal-quick-guide-title"><%= t("legal.quick_guide_title") %></h2>
       <p><%= t("legal.quick_guide_body") %></p>
 
       <ul class="legal-checklist no-bullet">
@@ -98,12 +98,12 @@
   </aside>
 
   <div class="legal-content">
-    <nav class="legal-topic-nav" aria-label="<%= t("legal.title") %>">
+    <nav class="legal-topic-nav" aria-label="<%= t("ui.a11y.public.legal.nav_label") %>">
       <ul class="tabs legal-tabs">
         <% legal_sections.each_with_index do |section, index| %>
           <li class="tabs-title">
             <a href="#<%= section[:id] %>">
-              <span class="badge badge--neutral"><%= format("%02d", index + 1) %></span>
+              <span class="badge badge--neutral" aria-hidden="true"><%= format("%02d", index + 1) %></span>
               <%= section[:tab] %>
             </a>
           </li>
@@ -115,7 +115,7 @@
       <% legal_sections.each_with_index do |section, index| %>
         <section class="callout legal-topic-card" id="<%= section[:id] %>">
           <div class="legal-topic-card__header">
-            <span class="badge badge--neutral"><%= format("%02d", index + 1) %></span>
+            <span class="badge badge--neutral" aria-hidden="true"><%= format("%02d", index + 1) %></span>
             <p class="section-heading__eyebrow"><%= section[:eyebrow] %></p>
           </div>
           <h2><%= section[:title] %></h2>

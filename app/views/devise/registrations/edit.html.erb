@@ -27,49 +27,49 @@
 
       <div class="form-grid auth-form__grid">
         <div>
-          <%= f.label :first_name, nil, **form_label_options(resource, :first_name) %>
-          <%= f.text_field :first_name, autofocus: true, required: true, maxlength: 50, autocomplete: "given-name", **form_control_options(resource, :first_name) %>
+          <%= f.label :first_name, required_label(devise_label_text(resource, :first_name)), **form_label_options(resource, :first_name) %>
+          <%= f.text_field :first_name, required: true, maxlength: 50, autocomplete: "given-name", **form_control_options(resource, :first_name) %>
           <%= field_error_messages(resource, :first_name) %>
         </div>
         <div>
-          <%= f.label :last_name, nil, **form_label_options(resource, :last_name) %>
+          <%= f.label :last_name, required_label(devise_label_text(resource, :last_name)), **form_label_options(resource, :last_name) %>
           <%= f.text_field :last_name, required: true, maxlength: 50, autocomplete: "family-name", **form_control_options(resource, :last_name) %>
           <%= field_error_messages(resource, :last_name) %>
         </div>
         <div>
-          <%= f.label :mobile_number, nil, **form_label_options(resource, :mobile_number) %>
-          <%= f.text_field :mobile_number, required: true, maxlength: 20, autocomplete: "tel", **form_control_options(resource, :mobile_number) %>
+          <%= f.label :mobile_number, required_label(devise_label_text(resource, :mobile_number)), **form_label_options(resource, :mobile_number) %>
+          <%= f.telephone_field :mobile_number, required: true, maxlength: 20, autocomplete: "tel", **form_control_options(resource, :mobile_number) %>
           <%= field_error_messages(resource, :mobile_number) %>
         </div>
         <div>
-          <%= f.label :email, nil, **form_label_options(resource, :email) %>
+          <%= f.label :email, required_label(devise_label_text(resource, :email)), **form_label_options(resource, :email) %>
           <%= f.email_field :email, required: true, autocomplete: "email", **form_control_options(resource, :email) %>
           <%= field_error_messages(resource, :email) %>
         </div>
         <div class="form-grid__full">
-          <%= f.label :language, nil, **form_label_options(resource, :language) %>
+          <%= f.label :language, required_label(devise_label_text(resource, :language)), **form_label_options(resource, :language) %>
           <%= f.select :language,
                        options_for_select(language_options, resource.language),
                        { prompt: t('properties.pick_one') },
-                       form_control_options(resource, :language) %>
+                       form_control_options(resource, :language, required: true) %>
           <%= field_error_messages(resource, :language) %>
         </div>
         <div class="form-grid__full">
-          <%= f.label :password, nil, **form_label_options(resource, :password) %>
-          <%= f.password_field :password, minlength: 6, autocomplete: "new-password", **form_control_options(resource, :password) %>
-          <p class="auth-form__hint"><%= t('devise.views.registrations.edit.password_hint') %></p>
-          <p class="auth-form__hint"><%= t("devise.views.password_rule_hint") %></p>
+          <%= f.label :password, optional_label(devise_label_text(resource, :password)), **form_label_options(resource, :password) %>
+          <%= f.password_field :password, minlength: 6, autocomplete: "new-password", **form_control_options(resource, :password, hint_id: [field_hint_id(resource, :password), "#{field_hint_id(resource, :password)}_rule"]) %>
+          <%= form_hint_tag field_hint_id(resource, :password), t('devise.views.registrations.edit.password_hint'), classes: "auth-form__hint" %>
+          <%= form_hint_tag "#{field_hint_id(resource, :password)}_rule", t("devise.views.password_rule_hint"), classes: "auth-form__hint" %>
           <%= field_error_messages(resource, :password) %>
         </div>
         <div class="form-grid__full">
-          <%= f.label :password_confirmation, nil, **form_label_options(resource, :password_confirmation) %>
+          <%= f.label :password_confirmation, optional_label(devise_label_text(resource, :password_confirmation)), **form_label_options(resource, :password_confirmation) %>
           <%= f.password_field :password_confirmation, minlength: 6, autocomplete: "new-password", **form_control_options(resource, :password_confirmation) %>
           <%= field_error_messages(resource, :password_confirmation) %>
         </div>
         <div class="form-grid__full">
-          <%= f.label :current_password, nil, **form_label_options(resource, :current_password) %>
-          <%= f.password_field :current_password, required: true, autocomplete: "current-password", **form_control_options(resource, :current_password) %>
-          <p class="auth-form__hint"><%= t('devise.views.registrations.edit.current_password_hint') %></p>
+          <%= f.label :current_password, required_label(devise_label_text(resource, :current_password)), **form_label_options(resource, :current_password) %>
+          <%= f.password_field :current_password, required: true, autocomplete: "current-password", **form_control_options(resource, :current_password, hint_id: field_hint_id(resource, :current_password)) %>
+          <%= form_hint_tag field_hint_id(resource, :current_password), t('devise.views.registrations.edit.current_password_hint'), classes: "auth-form__hint" %>
           <%= field_error_messages(resource, :current_password) %>
         </div>
       </div>

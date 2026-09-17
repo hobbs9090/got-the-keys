@@ -290,7 +290,7 @@ RSpec.describe ApplicationHelper, type: :helper do
 
   describe "#pixel_density_image_tag" do
     it "includes a 1x and 2x srcset when a retina asset is provided" do
-      markup = helper.pixel_density_image_tag("hero_1.webp", retina_source: "hero_1@2x.webp")
+      markup = helper.pixel_density_image_tag("hero_1.webp", retina_source: "hero_1@2x.webp", alt: "")
 
       expect(markup).to match(%r{src="/assets/hero_1-[^"]+\.webp"})
       expect(markup).to include('alt=""')
@@ -303,7 +303,7 @@ RSpec.describe ApplicationHelper, type: :helper do
     end
 
     it "renders a standard image without srcset when no retina asset is provided" do
-      markup = helper.pixel_density_image_tag("hero_1.webp")
+      markup = helper.pixel_density_image_tag("hero_1.webp", alt: "")
 
       expect(markup).to match(%r{src="/assets/hero_1-[^"]+\.webp"})
       expect(markup).to include('alt=""')
@@ -313,6 +313,10 @@ RSpec.describe ApplicationHelper, type: :helper do
       expect(markup).not_to include("srcset=")
     end
 
+    it "requires an explicit alt so images cannot silently become decorative" do
+      expect { helper.pixel_density_image_tag("hero_1.webp") }.to raise_error(ArgumentError, /alt/)
+    end
+
     it "preserves an explicit alt when one is provided" do
       markup = helper.pixel_density_image_tag("hero_1.webp", alt: "Homepage hero")
 
@@ -320,7 +324,7 @@ RSpec.describe ApplicationHelper, type: :helper do
     end
 
     it "preserves explicit loading and fetchpriority hints" do
-      markup = helper.pixel_density_image_tag("hero_1.webp", loading: "lazy", fetchpriority: "low")
+      markup = helper.pixel_density_image_tag("hero_1.webp", alt: "", loading: "lazy", fetchpriority: "low")
 
       expect(markup).to include('loading="lazy"')
       expect(markup).to include('fetchpriority="low"')

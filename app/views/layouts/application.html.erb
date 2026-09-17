@@ -25,6 +25,7 @@
 
   <body class="site-shell <%= controller_path.tr('/', '-') %><%= " welcome--from-admin" if homepage_from_admin_referrer? %>"
         data-native-validation-messages="<%= json_escape(native_validation_messages.to_json) %>">
+    <a class="skip-link" href="#main-content" data-testid="skip-link"><%= t("ui.common.skip_to_content") %></a>
     <div class="site-background" aria-hidden="true"></div>
     <%= render "layouts/header" %>
     <%= render "layouts/flashes" %>
@@ -35,5 +36,7 @@
 
     <%= render "layouts/footer" %>
     <%= render "layouts/cookie_consent" %>
+    <%= render "layouts/session_timeout" %>
+    <div class="show-for-sr" id="live-status" role="status" aria-live="polite" data-live-status></div>
   </body>
 </html>

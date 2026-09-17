@@ -1,14 +1,6 @@
-<%# Link showing page number
-  - available local variables
-    page:          a page object for "this" page
-    url:           url to this page
-    current_page:  a page object for the currently displayed page
-    total_pages:   total number of pages
-    per_page:      number of items to fetch per page
-    remote:        data-remote
--%>
+<%# Link showing page number. The current page is marked with aria-current and not rendered as a link. -%>
 <% if page.current? %>
-    <li class="current"><%= link_to page, url, {:remote => remote, :rel => page.next? ? 'next' : page.prev? ? 'prev' : nil} %></li>
+    <li class="current"><span aria-current="page"><span class="show-for-sr"><%= t('ui.pagination.page', number: '') %></span><%= page %></span></li>
 <% else %>
-    <li><%= link_to page, url, {:remote => remote, :rel => page.next? ? 'next' : page.prev? ? 'prev' : nil} %></li>
+    <li><%= link_to url, { :remote => remote, :rel => page.next? ? 'next' : page.prev? ? 'prev' : nil } do %><span class="show-for-sr"><%= t('ui.pagination.page', number: '') %></span><%= page %><% end %></li>
 <% end %>

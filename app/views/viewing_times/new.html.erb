@@ -8,24 +8,36 @@
 
     <%= render "shared/under_construction" %>
 
-    <%= form_with model: [@property, @viewing_time] do |f| %>
+    <%= form_with model: [@property, @viewing_time], class: "stacked-form" do |f| %>
         <%= render "shared/errors", object: @viewing_time %>
         <fieldset>
-          <ol>
+          <legend><%= t("ui.member_forms.viewing_window_legend") %></legend>
+          <%= form_hint_tag field_hint_id(@viewing_time, :window), t("ui.member_forms.viewing_window_hint") %>
+          <ol class="no-bullet">
             <li class="required">
-              <%= f.label :start_time, nil, **form_label_options(@viewing_time, :start_time) %>
-              <%= f.datetime_select :start_time, autofocus: true, minute_step: 15 %>
+              <%= f.label :start_time, required_label(t("ui.member_forms.viewing_start_time")), **form_label_options(@viewing_time, :start_time) %>
+              <%= f.datetime_local_field :start_time,
+                                         step: 900,
+                                         include_seconds: false,
+                                         required: true,
+                                         data: { testid: "viewing-time-start" },
+                                         **form_control_options(@viewing_time, :start_time, hint_id: field_hint_id(@viewing_time, :window)) %>
               <%= field_error_messages(@viewing_time, :start_time) %>
             </li>
             <li class="required">
-              <%= f.label :end_time, nil, **form_label_options(@viewing_time, :end_time) %>
-              <%= f.datetime_select :end_time, minute_step: 15 %>
+              <%= f.label :end_time, required_label(t("ui.member_forms.viewing_end_time")), **form_label_options(@viewing_time, :end_time) %>
+              <%= f.datetime_local_field :end_time,
+                                         step: 900,
+                                         include_seconds: false,
+                                         required: true,
+                                         data: { testid: "viewing-time-end" },
+                                         **form_control_options(@viewing_time, :end_time, hint_id: field_hint_id(@viewing_time, :window)) %>
               <%= field_error_messages(@viewing_time, :end_time) %>
             </li>
           </ol>
-          <p>
-            <%= f.submit t("ui.legacy.update") %>
-            <%= link_to t("ui.common.cancel"), @property, class: 'button' %>
+          <p class="form-actions">
+            <%= f.submit t("ui.legacy.update"), class: "button primary" %>
+            <%= link_to t("ui.common.cancel"), @property, class: 'button hollow secondary' %>
           </p>
         </fieldset>
     <% end %>

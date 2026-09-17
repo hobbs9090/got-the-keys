@@ -10,6 +10,7 @@
 - [Recommended journeys](#recommended-journeys)
 - [Playwright guidance](#playwright-guidance)
 - [Lighthouse guidance](#lighthouse-guidance)
+- [Accessibility testing](#accessibility-testing-material)
 - [k6 guidance](#k6-guidance)
 
 GotTheKeys is intentionally built as a good target for QA practice.
@@ -155,6 +156,24 @@ Practical cautions:
 - audit the same seeded scenario when comparing runs
 - do not compare a sparse edge-case property to a media-heavy listing without noting the difference
 - remember that local hardware, browser state, and image weight can skew results
+
+## Accessibility Testing Material
+
+The app targets WCAG 2.2 AA (AAA where achievable); the audit and backlog live in [ACCESSIBILITY_AUDIT.md](ACCESSIBILITY_AUDIT.md) and the public statement is at `/accessibility`.
+
+Three layers of checks are available:
+
+- `bin/rails accessibility:lint` renders the main guest pages against the seeded development database and reports duplicate ids, unlabelled fields, heading order, landmarks, empty link or button names, missing skip links and similar structural defects without a browser. Set `ACCESSIBILITY_LINT_STRICT=1` to make it exit non-zero.
+- `spec/system/accessibility_axe_spec.rb` runs axe-core (WCAG 2.x A/AA and best-practice rules) in headless Firefox across representative public, member and admin pages as part of the normal RSpec run.
+- `spec/lib/theme_contrast_spec.rb` computes contrast ratios from the design tokens in `theme.scss` so a colour change cannot regress text below 4.5:1 or controls below 3:1 in either theme.
+
+Good manual exercises for trainees:
+
+- tab through the booking flow from the catalogue to a confirmed viewing without a mouse, checking the focus ring is always visible
+- use VoiceOver (macOS) or NVDA (Windows) on the property detail page and the admin bookings desk
+- zoom to 400% at a 1280px window and confirm nothing needs horizontal scrolling
+- enable "reduce motion" in the operating system and confirm the homepage slideshow stays still
+- switch to the dark theme and re-check contrast on badges and buttons
 
 ## k6 Training Material
 

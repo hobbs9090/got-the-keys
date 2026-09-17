@@ -1,0 +1,21 @@
+<% if user_signed_in? || admin_signed_in? %>
+  <% sign_out_path = admin_signed_in? ? destroy_admin_session_path : destroy_user_session_path %>
+  <dialog class="session-timeout"
+          data-session-timeout
+          data-session-timeout-seconds="<%= Devise.timeout_in.to_i %>"
+          data-session-timeout-warning-seconds="120"
+          data-session-timeout-remaining-template="<%= t("ui.session_timeout.remaining", minutes: "%{minutes}", seconds: "%{seconds}") %>"
+          data-session-timeout-extended-message="<%= t("ui.session_timeout.extended") %>"
+          data-testid="session-timeout-dialog"
+          aria-labelledby="session-timeout-title"
+          aria-describedby="session-timeout-body">
+    <h2 id="session-timeout-title" class="session-timeout__title"><%= t("ui.session_timeout.title") %></h2>
+    <p id="session-timeout-body"><%= t("ui.session_timeout.body") %></p>
+    <p class="session-timeout__remaining" data-session-timeout-remaining></p>
+    <div class="session-timeout__actions">
+      <button type="button" class="button primary" data-session-timeout-extend autofocus><%= t("ui.session_timeout.extend") %></button>
+      <%= link_to t("ui.session_timeout.sign_out"), sign_out_path, class: "button hollow secondary", data: { turbo_method: :delete } %>
+    </div>
+  </dialog>
+  <div class="show-for-sr" role="status" data-session-timeout-status></div>
+<% end %>

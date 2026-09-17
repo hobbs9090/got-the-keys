@@ -5,11 +5,17 @@ import { bootNativeValidations, teardownNativeValidations } from "./native_valid
 import { bootOverlayRecovery, teardownOverlayRecovery } from "./overlay_recovery";
 import { bootPropertyListingForms, teardownPropertyListingForms } from "./property_listing_form";
 import { bootThemePreference, teardownThemePreference } from "./theme_preference";
+import { bootFlashes, teardownFlashes } from "./flashes";
+import { bootFocusManagement, teardownFocusManagement } from "./focus_management";
+import { bootSessionTimeout, teardownSessionTimeout } from "./session_timeout";
 import { bootAdminSecurityScroll, teardownAdminSecurityScroll } from "./admin_security_scroll";
 import { bootAdminDemoPerformanceSeedForms, teardownAdminDemoPerformanceSeedForms } from "./admin_demo_performance_seed_form";
 
 const bootApplication = () => {
   bootThemePreference();
+  bootFlashes();
+  bootFocusManagement();
+  bootSessionTimeout();
   bootAdminSecurityScroll();
   bootAdminDemoPerformanceSeedForms();
   bootOverlayRecovery();
@@ -20,6 +26,9 @@ const bootApplication = () => {
 
 const teardownApplication = () => {
   teardownThemePreference();
+  teardownFlashes();
+  teardownFocusManagement();
+  teardownSessionTimeout();
   teardownAdminSecurityScroll();
   teardownAdminDemoPerformanceSeedForms();
   teardownOverlayRecovery();

@@ -1,11 +1,13 @@
 <% properties = local_assigns.fetch(:properties, @properties) %>
 <% grid_class = local_assigns.fetch(:grid_class, "property-grid") %>
+<% heading_level = local_assigns.fetch(:heading_level, :h3) %>
+<% grid_id = local_assigns.fetch(:grid_id, "properties") %>
 
 <% if properties.any? %>
-  <div class="<%= grid_class %>" id="properties">
+  <ul class="<%= grid_class %> no-bullet" id="<%= grid_id %>">
     <% properties.each do |property| %>
       <% card_documents = property_card_download_documents(property) %>
-      <article class="<%= property_card_classes(property) %>" data-testid="property-card">
+      <li class="<%= property_card_classes(property) %>" data-testid="property-card">
         <div class="property-card__media">
           <%= small_image_for(property) %>
           <div class="property-card__badges">
@@ -19,7 +21,7 @@
         <div class="property-card__body">
           <div class="property-card__header">
             <p class="property-card__eyebrow"><%= property_location_label(property) %></p>
-            <h3><%= link_to property.address_line_1, property_path(property), data: { testid: "property-card-link-#{property.id}" } %></h3>
+            <%= content_tag(heading_level, link_to(property.address_line_1, property_path(property), data: { testid: "property-card-link-#{property.id}" })) %>
           </div>
 
           <div class="property-card__price" data-testid="property-card-price">
@@ -39,7 +41,7 @@
           <% if card_documents.any? %>
             <div class="property-card__downloads" data-testid="property-card-downloads">
               <% card_documents.each do |document| %>
-                <%= link_to property_card_document_label(document), download_property_property_document_path(property, document), class: "button hollow secondary tiny", download: document.file_name, data: { turbo: false, testid: "property-card-document-download-#{property.id}-#{document.id}" } %>
+                <%= link_to property_card_document_link_label(document), download_property_property_document_path(property, document), class: "button hollow secondary tiny", download: document.file_name, data: { turbo: false, testid: "property-card-document-download-#{property.id}-#{document.id}" } %>
               <% end %>
             </div>
           <% end %>
@@ -83,12 +85,12 @@
           </div>
 
           <div class="property-card__actions">
-            <%= link_to t("ui.common.view_property"), property_path(property), class: "button primary hollow", data: { testid: "property-card-view-#{property.id}" } %>
+            <%= link_to t("ui.common.view_property"), property_path(property), class: "button primary hollow", aria: { label: t("ui.a11y.public.property_card.view_property_label", address: property.address_line_1) }, data: { testid: "property-card-view-#{property.id}" } %>
           </div>
         </footer>
-      </article>
+      </li>
     <% end %>
-  </div>
+  </ul>
 <% else %>
   <section class="site-card empty-state" data-testid="property-catalogue-empty">
     <p class="section-heading__eyebrow"><%= t("ui.properties.empty.eyebrow") %></p>

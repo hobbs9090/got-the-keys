@@ -1,15 +1,15 @@
 <% title t("ui.admin.users.show.title", name: @user.full_name.presence || @user.email) %>
 
-<section class="admin-section">
+<section class="admin-section" aria-labelledby="admin-user-heading">
   <div class="section-heading">
     <div>
       <p class="section-heading__eyebrow"><%= t("ui.admin.users.show.eyebrow") %></p>
-      <h1><%= @user.full_name.presence || @user.email %></h1>
+      <h1 id="admin-user-heading"><%= @user.full_name.presence || @user.email %></h1>
     </div>
   </div>
 </section>
 
-<section class="admin-grid">
+<div class="admin-grid">
   <article class="admin-panel">
     <h2><%= t("ui.admin.users.show.account_details_title") %></h2>
     <dl class="detail-list">
@@ -19,7 +19,7 @@
       </div>
       <div>
         <dt><%= t("ui.admin.users.show.mobile") %></dt>
-        <dd><%= @user.mobile_number %></dd>
+        <dd><%= @user.mobile_number.presence || t("ui.admin.appointments.show.not_supplied") %></dd>
       </div>
       <div>
         <dt><%= t("ui.admin.users.show.properties") %></dt>
@@ -28,25 +28,25 @@
     </dl>
   </article>
 
-</section>
+</div>
 
-<section class="admin-section">
+<section class="admin-section" aria-labelledby="admin-user-selling-heading">
   <div class="section-heading">
     <div>
-      <h2><%= t("ui.admin.users.show.selling_section_title") %></h2>
+      <h2 id="admin-user-selling-heading"><%= t("ui.admin.users.show.selling_section_title") %></h2>
     </div>
   </div>
 
   <article class="admin-panel">
     <h3><%= t("ui.admin.users.show.listings_title") %></h3>
     <% if @properties.any? %>
-      <div class="admin-list">
+      <ul class="admin-list">
         <% @properties.each do |property| %>
-          <div class="admin-list__item" data-testid="admin-user-property-row-<%= property.id %>">
+          <li class="admin-list__item" data-testid="admin-user-property-row-<%= property.id %>">
             <div class="admin-asset-item">
-              <%= property_thumbnail_for(property) %>
+              <%= admin_property_thumbnail(property) %>
               <div>
-                <%= link_to property.address_line_1, admin_property_path(property) %>
+                <h4 class="admin-list__title"><%= link_to property.address_line_1, admin_property_path(property) %></h4>
                 <p><%= property.location_line %></p>
               </div>
             </div>
@@ -54,9 +54,9 @@
               <span class="<%= property_sale_status_badge_class(property.sale_status) %>" data-testid="admin-user-property-sale-status-badge-<%= property.id %>"><%= translated_sale_status(property.sale_status) %></span>
               <span class="<%= listing_state_badge_class(property.listing_state) %>"><%= translated_listing_state(property.listing_state) %></span>
             </div>
-          </div>
+          </li>
         <% end %>
-      </div>
+      </ul>
     <% else %>
       <p class="empty-copy"><%= t("ui.admin.users.show.no_properties") %></p>
     <% end %>
@@ -65,44 +65,44 @@
   <article class="admin-panel">
     <h3><%= t("ui.admin.users.show.recent_booking_activity_title") %></h3>
     <% if @appointments.any? %>
-      <div class="admin-list">
+      <ul class="admin-list">
         <% @appointments.each do |appointment| %>
-          <div class="admin-list__item">
+          <li class="admin-list__item">
             <div class="admin-asset-item">
-              <%= property_thumbnail_for(appointment.property) %>
+              <%= admin_property_thumbnail(appointment.property) %>
               <div>
-                <%= link_to appointment.public_reference, admin_appointment_path(appointment) %>
+                <h4 class="admin-list__title"><%= link_to appointment.public_reference, admin_appointment_path(appointment), aria: { label: t("ui.admin.a11y.row_actions.booking_reference", reference: appointment.public_reference) } %></h4>
                 <p><%= appointment.property.address_line_1 %> · <%= appointment.customer_name %></p>
               </div>
             </div>
             <span class="<%= appointment_status_badge_class(appointment.status) %>"><%= appointment.display_status %></span>
-          </div>
+          </li>
         <% end %>
-      </div>
+      </ul>
     <% else %>
       <p class="empty-copy"><%= t("ui.admin.users.show.no_activity") %></p>
     <% end %>
   </article>
 </section>
 
-<section class="admin-section">
+<section class="admin-section" aria-labelledby="admin-user-interest-heading">
   <div class="section-heading">
     <div>
-      <h2><%= t("ui.admin.users.show.interest_section_title") %></h2>
+      <h2 id="admin-user-interest-heading"><%= t("ui.admin.users.show.interest_section_title") %></h2>
     </div>
   </div>
 
   <article class="admin-panel">
     <h3><%= t("ui.admin.users.show.saved_properties_title") %></h3>
     <% if @saved_properties.any? %>
-      <div class="admin-list">
+      <ul class="admin-list">
         <% @saved_properties.each do |saved_property| %>
           <% property = saved_property.property %>
-          <div class="admin-list__item" data-testid="admin-user-saved-property-row-<%= property.id %>">
+          <li class="admin-list__item" data-testid="admin-user-saved-property-row-<%= property.id %>">
             <div class="admin-asset-item">
-              <%= property_thumbnail_for(property) %>
+              <%= admin_property_thumbnail(property) %>
               <div>
-                <%= link_to property.address_line_1, admin_property_path(property) %>
+                <h4 class="admin-list__title"><%= link_to property.address_line_1, admin_property_path(property) %></h4>
                 <p><%= property.location_line %></p>
               </div>
             </div>
@@ -110,9 +110,9 @@
               <span class="<%= property_sale_status_badge_class(property.sale_status) %>" data-testid="admin-user-saved-property-sale-status-badge-<%= property.id %>"><%= translated_sale_status(property.sale_status) %></span>
               <span class="<%= listing_state_badge_class(property.listing_state) %>"><%= translated_listing_state(property.listing_state) %></span>
             </div>
-          </div>
+          </li>
         <% end %>
-      </div>
+      </ul>
     <% else %>
       <p class="empty-copy"><%= t("ui.admin.users.show.no_saved_properties") %></p>
     <% end %>
@@ -121,12 +121,13 @@
   <article class="admin-panel">
     <h3><%= t("ui.admin.users.show.saved_searches_title") %></h3>
     <% if @saved_searches.any? %>
-      <div class="property-workspace__grid property-saved-searches-grid">
+      <ul class="property-workspace__grid property-saved-searches-grid admin-list--grid">
         <% @saved_searches.each do |search| %>
           <% chip_labels = property_filter_chip_labels(search.filter_params) %>
           <% matches_count = search.matching_properties_count %>
-          <article class="site-card property-saved-search-card" data-testid="admin-user-saved-search-row-<%= search.id %>">
+          <li class="site-card property-saved-search-card" data-testid="admin-user-saved-search-row-<%= search.id %>">
             <div class="property-saved-search-card__main">
+              <h4 class="admin-list__title"><%= t("ui.admin.a11y.saved_filters.user_card_title", time: formatted_date_time(search.created_at)) %></h4>
               <div class="property-saved-search-card__chips">
                 <% if chip_labels.any? %>
                   <% chip_labels.each do |label| %>
@@ -146,11 +147,11 @@
             </div>
 
             <div class="property-saved-search-card__actions">
-              <%= link_to translate_count("ui.properties.catalogue.saved_search.view_matches", matches_count), admin_properties_path(search.admin_filter_params), class: "button primary hollow", data: { testid: "admin-user-saved-search-matches-#{search.id}" } %>
+              <%= link_to translate_count("ui.properties.catalogue.saved_search.view_matches", matches_count), admin_properties_path(search.admin_filter_params), class: "button primary hollow", aria: { label: t("ui.admin.a11y.row_actions.view_matches_for_user_search", count: matches_count, time: formatted_date_time(search.created_at)) }, data: { testid: "admin-user-saved-search-matches-#{search.id}" } %>
             </div>
-          </article>
+          </li>
         <% end %>
-      </div>
+      </ul>
     <% else %>
       <p class="empty-copy"><%= t("ui.admin.users.show.no_saved_searches") %></p>
     <% end %>

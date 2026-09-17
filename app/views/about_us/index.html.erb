@@ -35,9 +35,9 @@ owner_controls = [
     </div>
   </div>
 
-  <aside class="site-card about-hero__panel">
+  <aside class="site-card about-hero__panel" aria-labelledby="about-hero-panel-title">
     <span class="badge badge--neutral"><%= t('about_us.hero_panel_badge') %></span>
-    <h2><%= t('about_us.hero_panel_title') %></h2>
+    <h2 id="about-hero-panel-title"><%= t('about_us.hero_panel_title') %></h2>
     <p><%= t('about_us.hero_panel_body') %></p>
 
     <ul class="about-hero__checklist no-bullet">
@@ -52,7 +52,7 @@ owner_controls = [
   <div class="about-main">
     <article class="site-card about-story" data-testid="about-story-card">
       <div class="about-story__media">
-        <%= pixel_density_image_tag('hero_3.webp', retina_source: 'hero_3@2x.webp', class: 'about-story__image', alt: t('about_us.header')) %>
+        <%= pixel_density_image_tag('hero_3.webp', retina_source: 'hero_3@2x.webp', class: 'about-story__image', alt: "") %>
       </div>
 
       <div class="about-story__body">
@@ -83,7 +83,7 @@ owner_controls = [
     </section>
   </div>
 
-  <aside class="about-sidebar">
+  <aside class="about-sidebar" aria-label="<%= t('ui.a11y.public.about.sidebar_label') %>">
     <section class="site-card about-sidebar__controls">
       <p class="section-heading__eyebrow"><%= t('about_us.controls_eyebrow') %></p>
       <h2><%= t('about_us.controls_title') %></h2>

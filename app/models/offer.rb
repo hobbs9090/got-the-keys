@@ -10,6 +10,11 @@ class Offer < ApplicationRecord
   has_many :offer_events, dependent: :destroy
   has_many :audit_logs, as: :auditable, dependent: :destroy
 
+  # Virtual "I confirm this offer is accurate" acknowledgement (WCAG 3.3.4). Only the HTML form sets
+  # `confirmation_required`, so JSON API and admin-created offers are unaffected.
+  attr_accessor :confirmed
+  attr_writer :confirmation_required
+
   def amount=(value)
     super(normalize_integer_input(value))
   end
@@ -27,6 +32,7 @@ class Offer < ApplicationRecord
   validates :notes, :internal_notes, length: { maximum: 3000 }, allow_blank: true
   validate :sale_listing_only
   validate :buyer_cannot_be_property_owner
+  validates :confirmed, acceptance: { allow_nil: false }, on: :create, if: :confirmation_required?
 
   scope :recent_first, -> { order(created_at: :desc, id: :desc) }
 
@@ -41,6 +47,10 @@ class Offer < ApplicationRecord
 
   def withdrawable?
     status.in?(%w[received accepted])
+  end
+
+  def confirmation_required?
+    @confirmation_required == true
   end
 
   private

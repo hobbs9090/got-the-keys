@@ -52,17 +52,24 @@
   margin-bottom: 1rem;
 }
 
-.site-modal__header h4 {
+.site-modal__header .site-modal__title {
+  font-size: 1.35rem;
   margin: 0;
 }
 
 .site-modal__close {
+  align-items: center;
   background: transparent;
   border: 0;
+  border-radius: 999px;
   color: var(--color-heading);
   cursor: pointer;
+  display: inline-flex;
   font-size: 2rem;
+  justify-content: center;
   line-height: 1;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
   padding: 0;
 }
 

@@ -18,8 +18,19 @@ const parseAmount = (value) => {
   return Number.parseInt(digits, 10);
 };
 
+const syncConfirmationAmount = (input) => {
+  const form = input.form;
+  if (!form) return;
+
+  form.querySelectorAll("[data-offer-confirm-amount]").forEach((target) => {
+    const amount = parseAmount(input.value);
+    target.textContent = amount === null ? "" : `£${formatWithCommas(String(amount))}`;
+  });
+};
+
 const formatInputValue = (input) => {
   input.value = formatWithCommas(input.value);
+  syncConfirmationAmount(input);
 };
 
 const stepInputValue = (input, direction) => {

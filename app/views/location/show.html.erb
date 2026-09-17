@@ -4,12 +4,13 @@
 
   <div class="large-9 columns">
 
-    <h1 class="legacy-page-heading"><%= t('location.location_details_for') %> <%= link_to(@property.address_line_1, @property) %></h1>
+    <h1 class="legacy-page-heading"><%= t('location.location_details_for') %> <%= @property.address_line_1 %></h1>
+    <p><%= link_to t("ui.a11y.public.location.back_to_property", address: @property.address_line_1), @property %></p>
 
     <div>
       <%= image_tag(
             "https://maps.googleapis.com/maps/api/staticmap?center=#{@property.postcode}&zoom=14&size=720x450&markers=#{@property.postcode}&sensor=false",
-            alt: "Map showing the area around #{@property.address_line_1}",
+            alt: t("ui.a11y.public.location.map_alt", address: @property.address_line_1, postcode: @property.postcode),
             width: 720,
             height: 450
           ) %>

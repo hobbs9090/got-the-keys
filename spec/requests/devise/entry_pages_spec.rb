@@ -106,7 +106,7 @@ RSpec.describe "Devise entry pages", type: :request do
     expect(document.at_css(%([data-testid="registration-password"]))).to be_present
     expect(document.at_css(%([data-testid="registration-password-confirmation"]))).to be_present
     terms_checkbox = document.at_css(%([data-testid="registration-terms"]))
-    terms_link = document.at_css(%(label[for="user_terms_of_service"] a[href="/legal#terms-of-service"]))
+    terms_link = document.at_css(%(#user_terms_of_service_hint a[href="/legal#terms-of-service"]))
 
     expect(terms_checkbox).to be_present
     expect(terms_link).to be_present
@@ -125,7 +125,7 @@ RSpec.describe "Devise entry pages", type: :request do
     expect(response.body).to include("Manage the GotTheKeys workspace")
     expect(response.body).to include("Use your administrator credentials.")
     expect(response.body).to include("Use your administrator email address and password to continue.")
-    expect(document.at_css(%(label[for="admin_email"])).text.squish).to eq("Email")
+    expect(document.at_css(%(label[for="admin_email"])).text.squish).to eq("Email (required)")
     auth_links = document.at_css(".auth-form-card__links")
     expect(auth_links.at_css(%(a[href="#{new_user_session_path}"])).text.squish).to eq("Sign in as member?")
     expect(auth_links.at_css(%(a[href="#{contact_us_path}"])).text.squish).to eq("Contact support for admin recovery")
@@ -147,7 +147,7 @@ RSpec.describe "Devise entry pages", type: :request do
     expect(auth_panel.text.squish).to include("Use your administrator credentials.")
     expect(form_card.at_css(".auth-form-card__title").text.squish).to eq("Sign in as Administrator")
     expect(form_card.at_css(".auth-form-card__intro").text.squish).to eq("Use your administrator email address and password to continue.")
-    expect(document.at_css(%(label[for="admin_email"])).text.squish).to eq("Email")
+    expect(document.at_css(%(label[for="admin_email"])).text.squish).to eq("Email (required)")
     expect(document.at_css(%(label[for="admin_email"])).text.squish).not_to eq("Username")
     expect(auth_links.at_css(%(a[href="#{new_user_session_path}"]))).to be_present
     expect(auth_links.at_css(%(a[href="#{contact_us_path}"]))).to be_present

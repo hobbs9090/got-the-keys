@@ -2,7 +2,8 @@
 
 <div class="row">
   <div class="large-12 columns">
-    <h1 class="legacy-page-heading"><%= t('members.sale_or_rental') %> <small><%= t(:total) %>: <%= number_with_delimiter(@total_number_users, delimiter: ',') %></small></h1>
+    <h1 class="legacy-page-heading"><%= t('members.sale_or_rental') %></h1>
+    <p class="legacy-page-summary"><%= t(:total) %>: <%= number_with_delimiter(@total_number_users, delimiter: ',') %></p>
   </div>
 
   <div class="large-12 columns">
@@ -11,14 +12,15 @@
 
   <div class="large-12 columns">
     <table class="responsive stack">
+      <caption class="show-for-sr"><%= t('ui.member_forms.members_table_caption') %></caption>
       <thead>
         <tr>
-          <th><%= t('members.member_username') %></th>
-          <th><%= t('members.num') %></th>
-          <th><%= t('members.properties_for_sale') %></th>
-          <th><%= t('members.total_selling_value') %></th>
-          <th><%= t('members.properties_for_sale') %></th>
-          <th><%= t('members.total_rental_value') %></th>
+          <th scope="col"><%= t('members.member_username') %></th>
+          <th scope="col"><%= t('members.num') %></th>
+          <th scope="col"><%= t('members.properties_for_sale') %></th>
+          <th scope="col"><%= t('members.total_selling_value') %></th>
+          <th scope="col"><%= t('members.properties_for_rent') %></th>
+          <th scope="col"><%= t('members.total_rental_value') %></th>
         </tr>
       </thead>
 
@@ -27,10 +29,10 @@
           <% sale_properties = user.properties.select { |property| property.sale_status == Property::SALE_STATUSES[:for_sale] } %>
           <% rent_properties = user.properties.select { |property| property.sale_status == Property::SALE_STATUSES[:for_rent] } %>
           <tr>
-            <td>
-              <strong><%= link_to format_name(user), user %></strong><br>
+            <th scope="row">
+              <%= link_to format_name(user), user %><br>
               <small><%= user.email %></small>
-            </td>
+            </th>
             <td><%= user.properties.size %></td>
             <td><%= safe_join(sale_properties.map { |property| link_to property.address_line_1, property_path(property) }, ', ') %></td>
             <td><%= sale_properties.any? ? format_total(sale_properties.sum(&:asking_price)) : '' %></td>

@@ -1,0 +1,97 @@
+// Accessibility remediation styles (a11y_public area). Imported from the bundle files.
+
+// F14: price range fieldset inside the property filter form.
+.property-filters__price-range {
+  border: 0;
+  grid-column: 1 / -1;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.property-filters__price-range > legend {
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+  padding: 0;
+}
+
+.property-filters__price-fields {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+
+.property-filters__price-fields > div {
+  min-width: 0;
+}
+
+.property-filters__hint {
+  margin: 0 0 0.75rem;
+}
+
+// S7 / S13: lists that replaced div stacks keep their grid layout.
+.property-grid,
+.property-workspace__grid,
+.property-saved-search-card__chips,
+.property-workspace-card__appointment-list,
+.metric-strip {
+  list-style: none;
+  margin-left: 0;
+  padding-left: 0;
+}
+
+.property-grid > li,
+.property-workspace__grid > li,
+.property-workspace-card__appointment-list > li,
+.metric-strip > li {
+  min-width: 0;
+}
+
+.property-saved-search-card__chips > li {
+  display: inline-flex;
+}
+
+// S2: heading levels inside workspace cards changed (h3 cards, h4 appointments, h5 groups).
+.property-workspace-card__content h3,
+.property-workspace-card__appointments h4,
+.property-workspace-bookings__header h3,
+.property-workspace-bookings__header h5 {
+  margin: 0;
+}
+
+.property-workspace-card__content > div > h3 {
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.property-workspace-section__empty-title {
+  margin: 0;
+}
+
+.property-workspace-section__disclosure {
+  display: grid;
+  gap: 1.1rem;
+}
+
+// Legacy property sidebar headings (were paragraphs).
+.property-sidebar__title,
+.property-sidebar__help-title {
+  font-size: 1rem;
+  line-height: 1.4;
+  margin: 0 0 0.75rem;
+}
+
+// Contact page: the person's name precedes the role badge in DOM order; the image still renders first.
+.contact-person-card__media {
+  order: -1;
+}
+
+.contact-form-card__demo-note {
+  font-size: 0.95rem;
+  margin: 0 0 1rem;
+}
+
+// S1: results headings on catalogue pages are visually hidden but present for the outline.
+.property-results-stack > .show-for-sr {
+  margin: 0;
+}

@@ -1,10 +1,11 @@
 <% title t("ui.admin.appointments.show.title", reference: @appointment.public_reference) %>
+<% slot_has_passed = @appointment.scheduled_at.blank? || @appointment.scheduled_at <= Time.current %>
 
-<section class="admin-section">
+<section class="admin-section" aria-labelledby="admin-appointment-heading">
   <div class="section-heading">
     <div>
       <p class="section-heading__eyebrow"><%= t("ui.admin.appointments.show.eyebrow") %></p>
-      <h1><%= @appointment.public_reference %></h1>
+      <h1 id="admin-appointment-heading"><%= @appointment.public_reference %></h1>
     </div>
 
     <div class="section-heading__actions admin-appointment-header-actions" data-testid="admin-appointment-header-actions">
@@ -15,12 +16,12 @@
   </div>
 </section>
 
-<section class="admin-grid admin-grid--split">
+<div class="admin-grid admin-grid--split">
   <article class="admin-panel">
     <h2><%= t("ui.admin.appointments.show.summary_title") %></h2>
     <div class="admin-property-summary-card">
       <div class="property-hero__media property-hero__media--ratio-3-2 admin-property-summary-card__media" data-testid="admin-appointment-summary-media">
-        <%= medium_image_for(@appointment.property) %>
+        <%= admin_property_hero_image(@appointment.property) %>
       </div>
       <div>
         <strong><%= link_to @appointment.property.address_line_1, admin_property_path(@appointment.property) %></strong>
@@ -54,7 +55,7 @@
       </div>
       <div>
         <dt><%= t("ui.admin.appointments.show.visit_outcome") %></dt>
-        <dd><%= @appointment.visit_outcome.present? ? @appointment.visit_outcome.to_s.humanize : t("ui.admin.appointments.show.not_recorded") %></dd>
+        <dd><%= @appointment.visit_outcome.present? ? t("ui.appointments.visit_outcomes.#{@appointment.visit_outcome}", default: @appointment.visit_outcome.to_s.humanize) : t("ui.admin.appointments.show.not_recorded") %></dd>
       </div>
       <div>
         <dt><%= t("ui.admin.appointments.show.self_service") %></dt>
@@ -70,23 +71,29 @@
 
     <div class="admin-inline-actions">
       <%= button_to t("ui.admin.appointments.confirm"), transition_admin_appointment_path(@appointment, status: "confirmed"), method: :patch, class: "button success hollow" if @appointment.confirmable_by_admin? %>
-      <%= button_to t("ui.admin.appointments.show.actions.complete"), transition_admin_appointment_path(@appointment, status: "completed"), method: :patch, class: "button primary hollow" unless @appointment.status == "completed" %>
-      <%= button_to t("ui.admin.appointments.show.actions.no_show"), transition_admin_appointment_path(@appointment, status: "no_show"), method: :patch, class: "button warning hollow" unless @appointment.status == "no_show" %>
-      <%= button_to t("ui.admin.appointments.cancel"), transition_admin_appointment_path(@appointment, status: "cancelled"), method: :patch, class: "button alert hollow" unless @appointment.status == "cancelled" %>
+      <% if slot_has_passed && !@appointment.status.in?(%w[completed cancelled]) %>
+        <%= button_to t("ui.admin.appointments.show.actions.complete"), transition_admin_appointment_path(@appointment, status: "completed"), method: :patch, class: "button primary hollow", form: { data: { turbo_confirm: t("ui.admin.a11y.confirmations.complete_booking", reference: @appointment.public_reference) } } %>
+      <% end %>
+      <% if slot_has_passed && !@appointment.status.in?(%w[no_show cancelled]) %>
+        <%= button_to t("ui.admin.appointments.show.actions.no_show"), transition_admin_appointment_path(@appointment, status: "no_show"), method: :patch, class: "button warning hollow", form: { data: { turbo_confirm: t("ui.admin.a11y.confirmations.no_show_booking", reference: @appointment.public_reference) } } %>
+      <% end %>
+      <% unless @appointment.status.in?(%w[cancelled completed no_show]) %>
+        <%= button_to t("ui.admin.appointments.cancel"), transition_admin_appointment_path(@appointment, status: "cancelled"), method: :patch, class: "button alert hollow", form: { data: { turbo_confirm: t("ui.admin.a11y.confirmations.cancel_booking", reference: @appointment.public_reference) } } %>
+      <% end %>
     </div>
   </article>
 
   <article class="admin-panel">
     <h2><%= t("ui.admin.appointments.show.notes_title") %></h2>
-    <p><strong><%= t("ui.common.customer_notes") %></strong></p>
+    <h3 class="admin-panel__subheading"><%= t("ui.common.customer_notes") %></h3>
     <p><%= @appointment.notes.presence || t("ui.admin.appointments.show.no_customer_notes") %></p>
 
-    <p><strong><%= t("ui.admin.appointments.edit.internal_notes") %></strong></p>
+    <h3 class="admin-panel__subheading"><%= t("ui.admin.appointments.edit.internal_notes") %></h3>
     <p><%= @appointment.internal_notes.presence || t("ui.admin.appointments.show.no_internal_notes") %></p>
   </article>
-</section>
+</div>
 
-<section class="admin-grid admin-grid--split">
+<div class="admin-grid admin-grid--split">
   <article class="admin-panel">
     <h2><%= t("ui.admin.appointments.show.audit_trail_title") %></h2>
     <ol class="timeline">
@@ -103,19 +110,19 @@
   <article class="admin-panel">
     <h2><%= t("ui.admin.appointments.show.customer_history_title") %></h2>
     <% if @customer_history.any? %>
-      <div class="admin-list">
+      <ul class="admin-list">
         <% @customer_history.each do |appointment| %>
-          <div class="admin-list__item">
+          <li class="admin-list__item">
             <div>
-              <%= link_to appointment.public_reference, admin_appointment_path(appointment) %>
+              <h3 class="admin-list__title"><%= link_to appointment.public_reference, admin_appointment_path(appointment) %></h3>
               <p><%= appointment.property.address_line_1 %> · <%= formatted_date_time(appointment.scheduled_at) %></p>
             </div>
             <span class="<%= appointment_status_badge_class(appointment.status) %>"><%= appointment.display_status %></span>
-          </div>
+          </li>
         <% end %>
-      </div>
+      </ul>
     <% else %>
       <p class="empty-copy"><%= t("ui.admin.appointments.show.no_customer_history") %></p>
     <% end %>
   </article>
-</section>
+</div>

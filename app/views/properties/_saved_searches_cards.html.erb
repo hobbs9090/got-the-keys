@@ -1,19 +1,19 @@
 <% saved_searches = local_assigns.fetch(:saved_searches) %>
 
-<div class="property-workspace__grid property-saved-searches-grid">
+<ul class="property-workspace__grid property-saved-searches-grid no-bullet">
   <% saved_searches.each do |search| %>
     <% chip_labels = property_filter_chip_labels(search.filter_params) %>
-    <article class="site-card property-saved-search-card" data-testid="saved-search-card">
+    <% chip_labels = [t("ui.properties.filters.all_listings")] if chip_labels.empty? %>
+    <% search_summary = chip_labels.join(", ") %>
+    <% matches_count = search.matching_properties_count %>
+    <li class="site-card property-saved-search-card" data-testid="saved-search-card">
       <div class="property-saved-search-card__main">
-        <div class="property-saved-search-card__chips">
-          <% if chip_labels.any? %>
-            <% chip_labels.each do |label| %>
-              <span class="badge badge--neutral"><%= label %></span>
-            <% end %>
-          <% else %>
-            <span class="badge badge--neutral"><%= t("ui.properties.filters.all_listings") %></span>
+        <h3 class="show-for-sr"><%= t("ui.a11y.public.saved_searches.card_title", summary: search_summary) %></h3>
+        <ul class="property-saved-search-card__chips no-bullet">
+          <% chip_labels.each do |label| %>
+            <li><span class="badge badge--neutral"><%= label %></span></li>
           <% end %>
-        </div>
+        </ul>
 
         <p class="property-saved-search-card__meta">
           <span><%= t("ui.properties.catalogue.saved_search.saved_at", time: formatted_date_time(search.created_at)) %></span>
@@ -26,10 +26,21 @@
       </div>
 
       <div class="property-saved-search-card__actions">
-        <% matches_count = search.matching_properties_count %>
-        <%= link_to translate_count("ui.properties.catalogue.saved_search.view_matches", matches_count), properties_path(search.filter_params), class: "button primary hollow" %>
-        <%= button_to t("ui.properties.catalogue.saved_search.remove"), saved_search_path(search), method: :delete, class: "button secondary hollow" %>
+        <% if matches_count.positive? %>
+          <%= link_to properties_path(search.filter_params), class: "button primary hollow" do %>
+            <%= translate_count("ui.properties.catalogue.saved_search.view_matches", matches_count) %>
+            <span class="show-for-sr"><%= t("ui.a11y.public.saved_searches.link_context", summary: search_summary) %></span>
+          <% end %>
+        <% else %>
+          <span class="property-saved-search-card__no-matches"><%= translate_count("ui.properties.catalogue.saved_search.view_matches", matches_count) %></span>
+        <% end %>
+        <%= button_to t("ui.properties.catalogue.saved_search.remove"),
+                      saved_search_path(search),
+                      method: :delete,
+                      class: "button secondary hollow",
+                      aria: { label: t("ui.a11y.public.saved_searches.remove_label", summary: search_summary) },
+                      data: { turbo_confirm: t("ui.a11y.public.saved_searches.remove_confirm") } %>
       </div>
-    </article>
+    </li>
   <% end %>
-</div>
+</ul>

@@ -1,22 +1,22 @@
 module SharedHelper
   def hero_1_image(loading: nil, fetchpriority: nil)
-    pixel_density_image_tag('hero_1.webp', retina_source: 'hero_1@2x.webp', alt: "", loading:, fetchpriority:)
+    pixel_density_image_tag('hero_1.webp', retina_source: 'hero_1@2x.webp', alt: t("ui.carousel.slides.hero_1"), loading:, fetchpriority:)
   end
 
   def hero_2_image(loading: nil, fetchpriority: nil)
-    pixel_density_image_tag('hero_2.webp', retina_source: 'hero_2@2x.webp', alt: "", loading:, fetchpriority:)
+    pixel_density_image_tag('hero_2.webp', retina_source: 'hero_2@2x.webp', alt: t("ui.carousel.slides.hero_2"), loading:, fetchpriority:)
   end
 
   def hero_3_image(loading: nil, fetchpriority: nil)
-    pixel_density_image_tag('hero_3.webp', retina_source: 'hero_3@2x.webp', alt: "", loading:, fetchpriority:)
+    pixel_density_image_tag('hero_3.webp', retina_source: 'hero_3@2x.webp', alt: t("ui.carousel.slides.hero_3"), loading:, fetchpriority:)
   end
 
   def hero_4_image(loading: nil, fetchpriority: nil)
-    pixel_density_image_tag('hero_4.webp', retina_source: 'hero_4@2x.webp', alt: "", loading:, fetchpriority:)
+    pixel_density_image_tag('hero_4.webp', retina_source: 'hero_4@2x.webp', alt: t("ui.carousel.slides.hero_4"), loading:, fetchpriority:)
   end
 
   def hero_5_image(loading: nil, fetchpriority: nil)
-    pixel_density_image_tag('hero_5.webp', retina_source: 'hero_5@2x.webp', alt: "", loading:, fetchpriority:)
+    pixel_density_image_tag('hero_5.webp', retina_source: 'hero_5@2x.webp', alt: t("ui.carousel.slides.hero_5"), loading:, fetchpriority:)
   end
 
   def world_image
@@ -33,7 +33,7 @@ module SharedHelper
       width: 1000,
       height: 675,
       class: class_name,
-      alt: t("ui.shared.property_placeholder_alt")
+      alt: ""
     )
   end
 
@@ -43,7 +43,7 @@ module SharedHelper
       width: 1000,
       height: 675,
       class: class_name,
-      alt: t("ui.shared.property_placeholder_alt")
+      alt: ""
     )
   end
 

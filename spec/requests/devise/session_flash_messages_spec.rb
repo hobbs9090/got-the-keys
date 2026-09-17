@@ -26,7 +26,8 @@ RSpec.describe "Devise session flash messages" do
     expect(response).to have_http_status(:ok)
     expect(flash_text).to include("Signed in successfully as Admin.")
     expect(notice_flash).to be_present
-    expect(notice_flash["data-auto-dismiss-after"]).to eq("5000")
+    expect(notice_flash["role"]).to eq("status")
+    expect(notice_flash.at_css("[data-flash-dismiss]")).to be_present
   end
 
   it "always redirects admins to the admin dashboard after sign-in" do
@@ -63,6 +64,7 @@ RSpec.describe "Devise session flash messages" do
     expect(response).to have_http_status(:ok)
     expect(flash_text).to include("Signed in successfully.")
     expect(notice_flash).to be_present
-    expect(notice_flash["data-auto-dismiss-after"]).to eq("5000")
+    expect(notice_flash["role"]).to eq("status")
+    expect(notice_flash.at_css("[data-flash-dismiss]")).to be_present
   end
 end

@@ -11,32 +11,35 @@
 
       <div class="form-grid">
         <div>
-          <%= f.label :customer_name, t("ui.common.full_name"), **form_label_options(@enquiry, :customer_name) %>
-          <%= f.text_field :customer_name, required: true, autofocus: true, maxlength: 100, data: { testid: "enquiry-customer-name" }, **form_control_options(@enquiry, :customer_name) %>
+          <%= f.label :customer_name, required_label(t("ui.common.full_name")), **form_label_options(@enquiry, :customer_name) %>
+          <%= f.text_field :customer_name, required: true, autocomplete: "name", maxlength: 100, data: { testid: "enquiry-customer-name" }, **form_control_options(@enquiry, :customer_name) %>
           <%= field_error_messages(@enquiry, :customer_name) %>
         </div>
         <div>
           <%= f.label :customer_email, t("ui.common.email_address"), **form_label_options(@enquiry, :customer_email) %>
-          <%= f.email_field :customer_email, data: { testid: "enquiry-customer-email" }, **form_control_options(@enquiry, :customer_email) %>
+          <%= f.email_field :customer_email, autocomplete: "email", data: { testid: "enquiry-customer-email" }, **form_control_options(@enquiry, :customer_email, hint_id: field_hint_id(@enquiry, :customer_email)) %>
+          <%= form_hint_tag field_hint_id(@enquiry, :customer_email), t("ui.member_forms.enquiry_contact_hint") %>
           <%= field_error_messages(@enquiry, :customer_email) %>
         </div>
         <div>
           <%= f.label :customer_phone, t("ui.common.phone_number"), **form_label_options(@enquiry, :customer_phone) %>
           <%= f.telephone_field :customer_phone,
+                                autocomplete: "tel",
                                 pattern: uk_phone_pattern,
                                 data: { testid: "enquiry-customer-phone", validation_pattern_message: t("ui.validation.phone_number_hint") },
-                                **form_control_options(@enquiry, :customer_phone) %>
-          <p class="form-hint"><%= t("ui.validation.phone_number_hint") %></p>
+                                **form_control_options(@enquiry, :customer_phone, hint_id: field_hint_id(@enquiry, :customer_phone)) %>
+          <%= form_hint_tag field_hint_id(@enquiry, :customer_phone), t("ui.validation.phone_number_hint") %>
           <%= field_error_messages(@enquiry, :customer_phone) %>
         </div>
         <div>
-          <%= f.label :source_type, t("ui.enquiries.fields.source_type"), **form_label_options(@enquiry, :source_type) %>
+          <%= f.label :source_type, required_label(t("ui.enquiries.fields.source_type")), **form_label_options(@enquiry, :source_type) %>
           <%= f.select :source_type, public_enquiry_source_options(@property), {}, form_control_options(@enquiry, :source_type, data: { testid: "enquiry-source-type" }) %>
           <%= field_error_messages(@enquiry, :source_type) %>
         </div>
         <div class="form-grid__full">
-          <%= f.label :message, t("ui.enquiries.fields.message"), **form_label_options(@enquiry, :message) %>
-          <%= f.text_area :message, rows: 8, required: true, minlength: 20, maxlength: 3000, data: { testid: "enquiry-message" }, **form_control_options(@enquiry, :message) %>
+          <%= f.label :message, required_label(t("ui.enquiries.fields.message")), **form_label_options(@enquiry, :message) %>
+          <%= form_hint_tag field_hint_id(@enquiry, :message), t("ui.member_forms.enquiry_message_hint", min: 20, max: number_with_delimiter(3000, delimiter: ",")) %>
+          <%= f.text_area :message, rows: 8, required: true, minlength: 20, maxlength: 3000, data: { testid: "enquiry-message" }, **form_control_options(@enquiry, :message, hint_id: field_hint_id(@enquiry, :message)) %>
           <%= field_error_messages(@enquiry, :message) %>
         </div>
       </div>
@@ -50,10 +53,10 @@
 
   <aside class="property-booking-panel">
     <h2><%= t("ui.enquiries.next_steps_title") %></h2>
-    <ul class="detail-inline-list">
-      <li><strong>1.</strong> <%= t("ui.enquiries.next_steps.one") %></li>
-      <li><strong>2.</strong> <%= t("ui.enquiries.next_steps.two") %></li>
-      <li><strong>3.</strong> <%= t("ui.enquiries.next_steps.three") %></li>
-    </ul>
+    <ol class="detail-inline-list detail-inline-list--steps">
+      <li><%= t("ui.enquiries.next_steps.one") %></li>
+      <li><%= t("ui.enquiries.next_steps.two") %></li>
+      <li><%= t("ui.enquiries.next_steps.three") %></li>
+    </ol>
   </aside>
 </section>

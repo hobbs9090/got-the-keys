@@ -17,6 +17,7 @@ class RentalApplicationsController < ApplicationController
 
   def create
     @rental_application = @property.rental_applications.new(rental_application_params)
+    @rental_application.confirmation_required = true
 
     if @rental_application.save
       redirect_to rental_application_path(@rental_application.public_reference), notice: t("ui.rental_applications.flash.created")
@@ -38,7 +39,7 @@ class RentalApplicationsController < ApplicationController
   private
 
   def rental_application_params
-    permitted = params.require(:rental_application).permit(:applicant_name, :applicant_email, :applicant_phone, :move_in_date, :guarantor_required, :affordability_notes, :notes)
+    permitted = params.require(:rental_application).permit(:applicant_name, :applicant_email, :applicant_phone, :move_in_date, :guarantor_required, :affordability_notes, :notes, :confirmed)
     return permitted unless current_user.present?
 
     permitted.merge(applicant_email: current_user.email)

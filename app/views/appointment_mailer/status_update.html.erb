@@ -5,8 +5,8 @@
 <ul>
   <li><%= t("ui.appointment_mailer.reference", reference: @appointment.public_reference) %></li>
   <li><%= t("ui.appointment_mailer.status_html", status: @appointment.display_status) %></li>
-  <li><%= t("ui.appointment_mailer.requested_slot", time: l(@appointment.requested_time, format: :long)) %></li>
-  <li><%= t("ui.appointment_mailer.current_slot", time: l(@appointment.scheduled_at, format: :long)) %></li>
+  <li><%= t("ui.appointment_mailer.requested_slot", time: tag.time(l(@appointment.requested_time, format: :long), datetime: @appointment.requested_time.iso8601)) %></li>
+  <li><%= t("ui.appointment_mailer.current_slot", time: tag.time(l(@appointment.scheduled_at, format: :long), datetime: @appointment.scheduled_at.iso8601)) %></li>
 </ul>
 
 <% if @appointment.notes.present? %>

@@ -32,9 +32,22 @@ const splitTable = (table) => {
 
   const copy = table.cloneNode(true);
   copy.classList.remove("responsive");
+  // The pinned copy is purely visual: hide it from assistive technology and the tab order, drop duplicate ids.
+  copy.setAttribute("aria-hidden", "true");
+  copy.setAttribute("inert", "");
+  copy.querySelectorAll("[id]").forEach((element) => element.removeAttribute("id"));
+  copy.querySelectorAll("a, button, input, select, textarea, [tabindex]").forEach((element) => {
+    element.setAttribute("tabindex", "-1");
+  });
   copy.querySelectorAll("td:not(:first-child), th:not(:first-child)").forEach((cell) => {
     cell.style.display = "none";
   });
+
+  // A horizontally scrolling region must be reachable and operable from the keyboard (WCAG 2.1.1).
+  scrollable.setAttribute("tabindex", "0");
+  scrollable.setAttribute("role", "region");
+  const caption = table.querySelector("caption")?.textContent?.trim();
+  if (caption) scrollable.setAttribute("aria-label", caption);
 
   wrapper.appendChild(pinned);
   wrapper.appendChild(scrollable);

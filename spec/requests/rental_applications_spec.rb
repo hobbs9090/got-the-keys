@@ -47,6 +47,7 @@ RSpec.describe "Rental applications", type: :request do
     expect do
       post property_rental_applications_path(property), params: {
         rental_application: {
+          confirmed: "1",
           applicant_name: "Zoe Bates",
           applicant_email: "tampered@example.com",
           applicant_phone: "07700 905200",
@@ -65,6 +66,7 @@ RSpec.describe "Rental applications", type: :request do
     expect do
       post property_rental_applications_path(property), params: {
         rental_application: {
+          confirmed: "1",
           applicant_name: "Priya Shah",
           applicant_email: "priya@example.com",
           applicant_phone: "07700 905200",
@@ -84,6 +86,7 @@ RSpec.describe "Rental applications", type: :request do
     expect do
       post property_rental_applications_path(property), params: {
         rental_application: {
+          confirmed: "1",
           applicant_name: "Priya Shah",
           applicant_email: "priya@example.com",
           applicant_phone: "07700 905200",

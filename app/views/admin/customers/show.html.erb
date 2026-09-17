@@ -1,10 +1,10 @@
 <% title t("ui.admin.customers.show.title", name: @customer.customer_name.presence || @customer.customer_email) %>
 
-<section class="admin-section">
+<section class="admin-section" aria-labelledby="admin-customer-heading">
   <div class="section-heading">
     <div>
       <p class="section-heading__eyebrow"><%= t("ui.admin.customers.show.eyebrow") %></p>
-      <h1><%= @customer.customer_name.presence || admin_customer_display_email(@customer.customer_email) %></h1>
+      <h1 id="admin-customer-heading"><%= @customer.customer_name.presence || admin_customer_display_email(@customer.customer_email) %></h1>
       <p><%= admin_customer_display_email(@customer.customer_email) %></p>
     </div>
 
@@ -15,7 +15,7 @@
   </div>
 </section>
 
-<section class="admin-grid admin-grid--split">
+<div class="admin-grid admin-grid--split">
   <article class="admin-panel">
     <h2><%= t("ui.admin.customers.show.account_details_title") %></h2>
     <dl class="detail-list">
@@ -34,8 +34,13 @@
       <div>
         <dt><%= t("ui.common.status") %></dt>
         <dd>
-          <% admin_customer_badges(@customer).each do |badge| %>
-            <span class="badge <%= badge[:css_class] %>"><%= badge[:label] %></span>
+          <% customer_badges = admin_customer_badges(@customer) %>
+          <% if customer_badges.any? %>
+            <% customer_badges.each do |badge| %>
+              <span class="badge <%= badge[:css_class] %>"><%= badge[:label] %></span>
+            <% end %>
+          <% else %>
+            <%= t("ui.admin.a11y.customers.no_status") %>
           <% end %>
         </dd>
       </div>
@@ -56,24 +61,24 @@
   <article class="admin-panel">
     <h2><%= t("ui.admin.customers.show.recent_bookings_title") %></h2>
     <% if @appointments.any? %>
-      <div class="admin-list">
+      <ul class="admin-list">
         <% @appointments.each do |appointment| %>
-          <div class="admin-list__item">
+          <li class="admin-list__item">
             <div>
-              <strong><%= link_to appointment.public_reference, admin_appointment_path(appointment) %></strong>
+              <h3 class="admin-list__title"><%= link_to appointment.public_reference, admin_appointment_path(appointment) %></h3>
               <p><%= link_to appointment.property.address_line_1, admin_property_path(appointment.property) %></p>
               <p><%= t("ui.common.requested_slot") %>: <%= formatted_date_time(appointment.requested_time) %></p>
               <p><%= t("ui.common.current_slot") %>: <%= formatted_date_time(appointment.scheduled_at) %></p>
             </div>
             <div class="admin-inline-actions">
               <span class="<%= appointment_status_badge_class(appointment.status) %>"><%= appointment.display_status %></span>
-              <%= link_to t("ui.admin.appointments.index.details"), admin_appointment_path(appointment), class: "button primary hollow" %>
+              <%= link_to t("ui.admin.appointments.details"), admin_appointment_path(appointment), class: "button primary hollow", aria: { label: t("ui.admin.a11y.row_actions.details_for_booking", reference: appointment.public_reference) } %>
             </div>
-          </div>
+          </li>
         <% end %>
-      </div>
+      </ul>
     <% else %>
       <p class="empty-copy"><%= t("ui.admin.customers.show.no_bookings") %></p>
     <% end %>
   </article>
-</section>
+</div>

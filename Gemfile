@@ -73,3 +73,6 @@ gem "mini_magick", "~> 5.0"
 gem "prawn", "~> 2.5"
 
 gem "phony", "~> 3.0"
+
+gem "axe-core-rspec", "~> 4.13", group: :test
+gem "axe-core-capybara", "~> 4.13", group: :test

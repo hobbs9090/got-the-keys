@@ -31,38 +31,38 @@
 
       <div class="form-grid auth-form__grid">
         <div>
-          <%= f.label :first_name, nil, **form_label_options(resource, :first_name) %>
-          <%= f.text_field :first_name, autofocus: true, required: true, maxlength: 50, autocomplete: "given-name", data: { testid: "registration-first-name" }, **form_control_options(resource, :first_name) %>
+          <%= f.label :first_name, required_label(devise_label_text(resource, :first_name)), **form_label_options(resource, :first_name) %>
+          <%= f.text_field :first_name, required: true, maxlength: 50, autocomplete: "given-name", data: { testid: "registration-first-name" }, **form_control_options(resource, :first_name) %>
           <%= field_error_messages(resource, :first_name) %>
         </div>
         <div>
-          <%= f.label :last_name, nil, **form_label_options(resource, :last_name) %>
+          <%= f.label :last_name, required_label(devise_label_text(resource, :last_name)), **form_label_options(resource, :last_name) %>
           <%= f.text_field :last_name, required: true, maxlength: 50, autocomplete: "family-name", data: { testid: "registration-last-name" }, **form_control_options(resource, :last_name) %>
           <%= field_error_messages(resource, :last_name) %>
         </div>
         <div class="form-grid__full auth-form__stack auth-form__contact-fields">
           <div>
-            <%= f.label :mobile_number, nil, **form_label_options(resource, :mobile_number) %>
-            <%= f.text_field :mobile_number, required: true, maxlength: 20, autocomplete: "tel", data: { testid: "registration-mobile-number" }, **form_control_options(resource, :mobile_number) %>
+            <%= f.label :mobile_number, required_label(devise_label_text(resource, :mobile_number)), **form_label_options(resource, :mobile_number) %>
+            <%= f.telephone_field :mobile_number, required: true, maxlength: 20, autocomplete: "tel", data: { testid: "registration-mobile-number" }, **form_control_options(resource, :mobile_number) %>
             <%= field_error_messages(resource, :mobile_number) %>
           </div>
           <div>
-            <%= f.label :email, nil, **form_label_options(resource, :email) %>
+            <%= f.label :email, required_label(devise_label_text(resource, :email)), **form_label_options(resource, :email) %>
             <%= f.email_field :email, required: true, autocomplete: "email", data: { testid: "registration-email" }, **form_control_options(resource, :email) %>
             <%= field_error_messages(resource, :email) %>
           </div>
         </div>
         <div>
-          <%= f.label :language, nil, **form_label_options(resource, :language) %>
+          <%= f.label :language, required_label(devise_label_text(resource, :language)), **form_label_options(resource, :language) %>
           <%= f.select :language,
                        options_for_select(language_options, resource.language),
                        { prompt: t('properties.pick_one') },
-                       form_control_options(resource, :language) %>
+                       form_control_options(resource, :language, required: true) %>
           <%= field_error_messages(resource, :language) %>
         </div>
         <div class="form-grid__full auth-form__stack auth-form__password-fields">
           <div>
-            <%= f.label :password, nil, **form_label_options(resource, :password) %>
+            <%= f.label :password, required_label(devise_label_text(resource, :password)), **form_label_options(resource, :password) %>
             <%= f.password_field :password,
                                  required: true,
                                  minlength: 6,
@@ -72,28 +72,27 @@
                                    password_strength_input: true,
                                    password_strength_labels: t("devise.views.registrations.new.password_strength_labels").to_json
                                  },
-                                 **form_control_options(resource, :password) %>
-            <p class="auth-form__hint"><%= t("devise.views.password_rule_hint") %></p>
+                                 **form_control_options(resource, :password, hint_id: field_hint_id(resource, :password)) %>
+            <%= form_hint_tag field_hint_id(resource, :password), t("devise.views.password_rule_hint"), classes: "auth-form__hint" %>
             <div class="password-strength" data-testid="registration-password-strength">
-              <meter id="registration-password-strength-meter" min="0" max="4" low="2" high="3" optimum="4" value="0" data-password-strength-meter="user_password"></meter>
-              <span data-password-strength-label="user_password"></span>
+              <span id="registration-password-strength-title" class="show-for-sr"><%= t("ui.member_forms.password_strength") %></span>
+              <meter id="registration-password-strength-meter" min="0" max="4" low="2" high="3" optimum="4" value="0" aria-labelledby="registration-password-strength-title registration-password-strength-label" data-password-strength-meter="user_password"></meter>
+              <span id="registration-password-strength-label" role="status" data-password-strength-label="user_password"></span>
             </div>
             <%= field_error_messages(resource, :password) %>
           </div>
           <div>
-            <%= f.label :password_confirmation, nil, **form_label_options(resource, :password_confirmation) %>
+            <%= f.label :password_confirmation, required_label(devise_label_text(resource, :password_confirmation)), **form_label_options(resource, :password_confirmation) %>
             <%= f.password_field :password_confirmation, required: true, minlength: 6, autocomplete: "new-password", data: { testid: "registration-password-confirmation" }, **form_control_options(resource, :password_confirmation) %>
             <%= field_error_messages(resource, :password_confirmation) %>
           </div>
         </div>
         <div class="form-grid__full auth-form__checkbox">
-          <%= f.check_box :terms_of_service, data: { testid: "registration-terms" } %>
+          <%= f.check_box :terms_of_service, required: true, data: { testid: "registration-terms" }, **form_control_options(resource, :terms_of_service, hint_id: field_hint_id(resource, :terms_of_service)) %>
           <div>
-            <%= tag.label for: "user_terms_of_service", class: "checkbox-label" do %>
-              <%= t(
-                    "devise.views.registrations.new.terms_html",
-                    terms: link_to(t("devise.views.registrations.new.terms_link_text"), legal_index_path(anchor: "terms-of-service"))
-                  ) %>
+            <%= f.label :terms_of_service, required_label(t("ui.member_forms.terms_label")), class: "checkbox-label" %>
+            <%= form_hint_tag field_hint_id(resource, :terms_of_service), classes: "auth-form__hint" do %>
+              <%= t("ui.member_forms.terms_read_html", terms: link_to(t("devise.views.registrations.new.terms_link_text"), legal_index_path(anchor: "terms-of-service"))) %>
             <% end %>
             <%= field_error_messages(resource, :terms_of_service) %>
           </div>

@@ -92,7 +92,8 @@ RSpec.describe "Public appointment booking", type: :system, js: true do
 
     expect(page).to have_field("appointment_customer_name", with: "Nina Hughes")
     expect(page).to have_css('[data-testid="appointment-customer-email-display"]', text: "nina.hughes@example.com")
-    expect(page).to have_field("appointment_customer_email", type: "hidden", with: "nina.hughes@example.com", visible: false)
+    expect(page).to have_field("appointment_customer_email_hidden", type: "hidden", with: "nina.hughes@example.com", visible: false)
+    expect(page).to have_field("appointment_customer_email", readonly: true, with: "nina.hughes@example.com")
     expect(page).to have_field("appointment_customer_phone", with: "07700 930005")
   end
 end

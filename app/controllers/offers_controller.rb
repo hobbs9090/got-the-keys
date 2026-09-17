@@ -18,6 +18,7 @@ class OffersController < ApplicationController
 
   def create
     @offer = @property.offers.new(offer_params)
+    @offer.confirmation_required = true
 
     if @offer.save
       redirect_to offer_path(@offer.public_reference), notice: t("ui.offers.flash.created")
@@ -39,7 +40,7 @@ class OffersController < ApplicationController
   private
 
   def offer_params
-    permitted = params.require(:offer).permit(:buyer_name, :buyer_email, :buyer_phone, :amount, :chain_position, :notes)
+    permitted = params.require(:offer).permit(:buyer_name, :buyer_email, :buyer_phone, :amount, :chain_position, :notes, :confirmed)
     return permitted unless current_user.present?
 
     permitted.merge(buyer_email: current_user.email)

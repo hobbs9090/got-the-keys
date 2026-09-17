@@ -1,7 +1,16 @@
-<%= form.hidden_field attribute, value: email %>
+<%# The visible label (rendered by the caller with `form.label attribute`) targets the read-only input,
+    so the hidden field that actually submits the value gets a distinct id. %>
+<% hint_id = "#{form.field_id(attribute)}_account_hint" %>
+<%= form.hidden_field attribute, value: email, id: "#{form.field_id(attribute)}_hidden" %>
 <div class="readonly-account-field" data-testid="<%= testid %>">
-  <strong><%= email %></strong>
-  <p>
+  <input type="text"
+         id="<%= form.field_id(attribute) %>"
+         value="<%= email %>"
+         readonly
+         autocomplete="email"
+         aria-describedby="<%= hint_id %>"
+         class="readonly-account-field__input">
+  <p id="<%= hint_id %>" class="form-hint">
     <%= t("ui.forms.account_email_hint", email: email) %>
     <%= link_to t("ui.forms.change_in_profile"), edit_user_registration_path %>
   </p>

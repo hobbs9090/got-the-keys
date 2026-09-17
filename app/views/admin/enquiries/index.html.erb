@@ -1,15 +1,15 @@
 <% title t("ui.admin.enquiries.index.title") %>
 
-<section class="admin-section">
+<section class="admin-section" aria-labelledby="admin-leads-heading">
   <div class="section-heading">
     <div>
       <p class="section-heading__eyebrow"><%= t("ui.admin.enquiries.index.eyebrow") %></p>
-      <h1><%= t("ui.admin.enquiries.index.title") %></h1>
+      <h1 id="admin-leads-heading"><%= t("ui.admin.enquiries.index.title") %></h1>
     </div>
   </div>
 </section>
 
-<section class="admin-panel">
+<section class="admin-panel" aria-label="<%= t("ui.admin.enquiries.index.filters.search") %>">
   <%= form_with url: admin_leads_path, method: :get, local: true, class: "form-grid", data: { testid: "lead-inbox-filters" } do |f| %>
     <div>
       <%= f.label :status, t("ui.admin.enquiries.index.filters.status") %>
@@ -38,13 +38,14 @@
   <% end %>
 </section>
 
-<section class="admin-panel">
+<section class="admin-panel" aria-labelledby="admin-leads-results-heading">
+  <h2 id="admin-leads-results-heading" class="show-for-sr"><%= t("ui.admin.a11y.results_heading") %></h2>
   <% if @enquiries.any? %>
-    <div class="admin-list">
+    <ul class="admin-list">
       <% @enquiries.each do |enquiry| %>
-        <article class="admin-list__item" data-testid="lead-row-<%= enquiry.id %>">
+        <li class="admin-list__item" data-testid="lead-row-<%= enquiry.id %>">
           <div>
-            <strong><%= link_to enquiry.customer_name, admin_lead_path(enquiry) %></strong>
+            <h3 class="admin-list__title"><%= link_to enquiry.customer_name, admin_lead_path(enquiry) %></h3>
             <p><%= enquiry.property.address_line_1 %> · <%= enquiry.customer_email.presence || enquiry.customer_phone %></p>
             <p><%= enquiry.lead_reference %> · <%= enquiry_source_label(enquiry.source_type) %></p>
             <% if enquiry.spam? %>
@@ -55,9 +56,9 @@
             <span class="<%= enquiry_status_badge_class(enquiry.status) %>"><%= enquiry.display_status %></span>
             <p><%= formatted_date_time(enquiry.created_at) %></p>
           </div>
-        </article>
+        </li>
       <% end %>
-    </div>
+    </ul>
 
     <%= paginate @enquiries %>
   <% else %>

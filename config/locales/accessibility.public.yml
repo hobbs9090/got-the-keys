@@ -1,0 +1,260 @@
+en:
+  ui:
+    a11y:
+      public:
+        filters:
+          form_label: "Filter properties"
+          price_range_legend: "Price range"
+          min_price: "Min price (£)"
+          max_price: "Max price (£)"
+          min_monthly_rental: "Min monthly rent (£ per month)"
+          max_monthly_rental: "Max monthly rent (£ per month)"
+          save_filter_sign_in: "Sign in to save this filter"
+        results:
+          heading: "Results"
+        property_card:
+          view_property_label: "View property: %{address}"
+          file_type_suffix: "(%{file_type})"
+        properties:
+          hero_image_alt: "Photo of %{address}"
+          meta_description: "%{headline} in %{town}. %{price}. %{bedrooms}, %{bathrooms}."
+        catalogue:
+          sidebar_label: "Search tools"
+        saved_searches:
+          card_title: "Saved search: %{summary}"
+          link_context: "for %{summary}"
+          remove_label: "Remove saved search: %{summary}"
+          remove_confirm: "Remove this saved search? Any email alerts for it will stop."
+        workspace:
+          link_context: "for %{address}"
+          booking_link_context: "for %{address} on %{time}"
+          appointment_link_context: "for %{name} on %{time}"
+        property_sidebar:
+          preferred_list_link: "Contact us about our preferred professionals"
+        contact:
+          demo_note: "This form is a demonstration and does not send messages. To reach us, email one of the team members listed below."
+          message_hint: "Up to %{max} characters."
+        location:
+          map_alt: "Map showing the area around %{address}, %{postcode}"
+          back_to_property: "Back to %{address}"
+        blog:
+          sidebar_label: "Blog topics and updates"
+          post_sidebar_label: "Key takeaways and next steps"
+        about:
+          sidebar_label: "More about GotTheKeys"
+        how_it_works:
+          sidebar_label: "Pricing and agency notes"
+        legal:
+          nav_label: "Legal sections"
+        cookie_policy:
+          sidebar_label: "Cookie summary and browser settings"
+        welcome:
+          metrics_title: "Site activity at a glance"
+de:
+  ui:
+    a11y:
+      public:
+        filters:
+          form_label: "Immobilien filtern"
+          price_range_legend: "Preisspanne"
+          min_price: "Mindestpreis (£)"
+          max_price: "Höchstpreis (£)"
+          min_monthly_rental: "Mindestmiete (£ pro Monat)"
+          max_monthly_rental: "Höchstmiete (£ pro Monat)"
+          save_filter_sign_in: "Anmelden, um diesen Filter zu speichern"
+        results:
+          heading: "Ergebnisse"
+        property_card:
+          view_property_label: "Immobilie ansehen: %{address}"
+          file_type_suffix: "(%{file_type})"
+        properties:
+          hero_image_alt: "Foto von %{address}"
+          meta_description: "%{headline} in %{town}. %{price}. %{bedrooms}, %{bathrooms}."
+        catalogue:
+          sidebar_label: "Suchwerkzeuge"
+        saved_searches:
+          card_title: "Gespeicherte Suche: %{summary}"
+          link_context: "für %{summary}"
+          remove_label: "Gespeicherte Suche entfernen: %{summary}"
+          remove_confirm: "Diese gespeicherte Suche entfernen? Alle E-Mail-Benachrichtigungen dafür werden beendet."
+        workspace:
+          link_context: "für %{address}"
+          booking_link_context: "für %{address} am %{time}"
+          appointment_link_context: "für %{name} am %{time}"
+        property_sidebar:
+          preferred_list_link: "Kontaktieren Sie uns zu unseren empfohlenen Fachleuten"
+        contact:
+          demo_note: "Dieses Formular dient nur zur Demonstration und versendet keine Nachrichten. Um uns zu erreichen, schreiben Sie bitte einem der unten aufgeführten Teammitglieder eine E-Mail."
+          message_hint: "Bis zu %{max} Zeichen."
+        location:
+          map_alt: "Karte der Umgebung von %{address}, %{postcode}"
+          back_to_property: "Zurück zu %{address}"
+        blog:
+          sidebar_label: "Blog-Themen und Neuigkeiten"
+          post_sidebar_label: "Wichtige Erkenntnisse und nächste Schritte"
+        about:
+          sidebar_label: "Mehr über GotTheKeys"
+        how_it_works:
+          sidebar_label: "Preise und Hinweise zur Agentur"
+        legal:
+          nav_label: "Rechtliche Abschnitte"
+        cookie_policy:
+          sidebar_label: "Cookie-Übersicht und Browsereinstellungen"
+        welcome:
+          metrics_title: "Website-Aktivität auf einen Blick"
+fr:
+  ui:
+    a11y:
+      public:
+        filters:
+          form_label: "Filtrer les biens"
+          price_range_legend: "Fourchette de prix"
+          min_price: "Prix minimum (£)"
+          max_price: "Prix maximum (£)"
+          min_monthly_rental: "Loyer mensuel minimum (£ par mois)"
+          max_monthly_rental: "Loyer mensuel maximum (£ par mois)"
+          save_filter_sign_in: "Connectez-vous pour enregistrer ce filtre"
+        results:
+          heading: "Résultats"
+        property_card:
+          view_property_label: "Voir le bien : %{address}"
+          file_type_suffix: "(%{file_type})"
+        properties:
+          hero_image_alt: "Photo de %{address}"
+          meta_description: "%{headline} à %{town}. %{price}. %{bedrooms}, %{bathrooms}."
+        catalogue:
+          sidebar_label: "Outils de recherche"
+        saved_searches:
+          card_title: "Recherche enregistrée : %{summary}"
+          link_context: "pour %{summary}"
+          remove_label: "Supprimer la recherche enregistrée : %{summary}"
+          remove_confirm: "Supprimer cette recherche enregistrée ? Les alertes par e-mail associées seront arrêtées."
+        workspace:
+          link_context: "pour %{address}"
+          booking_link_context: "pour %{address} le %{time}"
+          appointment_link_context: "pour %{name} le %{time}"
+        property_sidebar:
+          preferred_list_link: "Contactez-nous au sujet de nos professionnels recommandés"
+        contact:
+          demo_note: "Ce formulaire est une démonstration et n'envoie aucun message. Pour nous joindre, écrivez par e-mail à l'un des membres de l'équipe indiqués ci-dessous."
+          message_hint: "Jusqu'à %{max} caractères."
+        location:
+          map_alt: "Carte des environs de %{address}, %{postcode}"
+          back_to_property: "Retour à %{address}"
+        blog:
+          sidebar_label: "Thèmes du blog et actualités"
+          post_sidebar_label: "Points clés et prochaines étapes"
+        about:
+          sidebar_label: "En savoir plus sur GotTheKeys"
+        how_it_works:
+          sidebar_label: "Tarifs et remarques sur l'agence"
+        legal:
+          nav_label: "Sections juridiques"
+        cookie_policy:
+          sidebar_label: "Résumé des cookies et paramètres du navigateur"
+        welcome:
+          metrics_title: "L'activité du site en un coup d'œil"
+it:
+  ui:
+    a11y:
+      public:
+        filters:
+          form_label: "Filtra gli immobili"
+          price_range_legend: "Fascia di prezzo"
+          min_price: "Prezzo minimo (£)"
+          max_price: "Prezzo massimo (£)"
+          min_monthly_rental: "Affitto mensile minimo (£ al mese)"
+          max_monthly_rental: "Affitto mensile massimo (£ al mese)"
+          save_filter_sign_in: "Accedi per salvare questo filtro"
+        results:
+          heading: "Risultati"
+        property_card:
+          view_property_label: "Vedi immobile: %{address}"
+          file_type_suffix: "(%{file_type})"
+        properties:
+          hero_image_alt: "Foto di %{address}"
+          meta_description: "%{headline} a %{town}. %{price}. %{bedrooms}, %{bathrooms}."
+        catalogue:
+          sidebar_label: "Strumenti di ricerca"
+        saved_searches:
+          card_title: "Ricerca salvata: %{summary}"
+          link_context: "per %{summary}"
+          remove_label: "Rimuovi la ricerca salvata: %{summary}"
+          remove_confirm: "Rimuovere questa ricerca salvata? Gli avvisi via e-mail collegati verranno interrotti."
+        workspace:
+          link_context: "per %{address}"
+          booking_link_context: "per %{address} il %{time}"
+          appointment_link_context: "per %{name} il %{time}"
+        property_sidebar:
+          preferred_list_link: "Contattaci per i nostri professionisti consigliati"
+        contact:
+          demo_note: "Questo modulo è una dimostrazione e non invia messaggi. Per contattarci, scrivi via e-mail a uno dei membri del team elencati qui sotto."
+          message_hint: "Fino a %{max} caratteri."
+        location:
+          map_alt: "Mappa della zona intorno a %{address}, %{postcode}"
+          back_to_property: "Torna a %{address}"
+        blog:
+          sidebar_label: "Argomenti del blog e aggiornamenti"
+          post_sidebar_label: "Punti chiave e prossimi passi"
+        about:
+          sidebar_label: "Scopri di più su GotTheKeys"
+        how_it_works:
+          sidebar_label: "Prezzi e note sull'agenzia"
+        legal:
+          nav_label: "Sezioni legali"
+        cookie_policy:
+          sidebar_label: "Riepilogo dei cookie e impostazioni del browser"
+        welcome:
+          metrics_title: "L'attività del sito a colpo d'occhio"
+zh:
+  ui:
+    a11y:
+      public:
+        filters:
+          form_label: "筛选房源"
+          price_range_legend: "价格范围"
+          min_price: "最低价格（£）"
+          max_price: "最高价格（£）"
+          min_monthly_rental: "最低月租（£/月）"
+          max_monthly_rental: "最高月租（£/月）"
+          save_filter_sign_in: "登录以保存此筛选条件"
+        results:
+          heading: "结果"
+        property_card:
+          view_property_label: "查看房源：%{address}"
+          file_type_suffix: "（%{file_type}）"
+        properties:
+          hero_image_alt: "%{address} 的照片"
+          meta_description: "%{town}的%{headline}。%{price}。%{bedrooms}，%{bathrooms}。"
+        catalogue:
+          sidebar_label: "搜索工具"
+        saved_searches:
+          card_title: "已保存的搜索：%{summary}"
+          link_context: "（%{summary}）"
+          remove_label: "删除已保存的搜索：%{summary}"
+          remove_confirm: "确定删除此已保存的搜索？相关的邮件提醒将会停止。"
+        workspace:
+          link_context: "（%{address}）"
+          booking_link_context: "（%{address}，%{time}）"
+          appointment_link_context: "（%{name}，%{time}）"
+        property_sidebar:
+          preferred_list_link: "联系我们了解推荐的专业人士"
+        contact:
+          demo_note: "此表单仅为演示，不会发送消息。如需联系我们，请发送电子邮件给下方列出的团队成员。"
+          message_hint: "最多 %{max} 个字符。"
+        location:
+          map_alt: "显示 %{address}（%{postcode}）周边区域的地图"
+          back_to_property: "返回 %{address}"
+        blog:
+          sidebar_label: "博客主题与更新"
+          post_sidebar_label: "要点与后续步骤"
+        about:
+          sidebar_label: "进一步了解 GotTheKeys"
+        how_it_works:
+          sidebar_label: "定价与中介说明"
+        legal:
+          nav_label: "法律条款章节"
+        cookie_policy:
+          sidebar_label: "Cookie 摘要与浏览器设置"
+        welcome:
+          metrics_title: "网站活动概览"

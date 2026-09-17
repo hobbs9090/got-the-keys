@@ -1,5 +1,5 @@
 <% title "#{@property.address_line_1} | #{t('gotthekeys.gotthekeys')}" %>
-<% meta_description "#{@property.headline.presence || @property.property_type} in #{@property.town_city}. #{format_price(@property)}. #{pluralize(@property.bedrooms, 'bedroom')}, #{pluralize(@property.bathrooms, 'bathroom')}." %>
+<% meta_description property_meta_description(@property) %>
 <% property_map_address = [@property.address_line_1, @property.address_line_2, @property.town_city, @property.county, @property.postcode, @property.country].reject(&:blank?).join(", ") %>
 <% property_map_query = ERB::Util.url_encode(@property.postcode) %>
 
@@ -96,7 +96,9 @@
         </div>
       </div>
       <p>
-        <%= link_to t("ui.properties.show.open_in_apple_maps"), "https://maps.apple.com/?q=#{property_map_query}", target: "_blank", rel: "noreferrer", class: "button hollow secondary" %>
+        <%= link_to "https://maps.apple.com/?q=#{property_map_query}", target: "_blank", rel: "noreferrer", class: "button hollow secondary" do %>
+          <%= t("ui.properties.show.open_in_apple_maps") %><%= new_tab_hint %>
+        <% end %>
       </p>
     </div>
 
@@ -108,7 +110,12 @@
             <li>
               <strong><%= document.title %></strong>
               (<%= document.category_label %>)
-              <%= link_to t("ui.common.download"), download_property_property_document_path(@property, document), class: "button hollow secondary", download: document.file_name, data: { testid: "property-document-download-#{document.id}", turbo: false } %>
+              <%= link_to download_property_property_document_path(@property, document), class: "button hollow secondary", download: document.file_name, data: { testid: "property-document-download-#{document.id}", turbo: false } do %>
+                <%= t("ui.common.download") %><span class="show-for-sr"> <%= document.title %></span>
+                <% if (file_type = property_document_file_type_label(document)).present? %>
+                  <%= t("ui.a11y.public.property_card.file_type_suffix", file_type: file_type) %>
+                <% end %>
+              <% end %>
             </li>
           <% end %>
         </ul>
@@ -116,7 +123,8 @@
     <% end %>
   </article>
 
-  <aside class="property-booking-panel" data-testid="booking-panel" id="booking-panel"<%= ' data-autoscroll="true"'.html_safe if @appointment&.errors&.any? %>>
+  <aside class="property-booking-panel" data-testid="booking-panel" id="booking-panel" aria-labelledby="booking-panel-title"<%= ' data-autoscroll="true"'.html_safe if @appointment&.errors&.any? %>>
+    <h2 id="booking-panel-title"><%= t("ui.common.book_a_viewing") %></h2>
     <% if current_user != @property.user %>
       <% property_is_saved = user_signed_in? && @saved_property.present? %>
       <div class="empty-state property-booking-panel__support-card property-booking-panel__save-card" data-testid="property-save-panel">
@@ -144,7 +152,6 @@
     <% end %>
 
     <% if user_signed_in? %>
-      <h2><%= t("ui.common.book_a_viewing") %></h2>
       <% if @existing_customer_appointment.present? %>
         <div class="empty-state property-booking-panel__support-card" data-testid="existing-appointment-panel">
           <h3><%= t("ui.properties.show.existing_appointment_title") %></h3>
@@ -159,7 +166,7 @@
       <% if @existing_customer_appointment.blank? && @available_slots.any? %>
         <%= form_with model: [@property, @appointment], local: true, class: "stacked-form", data: { testid: "appointment-form" } do |f| %>
           <div>
-            <%= f.label :customer_name, t("ui.common.full_name"), **form_label_options(@appointment, :customer_name) %>
+            <%= f.label :customer_name, required_label(t("ui.common.full_name")), **form_label_options(@appointment, :customer_name) %>
             <%= f.text_field :customer_name, required: true, autocomplete: "name", maxlength: 100, **form_control_options(@appointment, :customer_name) %>
             <%= field_error_messages(@appointment, :customer_name) %>
           </div>
@@ -175,20 +182,20 @@
           </div>
 
           <div>
-            <%= f.label :customer_phone, t("ui.common.phone_number"), **form_label_options(@appointment, :customer_phone) %>
+            <%= f.label :customer_phone, required_label(t("ui.common.phone_number")), **form_label_options(@appointment, :customer_phone) %>
             <%= f.telephone_field :customer_phone,
                                   required: true,
                                   autocomplete: "tel",
                                   maxlength: 20,
                                   pattern: uk_phone_pattern,
                                   data: { validation_pattern_message: t("ui.validation.phone_number_hint") },
-                                  **form_control_options(@appointment, :customer_phone) %>
-            <p class="form-hint"><%= t("ui.validation.phone_number_hint") %></p>
+                                  **form_control_options(@appointment, :customer_phone, hint_id: field_hint_id(@appointment, :customer_phone)) %>
+            <%= form_hint_tag field_hint_id(@appointment, :customer_phone), t("ui.validation.phone_number_hint") %>
             <%= field_error_messages(@appointment, :customer_phone) %>
           </div>
 
           <div>
-            <%= f.label :requested_time, t("ui.appointments.new.preferred_slot"), **form_label_options(@appointment, :requested_time) %>
+            <%= f.label :requested_time, required_label(t("ui.appointments.new.preferred_slot")), **form_label_options(@appointment, :requested_time) %>
           <%= render "appointments/slot_picker",
                      slots: @available_slots,
                      field_name: "appointment[requested_time]",
@@ -205,7 +212,7 @@
           </div>
 
           <div>
-            <%= f.label :notes, t("ui.appointments.new.notes_label"), **form_label_options(@appointment, :notes) %>
+            <%= f.label :notes, optional_label(t("ui.appointments.new.notes_label")), **form_label_options(@appointment, :notes) %>
             <%= f.text_area :notes, rows: 4, maxlength: 2000, placeholder: t("ui.appointments.new.notes_placeholder"), **form_control_options(@appointment, :notes) %>
             <%= field_error_messages(@appointment, :notes) %>
           </div>
@@ -222,7 +229,6 @@
       <% end %>
     <% else %>
       <div class="empty-state property-booking-panel__support-card" data-testid="book-viewing-sign-in-panel">
-        <h3><%= t("ui.common.book_a_viewing") %></h3>
         <p><%= t("ui.properties.show.booking_sign_in_body", default: "Sign in or create an account to request a viewing and pick from the published time slots for this home.") %></p>
         <%= link_to t("ui.properties.show.booking_sign_in_cta", default: "Sign in to book a viewing"), new_user_session_path(return_to: property_path(@property, anchor: "booking-panel")), class: "button primary expanded", data: { testid: "book-viewing-sign-in-link" } %>
       </div>
@@ -284,7 +290,7 @@
     <div class="empty-state property-booking-panel__support-card property-branch-card" data-testid="property-branch-card">
       <h3><%= primary_branch_profile[:name] %></h3>
       <p><%= primary_branch_profile[:response_time] %></p>
-      <p><%= primary_branch_profile[:phone] %> · <%= primary_branch_profile[:email] %></p>
+      <p><%= branch_phone_link(primary_branch_profile[:phone]) %> · <%= branch_email_link(primary_branch_profile[:email]) %></p>
       <p><%= primary_branch_profile[:hours] %></p>
     </div>
   </aside>

@@ -1,24 +1,26 @@
-<aside class="large-3 columns">
+<aside class="large-3 columns" aria-labelledby="property-sidebar-help-title">
 
   <% unless current_page?(controller: 'properties', action: 'new') %>
 
-      <p class="property-sidebar__title"><strong><%= t('user.property_details') %></strong></p>
-      <ul class="side-nav">
-        <li><%= link_to t('photos.title'), property_photos_path(@property) %></li>
-        <li><%= link_to t('floor_plans.title'), property_floor_plans_path(@property) %></li>
-        <li><%= link_to t('location.title'), location_path(@property) %></li>
-        <li><%= link_to t('viewing_times.title'), property_viewing_times_path(@property) %></li>
-      </ul>
+      <nav aria-labelledby="property-sidebar-title">
+        <h2 class="property-sidebar__title" id="property-sidebar-title"><%= t('user.property_details') %></h2>
+        <ul class="side-nav">
+          <li><%= link_to t('photos.title'), property_photos_path(@property) %></li>
+          <li><%= link_to t('floor_plans.title'), property_floor_plans_path(@property) %></li>
+          <li><%= link_to t('location.title'), location_path(@property) %></li>
+          <li><%= link_to t('viewing_times.title'), property_viewing_times_path(@property) %></li>
+        </ul>
+      </nav>
 
   <% end %>
 
   <div class="panel">
-    <div class="property-sidebar__brand"><%= render "layouts/gotthekeys", variant: :theme_aware %></div>
+    <div class="property-sidebar__brand"><%= render "layouts/gotthekeys", variant: :theme_aware, decorative: true %></div>
 
-    <p><%= t(:need_help) %></p>
+    <h2 class="property-sidebar__help-title" id="property-sidebar-help-title"><%= t(:need_help) %></h2>
 
     <p><%= t(:preferred_list) %></p>
-    <%= link_to t(:read_more), root_path %>
+    <%= link_to t("ui.a11y.public.property_sidebar.preferred_list_link"), contact_us_path %>
   </div>
 
 </aside>

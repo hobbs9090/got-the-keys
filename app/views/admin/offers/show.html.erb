@@ -1,10 +1,10 @@
 <% title t("ui.admin.offers.show.title", reference: @offer.public_reference) %>
 
-<section class="admin-section">
+<section class="admin-section" aria-labelledby="admin-offer-heading">
   <div class="section-heading">
     <div>
       <p class="section-heading__eyebrow"><%= t("ui.admin.offers.show.eyebrow") %></p>
-      <h1><%= @offer.public_reference %></h1>
+      <h1 id="admin-offer-heading"><%= @offer.public_reference %></h1>
     </div>
 
     <div class="section-heading__actions">
@@ -14,7 +14,7 @@
   </div>
 </section>
 
-<section class="admin-grid admin-grid--split">
+<div class="admin-grid admin-grid--split">
   <article class="admin-panel">
     <h2><%= t("ui.admin.offers.show.summary_title") %></h2>
     <dl class="detail-list">
@@ -30,19 +30,23 @@
 
   <article class="admin-panel">
     <h2><%= t("ui.admin.offers.show.manage_title") %></h2>
+    <%= render "shared/errors", object: @offer %>
     <%= form_with model: @offer, url: admin_sale_path(@offer), data: { testid: "offer-management-form" } do |f| %>
       <div class="form-grid">
         <div>
-          <%= f.label :status, t("ui.admin.offers.show.status") %>
-          <%= f.select :status, Offer::STATUSES.map { |status| [t("ui.offers.statuses.#{status}", default: status.humanize), status] }, {}, data: { testid: "offer-status-select" } %>
+          <%= f.label :status, t("ui.admin.offers.show.status"), **form_label_options(@offer, :status) %>
+          <%= f.select :status, Offer::STATUSES.map { |status| [t("ui.offers.statuses.#{status}", default: status.humanize), status] }, {}, form_control_options(@offer, :status, data: { testid: "offer-status-select" }) %>
+          <%= field_error_messages(@offer, :status) %>
         </div>
         <div class="form-grid__full">
-          <%= f.label :chain_position, t("ui.admin.offers.show.chain_position") %>
-          <%= f.text_field :chain_position, data: { testid: "offer-chain-position-admin" } %>
+          <%= f.label :chain_position, t("ui.admin.offers.show.chain_position"), **form_label_options(@offer, :chain_position) %>
+          <%= f.text_field :chain_position, **form_control_options(@offer, :chain_position, data: { testid: "offer-chain-position-admin" }) %>
+          <%= field_error_messages(@offer, :chain_position) %>
         </div>
         <div class="form-grid__full">
-          <%= f.label :internal_notes, t("ui.admin.offers.show.internal_notes") %>
-          <%= f.text_area :internal_notes, rows: 6, data: { testid: "offer-internal-notes" } %>
+          <%= f.label :internal_notes, t("ui.admin.offers.show.internal_notes"), **form_label_options(@offer, :internal_notes) %>
+          <%= f.text_area :internal_notes, rows: 6, **form_control_options(@offer, :internal_notes, data: { testid: "offer-internal-notes" }) %>
+          <%= field_error_messages(@offer, :internal_notes) %>
         </div>
       </div>
       <div class="form-actions">
@@ -50,17 +54,22 @@
       </div>
     <% end %>
   </article>
-</section>
+</div>
 
-<section class="admin-panel">
-  <h2><%= t("ui.admin.offers.show.history_title") %></h2>
-  <ol class="timeline" data-testid="offer-decision-history">
-    <% @offer.timeline.each do |event| %>
-      <li>
-        <strong><%= event.event_type.to_s.humanize %></strong>
-        <span><%= formatted_date_time(event.occurred_at) %></span>
-        <p><%= event.message %></p>
-      </li>
-    <% end %>
-  </ol>
+<section class="admin-panel" aria-labelledby="admin-offer-history-heading">
+  <h2 id="admin-offer-history-heading"><%= t("ui.admin.offers.show.history_title") %></h2>
+  <% timeline_events = @offer.timeline.to_a %>
+  <% if timeline_events.any? %>
+    <ol class="timeline" data-testid="offer-decision-history">
+      <% timeline_events.each do |event| %>
+        <li>
+          <strong><%= event.event_type.to_s.humanize %></strong>
+          <span><%= formatted_date_time(event.occurred_at) %></span>
+          <p><%= event.message %></p>
+        </li>
+      <% end %>
+    </ol>
+  <% else %>
+    <p class="empty-copy" data-testid="offer-decision-history"><%= t("ui.admin.a11y.offers.no_history") %></p>
+  <% end %>
 </section>

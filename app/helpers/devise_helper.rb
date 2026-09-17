@@ -1,24 +1,13 @@
 module DeviseHelper
-  # Keep Devise error rendering in one helper so legacy forms can share it.
+  # Label text for a Devise form field, using the same lookup `f.label` would (helpers.label.<model>.<attr>).
+  def devise_label_text(resource, attribute)
+    I18n.t("helpers.label.#{resource.model_name.i18n_key}.#{attribute}", default: resource.class.human_attribute_name(attribute))
+  end
+
+  # Devise forms share the same focusable, field-linked error summary as every other form.
   def devise_error_messages!
     return "" if resource.errors.empty?
 
-    messages = resource.errors.full_messages.uniq.map { |msg| content_tag(:li, msg) }.join
-    sentence = I18n.t(
-      "errors.messages.not_saved",
-      count: resource.errors.count,
-      resource: resource.class.model_name.human.downcase
-    )
-
-    html = <<-HTML
-    <section id="errors" aria-live="polite">
-      <div id="error_explanation errors">
-        <h2>#{sentence}</h2>
-        <ul>#{messages}</ul>
-      </div>
-    </section>
-    HTML
-
-    html.html_safe
+    render "shared/errors", object: resource
   end
 end

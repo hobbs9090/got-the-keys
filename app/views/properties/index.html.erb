@@ -12,7 +12,7 @@
   </div>
 
   <div class="page-hero__meta property-catalogue-hero__meta">
-    <div class="property-catalogue-hero__stat" role="status">
+    <div class="property-catalogue-hero__stat">
       <strong class="property-catalogue-hero__stat-number"><%= number_with_delimiter(@total_properties, delimiter: ",") %></strong>
       <span class="property-catalogue-hero__stat-caption"><%= translate_count("ui.properties.catalogue.matching_properties", @total_properties) %></span>
     </div>
@@ -20,12 +20,12 @@
 </section>
 
 <section class="property-catalogue">
-  <aside class="property-catalogue__sidebar">
-    <section class="site-card property-catalogue__filters">
+  <aside class="property-catalogue__sidebar" aria-label="<%= t("ui.a11y.public.catalogue.sidebar_label") %>">
+    <section class="site-card property-catalogue__filters" aria-labelledby="catalogue-filters-title">
       <div class="property-results-panel__head">
         <div>
           <p class="section-heading__eyebrow"><%= t("ui.properties.catalogue.filters_eyebrow") %></p>
-          <h2><%= t("ui.properties.catalogue.filters_title") %></h2>
+          <h2 id="catalogue-filters-title"><%= t("ui.properties.catalogue.filters_title") %></h2>
         </div>
 
         <% if active_filter_labels.any? %>
@@ -38,9 +38,9 @@
       <%= render "properties/filters", url: properties_path, selected_sale_status: params[:sale_status], show_status_select: true, catalogue_scope: "properties" %>
     </section>
 
-    <section class="site-card property-catalogue__saved-search" data-testid="saved-search-panel">
+    <section class="site-card property-catalogue__saved-search" data-testid="saved-search-panel" aria-labelledby="catalogue-saved-search-title">
       <p class="section-heading__eyebrow"><%= t("ui.properties.catalogue.saved_search.eyebrow") %></p>
-      <h2><%= t("ui.properties.catalogue.saved_search.title") %></h2>
+      <h2 id="catalogue-saved-search-title"><%= t("ui.properties.catalogue.saved_search.title") %></h2>
 
       <% if user_signed_in? %>
         <p class="property-catalogue__sidebar-copy"><%= t("ui.properties.catalogue.saved_search.body_signed_in") %></p>
@@ -74,23 +74,23 @@
       <% end %>
     </section>
 
-    <section class="site-card property-catalogue__branch-card">
+    <section class="site-card property-catalogue__branch-card" aria-labelledby="catalogue-branch-title">
       <p class="section-heading__eyebrow"><%= t("ui.properties.catalogue.local_team_eyebrow") %></p>
-      <h2><%= primary_branch_profile[:name] %></h2>
+      <h2 id="catalogue-branch-title"><%= primary_branch_profile[:name] %></h2>
       <ul class="detail-inline-list">
         <li><strong><%= primary_branch_profile[:team_label] %></strong></li>
-        <li><%= primary_branch_profile[:phone] %></li>
-        <li><%= primary_branch_profile[:email] %></li>
+        <li><%= branch_phone_link(primary_branch_profile[:phone]) %></li>
+        <li><%= branch_email_link(primary_branch_profile[:email]) %></li>
       </ul>
     </section>
   </aside>
 
   <div class="property-catalogue__content">
-    <section class="site-card property-results-panel">
+    <section class="site-card property-results-panel" aria-labelledby="property-results-title">
       <div class="property-results-panel__head">
         <div>
           <p class="section-heading__eyebrow"><%= t("ui.properties.catalogue.results_eyebrow") %></p>
-          <h2><%= translate_count("ui.properties.catalogue.results_title", @total_properties) %></h2>
+          <h2 id="property-results-title"><%= translate_count("ui.properties.catalogue.results_title", @total_properties) %></h2>
         </div>
 
         <% if active_filter_labels.any? %>
@@ -114,6 +114,6 @@
 
     <%= render "properties/catalogue_saved_searches" %>
 
-    <%= render "properties/paginated_results", properties: @properties, grid_class: "property-grid property-grid--catalogue" %>
+    <%= render "properties/paginated_results", properties: @properties, grid_class: "property-grid property-grid--catalogue", heading_id: "property-results-title" %>
   </div>
 </section>

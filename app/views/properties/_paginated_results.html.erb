@@ -1,15 +1,23 @@
 <% properties = local_assigns.fetch(:properties, @properties) %>
 <% grid_class = local_assigns.fetch(:grid_class, "property-grid") %>
+<% grid_id = local_assigns.fetch(:grid_id, "properties") %>
+<% heading_level = local_assigns.fetch(:heading_level, :h3) %>
+<% heading_id = local_assigns[:heading_id].presence %>
+<% results_heading_id = heading_id || "#{grid_id}-results-title" %>
 <% show_pagination = properties.respond_to?(:total_pages) && properties.total_pages > 1 %>
 
-<section class="property-results-stack" data-pagination-scroll-target>
+<section class="property-results-stack" data-pagination-scroll-target aria-labelledby="<%= results_heading_id %>">
+  <% if heading_id.blank? %>
+    <h2 class="show-for-sr" id="<%= results_heading_id %>"><%= t("ui.a11y.public.results.heading") %></h2>
+  <% end %>
+
   <% if show_pagination %>
     <div class="property-results-pagination" data-pagination-scroll-nav>
       <%= paginate properties %>
     </div>
   <% end %>
 
-  <%= render "properties/property", properties:, grid_class: %>
+  <%= render "properties/property", properties:, grid_class:, grid_id:, heading_level: %>
 
   <% if show_pagination %>
     <div class="property-results-pagination" data-pagination-scroll-nav>

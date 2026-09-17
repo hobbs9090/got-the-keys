@@ -35,6 +35,7 @@
                       withdraw_property_offer_path(@offer.property, @offer),
                       method: :patch,
                       class: "button alert hollow expanded",
+                      form: { data: { turbo_confirm: t("ui.offers.show.withdraw_offer_confirm") } },
                       data: { turbo: false, testid: "withdraw-offer-button" } %>
       <% end %>
     </div>
@@ -44,7 +45,7 @@
       <% @offer.timeline.each do |event| %>
         <li>
           <strong><%= t("ui.offers.statuses.#{event.event_type}", default: event.event_type.tr("_", " ").humanize) %></strong>
-          <span><%= formatted_date_time(event.occurred_at) %></span>
+          <time datetime="<%= event.occurred_at.iso8601 %>"><%= formatted_date_time(event.occurred_at) %></time>
           <p><%= event.message %></p>
         </li>
       <% end %>

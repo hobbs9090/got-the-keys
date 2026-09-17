@@ -1,29 +1,15 @@
 <% hidden_flash_keys = %w[admin_security_backup_codes timedout] %>
 <% visible_flashes = flash.to_hash.reject { |key, _value| hidden_flash_keys.include?(key.to_s) } %>
 <% if visible_flashes.any? %>
-  <div class="flash-stack" data-testid="flash-stack">
+  <div class="flash-stack" data-testid="flash-stack" data-flash-stack role="region" aria-label="<%= t("ui.common.notifications") %>">
     <% visible_flashes.each do |key, value| %>
-      <% flash_data = { testid: "flash-#{key}" } %>
-      <% flash_data[:auto_dismiss_after] = 5000 if key.to_s == "notice" %>
-      <%= content_tag(:div, value, class: "flash flash--#{key}", data: flash_data) %>
+      <% assertive = %w[alert error].include?(key.to_s) %>
+      <div class="flash flash--<%= key %>" role="<%= assertive ? "alert" : "status" %>" data-testid="flash-<%= key %>" data-flash>
+        <span class="flash__message"><%= value %></span>
+        <button type="button" class="flash__dismiss" data-flash-dismiss aria-label="<%= t("ui.common.dismiss_notification") %>">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
     <% end %>
   </div>
-
-  <%= javascript_tag nonce: true do %>
-    document.querySelectorAll("[data-auto-dismiss-after]").forEach((flash) => {
-      const dismissAfter = Number.parseInt(flash.dataset.autoDismissAfter || "", 10);
-      if (!Number.isFinite(dismissAfter) || dismissAfter <= 0) return;
-
-      window.setTimeout(() => {
-        if (!flash.isConnected) return;
-
-        const flashStack = flash.closest("[data-testid='flash-stack']");
-        flash.remove();
-
-        if (flashStack && flashStack.childElementCount === 0) {
-          flashStack.remove();
-        }
-      }, dismissAfter);
-    });
-  <% end %>
 <% end %>

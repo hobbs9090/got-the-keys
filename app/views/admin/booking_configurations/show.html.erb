@@ -1,10 +1,16 @@
 <% title t("ui.admin.booking_configuration.title") %>
+<% window_hint_id = field_hint_id(@booking_configuration, :booking_window_days) %>
+<% lead_time_hint_id = field_hint_id(@booking_configuration, :lead_time_hours) %>
+<% buffer_hint_id = field_hint_id(@booking_configuration, :buffer_minutes) %>
+<% opens_hint_id = field_hint_id(@booking_configuration, :office_opens_at) %>
+<% closes_hint_id = field_hint_id(@booking_configuration, :office_closes_at) %>
+<% weekdays_error = @booking_configuration.errors[:open_weekdays].present? %>
 
-<section class="admin-section">
+<section class="admin-section" aria-labelledby="admin-booking-rules-heading">
   <div class="section-heading">
     <div>
       <p class="section-heading__eyebrow"><%= t("ui.admin.booking_configuration.eyebrow") %></p>
-      <h1><%= t("ui.admin.booking_configuration.title") %></h1>
+      <h1 id="admin-booking-rules-heading"><%= t("ui.admin.booking_configuration.title") %></h1>
     </div>
   </div>
 
@@ -16,49 +22,55 @@
         <div>
           <%= f.label :slot_duration_minutes, t("ui.admin.booking_configuration.slot_duration_minutes"), **form_label_options(@booking_configuration, :slot_duration_minutes) %>
           <%= f.select :slot_duration_minutes,
-                       BookingConfiguration::SUPPORTED_SLOT_DURATIONS.map { |duration| ["#{duration} minutes", duration] },
+                       BookingConfiguration::SUPPORTED_SLOT_DURATIONS.map { |duration| [t("ui.admin.a11y.minutes", count: duration), duration] },
                        {},
                        form_control_options(@booking_configuration, :slot_duration_minutes).merge(data: { testid: "booking-config-slot-duration" }) %>
           <%= field_error_messages(@booking_configuration, :slot_duration_minutes) %>
         </div>
         <div>
-          <%= f.label :booking_window_days, t("ui.admin.booking_configuration.booking_window_days"), **form_label_options(@booking_configuration, :booking_window_days) %>
-          <%= f.number_field :booking_window_days, min: 1, max: 60, step: 1, required: true, **form_control_options(@booking_configuration, :booking_window_days), data: { testid: "booking-config-window-days" } %>
+          <%= f.label :booking_window_days, required_label(t("ui.admin.booking_configuration.booking_window_days")), **form_label_options(@booking_configuration, :booking_window_days) %>
+          <%= f.number_field :booking_window_days, min: 1, max: 60, step: 1, required: true, **form_control_options(@booking_configuration, :booking_window_days, hint_id: window_hint_id), data: { testid: "booking-config-window-days" } %>
+          <%= form_hint_tag window_hint_id, t("ui.admin.a11y.booking_configuration.hints.booking_window_days") %>
           <%= field_error_messages(@booking_configuration, :booking_window_days) %>
         </div>
         <div>
-          <%= f.label :lead_time_hours, t("ui.admin.booking_configuration.lead_time_hours"), **form_label_options(@booking_configuration, :lead_time_hours) %>
-          <%= f.number_field :lead_time_hours, min: 0, max: 336, step: 1, required: true, **form_control_options(@booking_configuration, :lead_time_hours), data: { testid: "booking-config-lead-time" } %>
+          <%= f.label :lead_time_hours, required_label(t("ui.admin.booking_configuration.lead_time_hours")), **form_label_options(@booking_configuration, :lead_time_hours) %>
+          <%= f.number_field :lead_time_hours, min: 0, max: 336, step: 1, required: true, **form_control_options(@booking_configuration, :lead_time_hours, hint_id: lead_time_hint_id), data: { testid: "booking-config-lead-time" } %>
+          <%= form_hint_tag lead_time_hint_id, t("ui.admin.a11y.booking_configuration.hints.lead_time_hours") %>
           <%= field_error_messages(@booking_configuration, :lead_time_hours) %>
         </div>
         <div>
-          <%= f.label :buffer_minutes, t("ui.admin.booking_configuration.buffer_minutes"), **form_label_options(@booking_configuration, :buffer_minutes) %>
-          <%= f.number_field :buffer_minutes, min: 0, max: 180, step: 5, required: true, **form_control_options(@booking_configuration, :buffer_minutes), data: { testid: "booking-config-buffer" } %>
+          <%= f.label :buffer_minutes, required_label(t("ui.admin.booking_configuration.buffer_minutes")), **form_label_options(@booking_configuration, :buffer_minutes) %>
+          <%= f.number_field :buffer_minutes, min: 0, max: 180, step: 5, required: true, **form_control_options(@booking_configuration, :buffer_minutes, hint_id: buffer_hint_id), data: { testid: "booking-config-buffer" } %>
+          <%= form_hint_tag buffer_hint_id, t("ui.admin.a11y.booking_configuration.hints.buffer_minutes") %>
           <%= field_error_messages(@booking_configuration, :buffer_minutes) %>
         </div>
         <div>
-          <%= f.label :office_opens_at, t("ui.admin.booking_configuration.office_opens_at"), **form_label_options(@booking_configuration, :office_opens_at) %>
-          <%= f.text_field :office_opens_at, placeholder: "09:00", pattern: "\\d{2}:\\d{2}", required: true, data: { validation_pattern_message: t("ui.admin.booking_configuration.validation.clock_format_hint", default: "Please use 24-hour HH:MM format.") }, **form_control_options(@booking_configuration, :office_opens_at) %>
+          <%= f.label :office_opens_at, required_label(t("ui.admin.booking_configuration.office_opens_at")), **form_label_options(@booking_configuration, :office_opens_at) %>
+          <%= f.time_field :office_opens_at, value: @booking_configuration.office_opens_at, required: true, data: { validation_pattern_message: t("ui.admin.booking_configuration.validation.clock_format_hint", default: "Please use 24-hour HH:MM format.") }, **form_control_options(@booking_configuration, :office_opens_at, hint_id: opens_hint_id) %>
+          <%= form_hint_tag opens_hint_id, t("ui.admin.a11y.booking_configuration.hints.office_opens_at") %>
           <%= field_error_messages(@booking_configuration, :office_opens_at) %>
         </div>
         <div>
-          <%= f.label :office_closes_at, t("ui.admin.booking_configuration.office_closes_at"), **form_label_options(@booking_configuration, :office_closes_at) %>
-          <%= f.text_field :office_closes_at, placeholder: "18:00", pattern: "\\d{2}:\\d{2}", required: true, data: { validation_pattern_message: t("ui.admin.booking_configuration.validation.clock_format_hint", default: "Please use 24-hour HH:MM format.") }, **form_control_options(@booking_configuration, :office_closes_at) %>
+          <%= f.label :office_closes_at, required_label(t("ui.admin.booking_configuration.office_closes_at")), **form_label_options(@booking_configuration, :office_closes_at) %>
+          <%= f.time_field :office_closes_at, value: @booking_configuration.office_closes_at, required: true, data: { validation_pattern_message: t("ui.admin.booking_configuration.validation.clock_format_hint", default: "Please use 24-hour HH:MM format.") }, **form_control_options(@booking_configuration, :office_closes_at, hint_id: closes_hint_id) %>
+          <%= form_hint_tag closes_hint_id, t("ui.admin.a11y.booking_configuration.hints.office_closes_at") %>
           <%= field_error_messages(@booking_configuration, :office_closes_at) %>
         </div>
-        <div class="form-grid__full">
-          <%= f.label :open_weekdays, t("ui.admin.booking_configuration.open_weekdays"), **form_label_options(@booking_configuration, :open_weekdays) %>
-          <%= hidden_field_tag "booking_configuration[open_weekdays][]", "" %>
+        <fieldset class="form-grid__full a11y-fieldset" id="booking_configuration_open_weekdays" tabindex="-1" <%= %(aria-describedby="#{field_error_id(@booking_configuration, :open_weekdays)}").html_safe if weekdays_error %>>
+          <legend class="<%= form_label_options(@booking_configuration, :open_weekdays, classes: "a11y-fieldset__legend")[:class] %>"><%= required_label(t("ui.admin.booking_configuration.open_weekdays")) %></legend>
+          <%= hidden_field_tag "booking_configuration[open_weekdays][]", "", id: "booking_configuration_open_weekdays_blank" %>
           <div class="checkbox-row">
             <% I18n.t("date.abbr_day_names", default: Date::ABBR_DAYNAMES).each_with_index do |label, value| %>
-              <label class="checkbox-pill">
-                <%= check_box_tag "booking_configuration[open_weekdays][]", value, @booking_configuration.open_weekday_numbers.include?(value) %>
+              <% checkbox_id = "booking_configuration_open_weekdays_#{value}" %>
+              <label class="checkbox-pill" for="<%= checkbox_id %>">
+                <%= check_box_tag "booking_configuration[open_weekdays][]", value, @booking_configuration.open_weekday_numbers.include?(value), id: checkbox_id %>
                 <span><%= label %></span>
               </label>
             <% end %>
           </div>
           <%= field_error_messages(@booking_configuration, :open_weekdays) %>
-        </div>
+        </fieldset>
       </div>
 
       <div class="form-actions">

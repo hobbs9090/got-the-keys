@@ -12,6 +12,7 @@ RSpec.describe "Member confirmations" do
 
     post property_offers_path(property), params: {
       offer: {
+        confirmed: "1",
         buyer_name: "Nina Hughes",
         buyer_email: "ignored@example.com",
         buyer_phone: "07700 905555",
@@ -65,6 +66,7 @@ RSpec.describe "Member confirmations" do
 
     post property_rental_applications_path(property), params: {
       rental_application: {
+        confirmed: "1",
         applicant_name: "Nina Hughes",
         applicant_email: "ignored@example.com",
         applicant_phone: "07700 905777",

@@ -1,10 +1,10 @@
 <% title t("ui.admin.rental_applications.show.title", reference: @rental_application.public_reference) %>
 
-<section class="admin-section">
+<section class="admin-section" aria-labelledby="admin-rental-application-heading">
   <div class="section-heading">
     <div>
       <p class="section-heading__eyebrow"><%= t("ui.admin.rental_applications.show.eyebrow") %></p>
-      <h1><%= @rental_application.public_reference %></h1>
+      <h1 id="admin-rental-application-heading"><%= @rental_application.public_reference %></h1>
     </div>
 
     <div class="section-heading__actions">
@@ -14,7 +14,7 @@
   </div>
 </section>
 
-<section class="admin-grid admin-grid--split">
+<div class="admin-grid admin-grid--split">
   <article class="admin-panel">
     <h2><%= t("ui.admin.rental_applications.show.summary_title") %></h2>
     <dl class="detail-list">
@@ -22,7 +22,7 @@
       <div><dt><%= t("ui.admin.rental_applications.show.applicant") %></dt><dd><%= @rental_application.applicant_name %></dd></div>
       <div><dt><%= t("ui.admin.rental_applications.show.email") %></dt><dd><%= @rental_application.applicant_email %></dd></div>
       <div><dt><%= t("ui.admin.rental_applications.show.phone") %></dt><dd><%= @rental_application.applicant_phone %></dd></div>
-      <div><dt><%= t("ui.admin.rental_applications.show.move_in_date") %></dt><dd><%= @rental_application.move_in_date %></dd></div>
+      <div><dt><%= t("ui.admin.rental_applications.show.move_in_date") %></dt><dd><%= @rental_application.move_in_date.present? ? l(@rental_application.move_in_date, format: :long) : @rental_application.move_in_date %></dd></div>
       <div><dt><%= t("ui.admin.rental_applications.show.guarantor_needed") %></dt><dd><%= @rental_application.guarantor_required? ? t("ui.common.yes") : t("ui.common.no", default: "No") %></dd></div>
       <div><dt><%= t("ui.admin.rental_applications.show.guarantor_available") %></dt><dd><%= @rental_application.guarantor_available? ? t("ui.common.yes") : t("ui.common.no", default: "No") %></dd></div>
       <div><dt><%= t("ui.admin.rental_applications.show.affordability_notes") %></dt><dd><%= @rental_application.affordability_notes.presence || t("ui.admin.rental_applications.show.none") %></dd></div>
@@ -32,27 +32,33 @@
 
   <article class="admin-panel">
     <h2><%= t("ui.admin.rental_applications.show.manage_title") %></h2>
+    <%= render "shared/errors", object: @rental_application %>
     <%= form_with model: @rental_application, url: admin_rental_path(@rental_application), data: { testid: "rental-application-management-form" } do |f| %>
       <div class="form-grid">
         <div>
-          <%= f.label :status, t("ui.admin.rental_applications.show.status") %>
-          <%= f.select :status, RentalApplication::STATUSES.map { |status| [t("ui.rental_applications.statuses.#{status}", default: status.humanize), status] }, {}, data: { testid: "rental-application-status-select" } %>
+          <%= f.label :status, t("ui.admin.rental_applications.show.status"), **form_label_options(@rental_application, :status) %>
+          <%= f.select :status, RentalApplication::STATUSES.map { |status| [t("ui.rental_applications.statuses.#{status}", default: status.humanize), status] }, {}, form_control_options(@rental_application, :status, data: { testid: "rental-application-status-select" }) %>
+          <%= field_error_messages(@rental_application, :status) %>
         </div>
         <div class="form-grid__checkbox">
-          <%= f.check_box :guarantor_required, data: { testid: "rental-application-guarantor-required" } %>
-          <%= f.label :guarantor_required, t("ui.admin.rental_applications.show.guarantor_required"), class: "checkbox-label" %>
+          <%= f.check_box :guarantor_required, form_control_options(@rental_application, :guarantor_required, data: { testid: "rental-application-guarantor-required" }) %>
+          <%= f.label :guarantor_required, t("ui.admin.rental_applications.show.guarantor_required"), **form_label_options(@rental_application, :guarantor_required, classes: "checkbox-label") %>
+          <%= field_error_messages(@rental_application, :guarantor_required) %>
         </div>
         <div class="form-grid__checkbox">
-          <%= f.check_box :guarantor_available, data: { testid: "rental-application-guarantor-available" } %>
-          <%= f.label :guarantor_available, t("ui.admin.rental_applications.show.guarantor_available_label"), class: "checkbox-label" %>
+          <%= f.check_box :guarantor_available, form_control_options(@rental_application, :guarantor_available, data: { testid: "rental-application-guarantor-available" }) %>
+          <%= f.label :guarantor_available, t("ui.admin.rental_applications.show.guarantor_available_label"), **form_label_options(@rental_application, :guarantor_available, classes: "checkbox-label") %>
+          <%= field_error_messages(@rental_application, :guarantor_available) %>
         </div>
         <div class="form-grid__full">
-          <%= f.label :affordability_notes, t("ui.admin.rental_applications.show.affordability_notes") %>
-          <%= f.text_area :affordability_notes, rows: 4, data: { testid: "rental-application-affordability-notes" } %>
+          <%= f.label :affordability_notes, t("ui.admin.rental_applications.show.affordability_notes"), **form_label_options(@rental_application, :affordability_notes) %>
+          <%= f.text_area :affordability_notes, rows: 4, **form_control_options(@rental_application, :affordability_notes, data: { testid: "rental-application-affordability-notes" }) %>
+          <%= field_error_messages(@rental_application, :affordability_notes) %>
         </div>
         <div class="form-grid__full">
-          <%= f.label :internal_notes, t("ui.admin.rental_applications.show.internal_notes") %>
-          <%= f.text_area :internal_notes, rows: 4, data: { testid: "rental-application-internal-notes" } %>
+          <%= f.label :internal_notes, t("ui.admin.rental_applications.show.internal_notes"), **form_label_options(@rental_application, :internal_notes) %>
+          <%= f.text_area :internal_notes, rows: 4, **form_control_options(@rental_application, :internal_notes, data: { testid: "rental-application-internal-notes" }) %>
+          <%= field_error_messages(@rental_application, :internal_notes) %>
         </div>
       </div>
       <div class="form-actions">
@@ -60,17 +66,22 @@
       </div>
     <% end %>
   </article>
-</section>
+</div>
 
-<section class="admin-panel">
-  <h2><%= t("ui.admin.rental_applications.show.history_title") %></h2>
-  <ol class="timeline" data-testid="rental-application-decision-history">
-    <% @rental_application.timeline.each do |event| %>
-      <li>
-        <strong><%= event.event_type.to_s.humanize %></strong>
-        <span><%= formatted_date_time(event.occurred_at) %></span>
-        <p><%= event.message %></p>
-      </li>
-    <% end %>
-  </ol>
+<section class="admin-panel" aria-labelledby="admin-rental-application-history-heading">
+  <h2 id="admin-rental-application-history-heading"><%= t("ui.admin.rental_applications.show.history_title") %></h2>
+  <% timeline_events = @rental_application.timeline.to_a %>
+  <% if timeline_events.any? %>
+    <ol class="timeline" data-testid="rental-application-decision-history">
+      <% timeline_events.each do |event| %>
+        <li>
+          <strong><%= event.event_type.to_s.humanize %></strong>
+          <span><%= formatted_date_time(event.occurred_at) %></span>
+          <p><%= event.message %></p>
+        </li>
+      <% end %>
+    </ol>
+  <% else %>
+    <p class="empty-copy" data-testid="rental-application-decision-history"><%= t("ui.admin.a11y.rental_applications.no_history") %></p>
+  <% end %>
 </section>

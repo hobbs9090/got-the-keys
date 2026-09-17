@@ -1,4 +1,5 @@
 let passwordStrengthHandlers = [];
+const ANNOUNCE_DELAY_MS = 300;
 
 const passwordInputs = () => Array.from(document.querySelectorAll("[data-password-strength-input]"));
 
@@ -23,23 +24,36 @@ export const bootPasswordStrengthMeters = () => {
     if (!meter || !label) return;
 
     const labels = JSON.parse(input.dataset.passwordStrengthLabels || "[]");
-    const handleInput = () => {
+    let announceTimer = null;
+
+    const applyScore = () => {
       const score = scorePassword(input.value);
       meter.value = score;
-      label.textContent = labels[score] || "";
       meter.dataset.strength = String(score);
+
+      // The label is a role="status" live region: debounce so it is announced once the user pauses,
+      // not on every keystroke. The meter itself updates immediately.
+      window.clearTimeout(announceTimer);
+      announceTimer = window.setTimeout(() => {
+        const nextLabel = labels[score] || "";
+        if (label.textContent !== nextLabel) label.textContent = nextLabel;
+      }, ANNOUNCE_DELAY_MS);
     };
 
-    input.addEventListener("input", handleInput);
-    handleInput();
+    const handleInput = () => applyScore();
+    const cancelPending = () => window.clearTimeout(announceTimer);
 
-    passwordStrengthHandlers.push({ input, handleInput });
+    input.addEventListener("input", handleInput);
+    applyScore();
+
+    passwordStrengthHandlers.push({ input, handleInput, cancelPending });
   });
 };
 
 export const teardownPasswordStrengthMeters = () => {
-  passwordStrengthHandlers.forEach(({ input, handleInput }) => {
+  passwordStrengthHandlers.forEach(({ input, handleInput, cancelPending }) => {
     input.removeEventListener("input", handleInput);
+    cancelPending();
   });
 
   passwordStrengthHandlers = [];

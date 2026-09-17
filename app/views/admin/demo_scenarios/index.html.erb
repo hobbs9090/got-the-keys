@@ -1,23 +1,23 @@
 <% title t("ui.admin.demo_data.title") %>
 
-<section class="admin-section">
+<section class="admin-section" aria-labelledby="admin-demo-data-heading">
   <div class="section-heading">
     <div>
       <p class="section-heading__eyebrow"><%= t("ui.admin.demo_data.eyebrow") %></p>
-      <h1><%= t("ui.admin.demo_data.title") %></h1>
+      <h1 id="admin-demo-data-heading"><%= t("ui.admin.demo_data.title") %></h1>
       <p><%= t("ui.admin.demo_data.baseline_only_body", default: "The admin reset flow is currently limited to the baseline demo dataset so QA always has one predictable starting point.") %></p>
     </div>
     <div class="section-heading__actions admin-dashboard__quick-links">
-      <%= link_to t("ui.admin.demo_data.export_current_data"), export_admin_demo_scenarios_path, class: "button secondary small admin-dashboard__quick-link" %>
+      <%= link_to t("ui.admin.a11y.demo_data.export_current_data_yaml"), export_admin_demo_scenarios_path, class: "button secondary small admin-dashboard__quick-link" %>
       <%= link_to t("ui.admin.demo_data.import_scenario"), import_admin_demo_scenarios_path, class: "button secondary small admin-dashboard__quick-link" %>
     </div>
   </div>
 </section>
 
-<section class="admin-panel admin-demo-danger-zone" data-testid="scenario-seed-reset-panel">
+<section class="admin-panel admin-demo-danger-zone" aria-labelledby="admin-demo-seed-resets-heading" data-testid="scenario-seed-reset-panel">
   <div class="admin-demo-danger-zone__header">
     <p class="admin-demo-danger-zone__eyebrow"><%= t("ui.admin.demo_data.seed_resets.eyebrow") %></p>
-    <h2><%= t("ui.admin.demo_data.seed_resets.title") %></h2>
+    <h2 id="admin-demo-seed-resets-heading"><%= t("ui.admin.demo_data.seed_resets.title") %></h2>
     <p><%= t("ui.admin.demo_data.seed_resets.baseline_only_description", default: "Use this to rebuild the shared baseline training dataset.") %></p>
   </div>
 
@@ -32,11 +32,11 @@
   </div>
 </section>
 
-<section class="admin-panel" data-testid="performance-seed-panel">
+<section class="admin-panel" aria-labelledby="admin-performance-seed-heading" data-testid="performance-seed-panel">
   <div class="section-heading">
     <div>
       <p class="section-heading__eyebrow"><%= t("ui.admin.demo_data.performance_seed.eyebrow") %></p>
-      <h2><%= t("ui.admin.demo_data.performance_seed.title") %></h2>
+      <h2 id="admin-performance-seed-heading"><%= t("ui.admin.demo_data.performance_seed.title") %></h2>
       <p><%= t("ui.admin.demo_data.performance_seed.description") %></p>
     </div>
   </div>
@@ -64,18 +64,26 @@
     </article>
   </div>
 
-  <%= form_with url: populate_performance_admin_demo_scenarios_path, method: :post, class: "stacked-form", local: true, data: { testid: "performance-seed-form" } do %>
+  <%= form_with url: populate_performance_admin_demo_scenarios_path,
+                method: :post,
+                class: "stacked-form",
+                local: true,
+                data: {
+                  testid: "performance-seed-form",
+                  ai_fields_enabled_message: t("ui.admin.a11y.demo_data.ai_fields_enabled"),
+                  ai_fields_disabled_message: t("ui.admin.a11y.demo_data.ai_fields_disabled")
+                } do %>
     <div class="admin-grid admin-grid--split">
       <div>
-        <%= label_tag "performance_seed_user_count", t("ui.admin.demo_data.performance_seed.fields.user_count") %>
+        <%= label_tag "performance_seed_user_count", required_label(t("ui.admin.demo_data.performance_seed.fields.user_count")) %>
         <%= number_field_tag "performance_seed[user_count]", @performance_seed_form.fetch(:user_count), min: 1, step: 1, required: true, data: { testid: "performance-seed-user-count" } %>
       </div>
       <div>
-        <%= label_tag "performance_seed_property_count", t("ui.admin.demo_data.performance_seed.fields.property_count") %>
+        <%= label_tag "performance_seed_property_count", required_label(t("ui.admin.demo_data.performance_seed.fields.property_count")) %>
         <%= number_field_tag "performance_seed[property_count]", @performance_seed_form.fetch(:property_count), min: 0, step: 1, required: true, data: { testid: "performance-seed-property-count" } %>
       </div>
       <div>
-        <%= label_tag "performance_seed_password", t("ui.admin.demo_data.performance_seed.fields.password") %>
+        <%= label_tag "performance_seed_password", required_label(t("ui.admin.demo_data.performance_seed.fields.password")) %>
         <%= text_field_tag "performance_seed[password]", @performance_seed_form.fetch(:password), required: true, data: { testid: "performance-seed-password" } %>
       </div>
       <div>
@@ -89,21 +97,23 @@
                          ],
                          @performance_seed_form.fetch(:ai_mode)
                        ),
+                       aria: { describedby: "performance-seed-ai-mode-hint" },
                        data: { testid: "performance-seed-ai-mode" } %>
+        <%= form_hint_tag "performance-seed-ai-mode-hint", t("ui.admin.a11y.demo_data.ai_mode_hint") %>
       </div>
       <% ai_mode_is_off = @performance_seed_form.fetch(:ai_mode).to_s == "off" %>
-      <div class="admin-perf-seed__ai-section">
-        <div class="admin-perf-seed__ai-label">
-          <%= t("ui.admin.demo_data.performance_seed.fields.ai_mode") %> dependent settings
-        </div>
+      <fieldset class="admin-perf-seed__ai-section a11y-fieldset">
+        <legend class="admin-perf-seed__ai-label">
+          <%= t("ui.admin.a11y.demo_data.ai_dependent_settings", mode: t("ui.admin.demo_data.performance_seed.fields.ai_mode")) %>
+        </legend>
 
         <div class="admin-perf-seed__ai-fields">
           <div>
-            <%= label_tag "performance_seed_batch_size", t("ui.admin.demo_data.performance_seed.fields.batch_size") %>
+            <%= label_tag "performance_seed_batch_size", required_label(t("ui.admin.demo_data.performance_seed.fields.batch_size")) %>
             <%= number_field_tag "performance_seed[batch_size]", @performance_seed_form.fetch(:batch_size), min: 1, step: 1, required: true, disabled: ai_mode_is_off, data: { testid: "performance-seed-batch-size" } %>
           </div>
           <div>
-            <%= label_tag "performance_seed_model", t("ui.admin.demo_data.performance_seed.fields.model") %>
+            <%= label_tag "performance_seed_model", required_label(t("ui.admin.demo_data.performance_seed.fields.model")) %>
             <%= select_tag "performance_seed[model]",
                            options_for_select(
                              DemoData::OpenaiEnrichmentModels::AVAILABLE.map { |model| [model, model] },
@@ -114,7 +124,7 @@
                            data: { testid: "performance-seed-model" } %>
           </div>
         </div>
-      </div>
+      </fieldset>
     </div>
 
     <div class="admin-filter-form__actions">
@@ -123,8 +133,8 @@
   <% end %>
 </section>
 
-<section class="admin-panel" data-testid="scenario-run-history-panel">
-  <h2><%= t("ui.admin.demo_data.run_history_title", default: "Recent activity") %></h2>
+<section class="admin-panel" aria-labelledby="admin-demo-run-history-heading" data-testid="scenario-run-history-panel">
+  <h2 id="admin-demo-run-history-heading"><%= t("ui.admin.demo_data.run_history_title", default: "Recent activity") %></h2>
   <% if @scenario_runs.empty? %>
     <p class="quiet"><%= t("ui.admin.demo_data.no_actions") %></p>
   <% else %>

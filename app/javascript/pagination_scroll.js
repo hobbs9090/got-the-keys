@@ -73,6 +73,8 @@ const restorePaginationScroll = () => {
   window.requestAnimationFrame(() => {
     window.requestAnimationFrame(() => {
       target.scrollIntoView({ behavior, block: "start", inline: "nearest" });
+      if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
       completePaginationScroll(behavior);
     });
   });

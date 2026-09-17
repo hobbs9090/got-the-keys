@@ -10,6 +10,7 @@ RSpec.describe "Property catalogue", type: :system do
     fill_in "user_email", with: user.email
     fill_in "user_password", with: "changeme123"
     click_button "Sign in"
+    expect(page).to have_css('[data-testid="flash-stack"]', wait: 5) # wait for the sign-in redirect before navigating on
   end
 
   it "shows sale and rent listings in their respective catalogues" do

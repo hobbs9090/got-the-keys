@@ -1,13 +1,13 @@
 <% title t("ui.admin.properties.show.title", address: @property.address_line_1) %>
 
-<section class="admin-section">
+<section class="admin-section" aria-labelledby="admin-property-heading">
   <div class="section-heading">
     <div>
       <p class="section-heading__eyebrow"><%= t("ui.admin.properties.show.eyebrow") %></p>
       <p>
         <span class="<%= property_sale_status_badge_class(@property.sale_status) %>" data-testid="admin-property-sale-status-badge"><%= translated_sale_status(@property.sale_status) %></span>
       </p>
-      <h1><%= @property.address_line_1 %></h1>
+      <h1 id="admin-property-heading"><%= @property.address_line_1 %></h1>
     </div>
 
     <div class="section-heading__actions admin-property-page__actions">
@@ -17,11 +17,11 @@
   </div>
 </section>
 
-<section class="admin-grid">
+<div class="admin-grid">
   <article class="admin-panel">
     <h2><%= t("ui.admin.properties.show.photos_title") %></h2>
     <div class="property-hero__media property-hero__media--ratio-3-2" data-testid="admin-property-hero-media">
-      <%= medium_image_for(@property) %>
+      <%= admin_property_hero_image(@property) %>
     </div>
   </article>
 
@@ -51,14 +51,21 @@
         <li><strong><%= check[:complete] ? t("ui.properties.show.done") : t("ui.properties.show.needed") %></strong>: <%= check[:label] %></li>
       <% end %>
     </ul>
-    <div class="admin-property-readiness__transition-grid" data-testid="listing-transition-grid">
+    <h3 id="admin-listing-transition-heading" class="admin-panel__subheading"><%= t("ui.admin.a11y.properties.transition_heading") %></h3>
+    <div class="admin-property-readiness__transition-grid" role="group" aria-labelledby="admin-listing-transition-heading" data-testid="listing-transition-grid">
       <% %w[review_pending published under_offer let_agreed sold let withdrawn].each do |state| %>
-        <%= button_to translated_listing_state(state),
-                      transition_admin_property_path(@property, listing_state: state),
+        <% current_state = state == @property.listing_state %>
+        <% needs_confirmation = state != "review_pending" %>
+        <%= button_to transition_admin_property_path(@property, listing_state: state),
                       method: :patch,
-                      class: "button #{state == @property.listing_state ? 'primary' : 'hollow secondary'} admin-property-readiness__transition-button",
+                      class: "button #{current_state ? 'primary' : 'hollow secondary'} admin-property-readiness__transition-button",
                       form_class: "admin-property-readiness__transition-form",
-                      data: { testid: "listing-transition-#{state.dasherize}" } %>
+                      disabled: current_state,
+                      aria: ({ current: "true" } if current_state),
+                      form: ({ data: { turbo_confirm: t("ui.admin.a11y.confirmations.listing_transition", address: @property.address_line_1, state: translated_listing_state(state)) } } if needs_confirmation && !current_state),
+                      data: { testid: "listing-transition-#{state.dasherize}" } do %>
+          <%= translated_listing_state(state) %><% if current_state %><span class="show-for-sr"> <%= t("ui.admin.a11y.properties.current_state") %></span><% end %>
+        <% end %>
       <% end %>
     </div>
   </article>
@@ -66,35 +73,35 @@
   <article class="admin-panel">
     <h2><%= t("ui.admin.properties.show.availability_windows_title") %></h2>
     <% if @availability_windows.any? %>
-      <div class="admin-list">
+      <ul class="admin-list">
         <% @availability_windows.each do |window| %>
-          <div class="admin-list__item">
+          <li class="admin-list__item">
             <div>
-              <strong><%= admin_availability_window_kind_label(window.kind) %></strong>
+              <h3 class="admin-list__title"><%= admin_availability_window_kind_label(window.kind) %></h3>
               <p><%= t("ui.admin.properties.show.window_range", start_time: formatted_date_time(window.starts_at), end_time: formatted_date_time(window.ends_at)) %></p>
             </div>
-          </div>
+          </li>
         <% end %>
-      </div>
+      </ul>
     <% else %>
       <p class="empty-copy"><%= t("ui.admin.properties.show.no_windows") %></p>
     <% end %>
   </article>
-</section>
+</div>
 
-<section class="admin-panel">
-  <h2><%= t("ui.admin.properties.show.marketing_assets_title") %></h2>
+<section class="admin-panel" aria-labelledby="admin-property-assets-heading">
+  <h2 id="admin-property-assets-heading"><%= t("ui.admin.properties.show.marketing_assets_title") %></h2>
   <div class="admin-grid admin-grid--split">
     <article class="admin-panel">
       <h3><%= t("ui.admin.properties.show.photos_title") %></h3>
       <% if @property.ordered_photos.any? %>
-        <div class="admin-list">
+        <ul class="admin-list">
           <% @property.ordered_photos.each do |photo| %>
-            <div class="admin-list__item">
+            <li class="admin-list__item">
               <div class="admin-asset-item">
                 <% if previewable_image_file?(photo.image_filename) %>
                   <%= image_tag listing_image_source(photo.image_filename),
-                                alt: photo.primary? ? t("ui.properties.show.primary_image") : t("ui.admin.properties.show.photo_position", position: photo.position),
+                                alt: "",
                                 class: "admin-asset-item__thumbnail",
                                 loading: "lazy",
                                 data: { testid: "admin-property-photo-thumbnail-#{photo.id}" } %>
@@ -103,9 +110,9 @@
                   <strong><%= photo.primary? ? t("ui.properties.show.primary_image") : t("ui.admin.properties.show.photo_position", position: photo.position) %></strong>
                 </div>
               </div>
-            </div>
+            </li>
           <% end %>
-        </div>
+        </ul>
       <% else %>
         <p class="empty-copy"><%= t("ui.admin.properties.show.no_photos") %></p>
       <% end %>
@@ -114,13 +121,13 @@
     <article class="admin-panel">
       <h3><%= t("ui.admin.properties.show.floor_plans_title") %></h3>
       <% if @property.ordered_floor_plans.any? %>
-        <div class="admin-list">
+        <ul class="admin-list">
           <% @property.ordered_floor_plans.each do |floor_plan| %>
-            <div class="admin-list__item">
+            <li class="admin-list__item">
               <div class="admin-asset-item">
                 <% if previewable_image_file?(floor_plan.floor_plans) %>
                   <%= image_tag listing_image_source(floor_plan.floor_plans),
-                                alt: floor_plan.label.presence || t("ui.admin.properties.show.floor_plan_position", position: floor_plan.position),
+                                alt: "",
                                 class: "admin-asset-item__thumbnail admin-asset-item__thumbnail--contain",
                                 loading: "lazy",
                                 data: { testid: "admin-property-floor-plan-thumbnail-#{floor_plan.id}" } %>
@@ -132,9 +139,9 @@
                   <% end %>
                 </div>
               </div>
-            </div>
+            </li>
           <% end %>
-        </div>
+        </ul>
       <% else %>
         <p class="empty-copy"><%= t("ui.admin.properties.show.no_floor_plans") %></p>
       <% end %>
@@ -142,47 +149,47 @@
   </div>
 </section>
 
-<section class="admin-panel">
-  <h2><%= t("ui.admin.properties.show.documents_title") %></h2>
+<section class="admin-panel" aria-labelledby="admin-property-documents-heading">
+  <h2 id="admin-property-documents-heading"><%= t("ui.admin.properties.show.documents_title") %></h2>
   <% if @property.ordered_documents.any? %>
-    <div class="admin-list">
+    <ul class="admin-list">
       <% @property.ordered_documents.each do |document| %>
-        <div class="admin-list__item">
+        <li class="admin-list__item">
           <div>
-            <strong><%= document.title %></strong>
+            <h3 class="admin-list__title"><%= document.title %></h3>
             <p><%= document.category_label %> · <%= document.visibility.humanize %> · <%= document.file_name %></p>
           </div>
-          <%= link_to t("ui.common.download"), download_property_property_document_path(@property, document), class: "button hollow secondary", download: document.file_name, data: { turbo: false } %>
-        </div>
+          <%= link_to t("ui.common.download"), download_property_property_document_path(@property, document), class: "button hollow secondary", download: document.file_name, aria: { label: t("ui.admin.a11y.row_actions.download_document", title: document.title) }, data: { turbo: false } %>
+        </li>
       <% end %>
-    </div>
+    </ul>
   <% else %>
     <p class="empty-copy"><%= t("ui.admin.properties.show.no_documents") %></p>
   <% end %>
 </section>
 
-<section class="admin-panel">
-  <h2><%= t("ui.admin.properties.show.booking_history_title") %></h2>
+<section class="admin-panel" aria-labelledby="admin-property-bookings-heading">
+  <h2 id="admin-property-bookings-heading"><%= t("ui.admin.properties.show.booking_history_title") %></h2>
   <% if @appointments.any? %>
-    <div class="admin-list">
+    <ul class="admin-list">
       <% @appointments.each do |appointment| %>
-        <div class="admin-list__item">
+        <li class="admin-list__item">
           <div>
-            <strong><%= link_to appointment.public_reference, admin_appointment_path(appointment), data: { testid: "admin-property-booking-link-#{appointment.id}" } %></strong>
+            <h3 class="admin-list__title"><%= link_to appointment.public_reference, admin_appointment_path(appointment), aria: { label: t("ui.admin.a11y.row_actions.booking_reference", reference: appointment.public_reference) }, data: { testid: "admin-property-booking-link-#{appointment.id}" } %></h3>
             <p><%= link_to appointment.customer_name, admin_customer_path(appointment.display_customer_email.downcase), data: { testid: "admin-property-booking-customer-link-#{appointment.id}" } %></p>
             <p><%= appointment.display_customer_email %> · <%= formatted_date_time(appointment.scheduled_at) %></p>
           </div>
           <span class="<%= appointment_status_badge_class(appointment.status) %>"><%= appointment.display_status %></span>
-        </div>
+        </li>
       <% end %>
-    </div>
+    </ul>
   <% else %>
     <p class="empty-copy"><%= t("ui.admin.properties.show.no_bookings") %></p>
   <% end %>
 </section>
 
-<section class="admin-panel">
-  <h2><%= t("ui.admin.properties.show.activity_title") %></h2>
+<section class="admin-panel" aria-labelledby="admin-property-activity-heading">
+  <h2 id="admin-property-activity-heading"><%= t("ui.admin.properties.show.activity_title") %></h2>
   <% if @activity_logs.any? %>
     <ol class="timeline" data-testid="admin-property-activity-timeline">
       <% @activity_logs.each do |entry| %>

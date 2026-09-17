@@ -7,14 +7,16 @@
 <div class="appointment-slot-picker"
      data-slot-picker
      data-slot-picker-selected-prefix="<%= summary_prefix %>"
-     data-testid="<%= testid %>">
+     data-testid="<%= testid %>"
+     role="group"
+     aria-labelledby="<%= field_id %>_legend"<%= " aria-describedby=\"#{local_assigns[:described_by]}\"".html_safe if local_assigns[:described_by].present? %>>
   <%= hidden_field_tag field_name, current_value, id: field_id, data: { slot_picker_input: true, testid: "#{testid}-selected-slot" } %>
   <script type="application/json" data-slot-picker-source><%= raw(json_escape(picker_slots.to_json)) %></script>
 
   <div class="appointment-slot-picker__header">
     <div>
-      <p class="appointment-slot-picker__eyebrow"><%= eyebrow %></p>
-      <p class="appointment-slot-picker__summary" data-slot-picker-summary>
+      <p class="appointment-slot-picker__eyebrow" id="<%= field_id %>_legend"><%= eyebrow %></p>
+      <p class="appointment-slot-picker__summary" data-slot-picker-summary role="status">
         <% if current_value.present? %>
           <strong><%= formatted_calendar_slot_summary(Time.zone.parse(current_value)) %></strong>
         <% else %>
@@ -24,7 +26,7 @@
     </div>
   </div>
 
-  <div class="appointment-slot-picker__calendar" aria-label="<%= date_label %>" data-slot-picker-dates>
+  <div class="appointment-slot-picker__calendar" role="group" aria-label="<%= date_label %>" data-slot-picker-dates>
     <% calendar_months.each do |month| %>
       <section class="appointment-slot-picker__month" data-testid="<%= "#{testid}-month-#{month.fetch(:key)}" %>">
         <header class="appointment-slot-picker__month-header">
@@ -71,14 +73,16 @@
       <section
         class="appointment-slot-picker__time-group<%= " is-active" if visible %>"
         data-slot-picker-time-group="<%= day.fetch(:key) %>"
+        aria-labelledby="<%= field_id %>_times_<%= day.fetch(:key) %>"
         <% unless visible %>hidden<% end %>>
-        <h3><%= day.fetch(:label) %></h3>
+        <h3 id="<%= field_id %>_times_<%= day.fetch(:key) %>"><%= day.fetch(:label) %></h3>
         <div class="appointment-slot-picker__time-grid">
           <% day.fetch(:times).each do |time| %>
             <% is_selected = time.fetch(:value) == current_value %>
             <button
               type="button"
               class="appointment-slot-picker__time-button<%= " is-selected" if is_selected %>"
+              aria-pressed="<%= is_selected %>"
               disabled
               data-slot-picker-time="<%= time.fetch(:value) %>"
               data-slot-picker-date-key="<%= day.fetch(:key) %>"

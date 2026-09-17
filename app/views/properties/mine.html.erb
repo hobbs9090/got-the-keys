@@ -7,15 +7,15 @@
     <p><%= t("ui.properties.mine.body") %></p>
   </header>
 
-  <section class="site-card property-workspace-section" data-testid="saved-homes-section">
+  <section class="site-card property-workspace-section" data-testid="saved-homes-section" aria-labelledby="saved-homes-title">
       <p class="section-heading__eyebrow"><%= t("ui.properties.mine.saved_homes_eyebrow") %></p>
-      <h2><%= t("ui.properties.mine.saved_homes_title") %></h2>
+      <h2 id="saved-homes-title"><%= t("ui.properties.mine.saved_homes_title") %></h2>
       <p><%= t("ui.properties.mine.saved_homes_blurb") %></p>
 
       <% if @saved_properties.any? %>
-        <div class="property-workspace__grid">
+        <ul class="property-workspace__grid no-bullet">
           <% @saved_properties.each do |property| %>
-          <article id="<%= dom_id(property, :saved_property_card) %>" class="site-card property-workspace-card" data-testid="saved-property-card">
+          <li id="<%= dom_id(property, :saved_property_card) %>" class="site-card property-workspace-card" data-testid="saved-property-card">
             <div class="property-workspace-card__media">
               <%= small_image_for(property) %>
             </div>
@@ -29,7 +29,7 @@
               </div>
 
               <div>
-                <h2><%= link_to property.address_line_1, property_path(property) %></h2>
+                <h3><%= link_to property.address_line_1, property_path(property) %></h3>
                 <p><%= property.headline %></p>
               </div>
 
@@ -53,39 +53,45 @@
               </dl>
 
               <div class="property-workspace-card__actions">
-                <%= link_to t("ui.properties.mine.open_details"), property_path(property), class: "button primary" %>
-                <%= button_to t("ui.saved_properties.saved_button"), property_saved_property_path(property), method: :delete, class: "button primary hollow", form: { data: { turbo_stream: true } } %>
+                <%= link_to property_path(property), class: "button primary" do %>
+                  <%= t("ui.properties.mine.open_details") %>
+                  <span class="show-for-sr"><%= t("ui.a11y.public.workspace.link_context", address: property.address_line_1) %></span>
+                <% end %>
+                <%= button_to property_saved_property_path(property), method: :delete, class: "button primary hollow", form: { data: { turbo_stream: true } } do %>
+                  <%= t("ui.saved_properties.saved_button") %>
+                  <span class="show-for-sr"><%= t("ui.a11y.public.workspace.link_context", address: property.address_line_1) %></span>
+                <% end %>
               </div>
             </div>
-            </article>
+          </li>
           <% end %>
-        </div>
+        </ul>
       <% else %>
-        <h3 class="property-workspace-section__empty-title" data-testid="saved-homes-empty"><%= t("ui.properties.mine.saved_homes_empty_title") %></h3>
+        <p class="property-workspace-section__empty-title" data-testid="saved-homes-empty"><strong><%= t("ui.properties.mine.saved_homes_empty_title") %></strong></p>
         <p class="empty-copy"><%= t("ui.properties.mine.saved_homes_empty") %></p>
       <% end %>
     </section>
 
-  <section class="site-card property-workspace-section" id="saved-searches" data-testid="workspace-saved-searches">
+  <section class="site-card property-workspace-section" id="saved-searches" data-testid="workspace-saved-searches" aria-labelledby="saved-searches-title">
     <p class="section-heading__eyebrow"><%= t("ui.properties.mine.saved_searches_eyebrow") %></p>
-    <h2><%= t("ui.properties.mine.saved_searches_title") %></h2>
+    <h2 id="saved-searches-title"><%= t("ui.properties.mine.saved_searches_title") %></h2>
     <p><%= t("ui.properties.mine.saved_searches_blurb") %></p>
 
     <% if @saved_searches.blank? %>
-      <h3 class="property-workspace-section__empty-title" data-testid="saved-searches-empty"><%= t("ui.properties.mine.saved_searches_empty_title") %></h3>
+      <p class="property-workspace-section__empty-title" data-testid="saved-searches-empty"><strong><%= t("ui.properties.mine.saved_searches_empty_title") %></strong></p>
       <p class="empty-copy"><%= t("ui.properties.mine.saved_searches_empty") %></p>
     <% else %>
       <%= render "properties/saved_searches_cards", saved_searches: @saved_searches %>
     <% end %>
   </section>
 
-  <section class="site-card property-workspace-section" data-testid="customer-bookings-section">
+  <section class="site-card property-workspace-section" data-testid="customer-bookings-section" aria-labelledby="customer-bookings-title">
     <p class="section-heading__eyebrow"><%= t("ui.properties.mine.customer_bookings_eyebrow") %></p>
-    <h2><%= t("ui.properties.mine.customer_bookings_title") %></h2>
+    <h2 id="customer-bookings-title"><%= t("ui.properties.mine.customer_bookings_title") %></h2>
     <p><%= t("ui.properties.mine.customer_bookings_blurb") %></p>
 
     <% if @customer_appointment_buckets.values.any?(&:any?) %>
-      <section class="site-card property-workspace-panel property-workspace-panel--appointments" data-testid="customer-bookings-panel">
+      <div class="site-card property-workspace-panel property-workspace-panel--appointments" data-testid="customer-bookings-panel">
         <div class="property-workspace-bookings">
           <% [
             [:upcoming, t("ui.properties.mine.upcoming_appointments"), t("ui.properties.mine.no_upcoming_appointments")],
@@ -94,16 +100,16 @@
           ].each do |bucket_key, heading, empty_copy| %>
             <% appointments = @customer_appointment_buckets.fetch(bucket_key) %>
 
-            <section class="property-workspace-bookings__section">
+            <section class="property-workspace-bookings__section" aria-labelledby="customer-bookings-<%= bucket_key %>-title">
               <div class="property-workspace-bookings__header">
-                <p class="property-workspace-card__appointment-heading"><%= heading %></p>
+                <h3 class="property-workspace-card__appointment-heading" id="customer-bookings-<%= bucket_key %>-title"><%= heading %></h3>
                 <span class="badge badge--neutral"><%= display_number(appointments.count) %></span>
               </div>
 
               <% if appointments.any? %>
-                <div class="property-workspace-card__appointment-list">
+                <ul class="property-workspace-card__appointment-list no-bullet">
                   <% appointments.each do |appointment| %>
-                    <div class="property-workspace-card__appointment property-workspace-card__appointment--customer" data-testid="customer-booking-row">
+                    <li class="property-workspace-card__appointment property-workspace-card__appointment--customer" data-testid="customer-booking-row">
                       <div class="property-workspace-bookings__details">
                         <span class="<%= property_sale_status_badge_class(appointment.property.sale_status) %>" data-testid="customer-booking-sale-status-<%= appointment.id %>"><%= translated_sale_status(appointment.property.sale_status) %></span>
                         <strong><%= link_to appointment.property.address_line_1, property_path(appointment.property) %></strong>
@@ -112,42 +118,48 @@
                       </div>
                       <div class="property-workspace-card__appointment-actions">
                         <span class="<%= appointment_status_badge_class(appointment.status) %>"><%= appointment.display_status %></span>
-                        <%= link_to t("ui.properties.mine.open_details"), property_path(appointment.property), class: "button primary property-workspace-card__appointment-button" %>
-                        <%= link_to t("ui.properties.mine.view_booking"), appointment_path(appointment), class: "button hollow primary property-workspace-card__appointment-button" %>
+                        <%= link_to property_path(appointment.property), class: "button primary property-workspace-card__appointment-button" do %>
+                          <%= t("ui.properties.mine.open_details") %>
+                          <span class="show-for-sr"><%= t("ui.a11y.public.workspace.link_context", address: appointment.property.address_line_1) %></span>
+                        <% end %>
+                        <%= link_to appointment_path(appointment), class: "button hollow primary property-workspace-card__appointment-button" do %>
+                          <%= t("ui.properties.mine.view_booking") %>
+                          <span class="show-for-sr"><%= t("ui.a11y.public.workspace.booking_link_context", address: appointment.property.address_line_1, time: formatted_date_time(appointment.scheduled_at)) %></span>
+                        <% end %>
                       </div>
-                    </div>
+                    </li>
                   <% end %>
-                </div>
+                </ul>
               <% else %>
                 <p class="empty-copy"><%= empty_copy %></p>
               <% end %>
             </section>
           <% end %>
         </div>
-      </section>
+      </div>
     <% else %>
-      <h3 class="property-workspace-section__empty-title" data-testid="customer-bookings-empty"><%= t("ui.properties.mine.customer_bookings_empty_title") %></h3>
+      <p class="property-workspace-section__empty-title" data-testid="customer-bookings-empty"><strong><%= t("ui.properties.mine.customer_bookings_empty_title") %></strong></p>
       <p class="empty-copy"><%= t("ui.properties.mine.customer_bookings_empty") %></p>
     <% end %>
   </section>
 
-  <section class="site-card property-workspace-section" data-testid="customer-offers-section">
+  <section class="site-card property-workspace-section" data-testid="customer-offers-section" aria-labelledby="customer-offers-title">
     <p class="section-heading__eyebrow"><%= t("ui.properties.mine.customer_offers_eyebrow") %></p>
-    <h2><%= t("ui.properties.mine.customer_offers_title") %></h2>
+    <h2 id="customer-offers-title"><%= t("ui.properties.mine.customer_offers_title") %></h2>
     <p><%= t("ui.properties.mine.customer_offers_blurb") %></p>
 
     <% if @customer_offers.any? %>
-      <section class="site-card property-workspace-panel property-workspace-panel--appointments" data-testid="customer-offers-panel">
+      <div class="site-card property-workspace-panel property-workspace-panel--appointments" data-testid="customer-offers-panel">
         <div class="property-workspace-bookings">
-          <section class="property-workspace-bookings__section">
+          <section class="property-workspace-bookings__section" aria-labelledby="customer-offers-list-title">
             <div class="property-workspace-bookings__header">
-              <p class="property-workspace-card__appointment-heading"><%= t("ui.properties.mine.customer_offers_title") %></p>
+              <h3 class="property-workspace-card__appointment-heading" id="customer-offers-list-title"><%= t("ui.properties.mine.customer_offers_title") %></h3>
               <span class="badge badge--neutral"><%= display_number(@customer_offers.count) %></span>
             </div>
 
-            <div class="property-workspace-card__appointment-list">
+            <ul class="property-workspace-card__appointment-list no-bullet">
               <% @customer_offers.each do |offer| %>
-                <div class="property-workspace-card__appointment property-workspace-card__appointment--customer" data-testid="customer-offer-row">
+                <li class="property-workspace-card__appointment property-workspace-card__appointment--customer" data-testid="customer-offer-row">
                   <div class="property-workspace-bookings__details">
                     <span class="<%= property_sale_status_badge_class(offer.property.sale_status) %>" data-testid="customer-offer-sale-status-<%= offer.id %>"><%= translated_sale_status(offer.property.sale_status) %></span>
                     <strong><%= offer.property.address_line_1 %></strong>
@@ -156,44 +168,49 @@
                   </div>
                   <div class="property-workspace-card__appointment-actions">
                     <span class="<%= offer_status_badge_class(offer.status) %>"><%= t("ui.offers.statuses.#{offer.status}") %></span>
-                    <%= link_to t("ui.properties.mine.open_details"), property_path(offer.property), class: "button primary property-workspace-card__appointment-button" %>
+                    <%= link_to property_path(offer.property), class: "button primary property-workspace-card__appointment-button" do %>
+                      <%= t("ui.properties.mine.open_details") %>
+                      <span class="show-for-sr"><%= t("ui.a11y.public.workspace.link_context", address: offer.property.address_line_1) %></span>
+                    <% end %>
                     <% if offer.withdrawable? %>
-                      <%= button_to t("ui.properties.mine.withdraw_offer"),
-                                    withdraw_property_offer_path(offer.property, offer),
+                      <%= button_to withdraw_property_offer_path(offer.property, offer),
                                     method: :patch,
                                     class: "button hollow secondary property-workspace-card__appointment-button",
-                                    data: { turbo_confirm: t("ui.properties.mine.withdraw_offer_confirm") } %>
+                                    data: { turbo_confirm: t("ui.properties.mine.withdraw_offer_confirm") } do %>
+                        <%= t("ui.properties.mine.withdraw_offer") %>
+                        <span class="show-for-sr"><%= t("ui.a11y.public.workspace.link_context", address: offer.property.address_line_1) %></span>
+                      <% end %>
                     <% end %>
                   </div>
-                </div>
+                </li>
               <% end %>
-            </div>
+            </ul>
           </section>
         </div>
-      </section>
+      </div>
     <% else %>
-      <h3 class="property-workspace-section__empty-title" data-testid="customer-offers-empty"><%= t("ui.properties.mine.customer_offers_empty_title") %></h3>
+      <p class="property-workspace-section__empty-title" data-testid="customer-offers-empty"><strong><%= t("ui.properties.mine.customer_offers_empty_title") %></strong></p>
       <p class="empty-copy"><%= t("ui.properties.mine.customer_offers_empty") %></p>
     <% end %>
   </section>
 
-  <section class="site-card property-workspace-section" data-testid="customer-rental-applications-section">
+  <section class="site-card property-workspace-section" data-testid="customer-rental-applications-section" aria-labelledby="customer-rental-applications-title">
     <p class="section-heading__eyebrow"><%= t("ui.properties.mine.customer_rental_applications_eyebrow") %></p>
-    <h2><%= t("ui.properties.mine.customer_rental_applications_title") %></h2>
+    <h2 id="customer-rental-applications-title"><%= t("ui.properties.mine.customer_rental_applications_title") %></h2>
     <p><%= t("ui.properties.mine.customer_rental_applications_blurb") %></p>
 
     <% if @customer_rental_applications.any? %>
-      <section class="site-card property-workspace-panel property-workspace-panel--appointments" data-testid="customer-rental-applications-panel">
+      <div class="site-card property-workspace-panel property-workspace-panel--appointments" data-testid="customer-rental-applications-panel">
         <div class="property-workspace-bookings">
-          <section class="property-workspace-bookings__section">
+          <section class="property-workspace-bookings__section" aria-labelledby="customer-rental-applications-list-title">
             <div class="property-workspace-bookings__header">
-              <p class="property-workspace-card__appointment-heading"><%= t("ui.properties.mine.customer_rental_applications_title") %></p>
+              <h3 class="property-workspace-card__appointment-heading" id="customer-rental-applications-list-title"><%= t("ui.properties.mine.customer_rental_applications_title") %></h3>
               <span class="badge badge--neutral"><%= display_number(@customer_rental_applications.count) %></span>
             </div>
 
-            <div class="property-workspace-card__appointment-list">
+            <ul class="property-workspace-card__appointment-list no-bullet">
               <% @customer_rental_applications.each do |rental_application| %>
-                <div class="property-workspace-card__appointment property-workspace-card__appointment--customer" data-testid="customer-rental-application-row">
+                <li class="property-workspace-card__appointment property-workspace-card__appointment--customer" data-testid="customer-rental-application-row">
                   <div class="property-workspace-bookings__details">
                     <span class="<%= property_sale_status_badge_class(rental_application.property.sale_status) %>" data-testid="customer-rental-application-sale-status-<%= rental_application.id %>"><%= translated_sale_status(rental_application.property.sale_status) %></span>
                     <strong><%= rental_application.property.address_line_1 %></strong>
@@ -202,43 +219,51 @@
                   </div>
                   <div class="property-workspace-card__appointment-actions">
                     <span class="<%= rental_application_status_badge_class(rental_application.status) %>"><%= t("ui.rental_applications.statuses.#{rental_application.status}") %></span>
-                    <%= link_to t("ui.properties.mine.open_details"), property_path(rental_application.property), class: "button primary property-workspace-card__appointment-button" %>
+                    <%= link_to property_path(rental_application.property), class: "button primary property-workspace-card__appointment-button" do %>
+                      <%= t("ui.properties.mine.open_details") %>
+                      <span class="show-for-sr"><%= t("ui.a11y.public.workspace.link_context", address: rental_application.property.address_line_1) %></span>
+                    <% end %>
                     <% if rental_application.withdrawable? %>
-                      <%= button_to t("ui.properties.mine.withdraw_rental_application"),
-                                    withdraw_property_rental_application_path(rental_application.property, rental_application),
+                      <%= button_to withdraw_property_rental_application_path(rental_application.property, rental_application),
                                     method: :patch,
                                     class: "button hollow secondary property-workspace-card__appointment-button",
-                                    data: { turbo_confirm: t("ui.properties.mine.withdraw_rental_application_confirm") } %>
+                                    data: { turbo_confirm: t("ui.properties.mine.withdraw_rental_application_confirm") } do %>
+                        <%= t("ui.properties.mine.withdraw_rental_application") %>
+                        <span class="show-for-sr"><%= t("ui.a11y.public.workspace.link_context", address: rental_application.property.address_line_1) %></span>
+                      <% end %>
                     <% end %>
                   </div>
-                </div>
+                </li>
               <% end %>
-            </div>
+            </ul>
           </section>
         </div>
-      </section>
+      </div>
     <% else %>
-      <h3 class="property-workspace-section__empty-title" data-testid="customer-rental-applications-empty"><%= t("ui.properties.mine.customer_rental_applications_empty_title") %></h3>
+      <p class="property-workspace-section__empty-title" data-testid="customer-rental-applications-empty"><strong><%= t("ui.properties.mine.customer_rental_applications_empty_title") %></strong></p>
       <p class="empty-copy"><%= t("ui.properties.mine.customer_rental_applications_empty") %></p>
     <% end %>
   </section>
 
-  <details class="site-card property-workspace-section <%= "property-workspace-section--empty-listings" if @properties.blank? %>" data-testid="owner-listings-section" open>
-    <summary><%= t("ui.properties.mine.listing_disclosure_summary") %></summary>
+  <section class="site-card property-workspace-section <%= "property-workspace-section--empty-listings" if @properties.blank? %>" aria-labelledby="owner-listings-title">
     <p class="section-heading__eyebrow"><%= t("ui.properties.mine.list_eyebrow") %></p>
-    <h2><%= t("ui.properties.mine.list_title") %></h2>
+    <h2 id="owner-listings-title"><%= t("ui.properties.mine.list_title") %></h2>
     <p><%= t("ui.properties.mine.list_blurb") %></p>
 
-    <% if @properties.blank? %>
-      <h3 class="property-workspace-section__empty-title" data-testid="owner-listings-empty"><%= t("ui.properties.mine.empty_title") %></h3>
-      <p><%= t("ui.properties.mine.empty_body") %></p>
-    <% else %>
-      <%= render "properties/owner_properties_section" %>
-    <% end %>
+    <details class="property-workspace-section property-workspace-section__disclosure" data-testid="owner-listings-section" open>
+      <summary><%= t("ui.properties.mine.listing_disclosure_summary") %></summary>
 
-    <div class="property-workspace-section__actions">
-      <%= link_to t("ui.site_header.add_property"), new_property_path, class: "button primary" %>
-    </div>
-  </details>
+      <% if @properties.blank? %>
+        <p class="property-workspace-section__empty-title" data-testid="owner-listings-empty"><strong><%= t("ui.properties.mine.empty_title") %></strong></p>
+        <p><%= t("ui.properties.mine.empty_body") %></p>
+      <% else %>
+        <%= render "properties/owner_properties_section" %>
+      <% end %>
+
+      <div class="property-workspace-section__actions">
+        <%= link_to t("ui.site_header.add_property"), new_property_path, class: "button primary" %>
+      </div>
+    </details>
+  </section>
 
 </section>

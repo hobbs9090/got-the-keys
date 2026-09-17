@@ -1,5 +1,9 @@
 module AdminHelper
-  def admin_two_factor_qr_svg(uri)
+  # Renders the 2FA pairing QR code as an inline SVG with an accessible name (WCAG 1.1.1).
+  def admin_two_factor_qr_svg(uri, label: nil)
+    svg_attributes = { role: "img" }
+    svg_attributes["aria-label"] = ERB::Util.html_escape(label) if label.present?
+
     svg_markup = RQRCode::QRCode.new(uri, level: :m).as_svg(
       color: "10213f",
       fill: "ffffff",
@@ -7,10 +11,24 @@ module AdminHelper
       shape_rendering: "crispEdges",
       standalone: true,
       use_path: true,
-      viewbox: true
+      viewbox: true,
+      svg_attributes: svg_attributes
     )
 
     svg_markup.sub(/\A<\?xml[^>]+>\s*/, "").html_safe
+  end
+
+  # Admin listing images sit next to the address text, so they are decorative (alt="") per WCAG 1.1.1.
+  def admin_property_hero_image(property)
+    admin_listing_image(property, class_name: "property-hero__image", placeholder: :medium, fetchpriority: "high")
+  end
+
+  def admin_property_card_image(property)
+    admin_listing_image(property, class_name: "property-card__image", placeholder: :small, loading: "lazy", fetchpriority: "low")
+  end
+
+  def admin_property_thumbnail(property)
+    admin_listing_image(property, class_name: "admin-asset-item__thumbnail", placeholder: :small, loading: "lazy", fetchpriority: "low")
   end
 
   def admin_two_factor_mode_label(value)
@@ -168,6 +186,16 @@ module AdminHelper
   end
 
   private
+
+  def admin_listing_image(property, class_name:, placeholder:, loading: nil, fetchpriority: nil)
+    image_name = property.hero_image_name
+
+    if image_name.blank?
+      placeholder == :medium ? property_image_medium(class_name: class_name) : property_image_small(class_name: class_name)
+    else
+      listing_image_tag(image_name, class_name: class_name, alt: "", loading: loading, fetchpriority: fetchpriority)
+    end
+  end
 
   def customer_badge(show, key, css_class)
     return unless show

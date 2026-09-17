@@ -1,1 +1,2 @@
 <%= turbo_stream.remove dom_id(@property, :saved_property_card) %>
+<%= turbo_stream.update "live-status", t("ui.member_forms.saved_property_removed", address: @property.address_line_1) %>

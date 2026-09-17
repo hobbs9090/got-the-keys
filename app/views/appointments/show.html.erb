@@ -23,11 +23,11 @@
       </div>
       <div>
         <dt><%= t("ui.common.requested_slot") %></dt>
-        <dd><%= formatted_date_time(@appointment.requested_time) %></dd>
+        <dd><time datetime="<%= @appointment.requested_time.iso8601 %>"><%= formatted_date_time(@appointment.requested_time) %></time></dd>
       </div>
       <div>
         <dt><%= t("ui.common.current_slot") %></dt>
-        <dd><%= formatted_date_time(@appointment.scheduled_at) %></dd>
+        <dd><time datetime="<%= @appointment.scheduled_at.iso8601 %>"><%= formatted_date_time(@appointment.scheduled_at) %></time></dd>
       </div>
       <div>
         <dt><%= t("ui.common.duration") %></dt>
@@ -65,7 +65,7 @@
       <p><%= t("ui.appointments.show.manage_body", time: formatted_date_time(@appointment.self_service_expires_at)) %></p>
       <div class="form-actions">
         <%= link_to t("ui.appointments.show.request_new_time"), edit_self_service_appointment_path(@appointment, appointment_magic_link_params), class: "button primary expanded", data: { testid: "manage-viewing-link" } %>
-        <%= button_to t("ui.appointments.show.cancel_viewing"), cancel_self_service_appointment_path(@appointment, appointment_magic_link_params), method: :patch, class: "button alert hollow expanded", data: { testid: "cancel-viewing-button", turbo: false } %>
+        <%= button_to t("ui.appointments.show.cancel_viewing"), cancel_self_service_appointment_path(@appointment, appointment_magic_link_params), method: :patch, class: "button alert hollow expanded", form: { data: { turbo_confirm: t("ui.member_forms.cancel_viewing_confirm") } }, data: { testid: "cancel-viewing-button", turbo: false } %>
       </div>
     <% else %>
       <p class="empty-copy"><%= t("ui.appointments.show.self_service_closed") %></p>
@@ -76,7 +76,7 @@
       <% @appointment.timeline.each do |event| %>
         <li>
           <strong><%= t("ui.appointments.events.#{event.event_type}", default: event.event_type.tr("_", " ").humanize) %></strong>
-          <span><%= formatted_date_time(event.occurred_at) %></span>
+          <time datetime="<%= event.occurred_at.iso8601 %>"><%= formatted_date_time(event.occurred_at) %></time>
           <p><%= event.message %></p>
         </li>
       <% end %>

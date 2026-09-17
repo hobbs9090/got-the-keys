@@ -1,19 +1,23 @@
 <% title t("ui.admin.appointments.title") %>
 
-<section class="admin-section">
+<section class="admin-section" aria-labelledby="admin-bookings-heading">
   <div class="section-heading">
     <div>
       <p class="section-heading__eyebrow"><%= t("ui.admin.appointments.eyebrow") %></p>
-      <h1><%= t("ui.admin.appointments.title") %></h1>
+      <h1 id="admin-bookings-heading"><%= t("ui.admin.appointments.title") %></h1>
       <p><%= t("ui.admin.appointments.hero_body") %></p>
     </div>
 
     <div class="section-heading__actions">
-      <div class="admin-bookings-view-switch" data-testid="admin-bookings-view-switch">
+      <nav class="admin-bookings-view-switch" aria-label="<%= t("ui.admin.a11y.appointments.view_switch_label") %>" data-testid="admin-bookings-view-switch">
         <% %w[agenda day week month].each do |mode| %>
-          <%= link_to t("ui.admin.appointments.views.#{mode}"), admin_bookings_path(request.query_parameters.merge(view: mode)), class: ["admin-bookings-view-switch__link", ("is-active" if @view_mode == mode)].compact.join(" "), data: { testid: "admin-bookings-view-#{mode}" } %>
+          <%= link_to t("ui.admin.appointments.views.#{mode}"),
+                      admin_bookings_path(request.query_parameters.merge(view: mode)),
+                      class: ["admin-bookings-view-switch__link", ("is-active" if @view_mode == mode)].compact.join(" "),
+                      aria: ({ current: "page" } if @view_mode == mode),
+                      data: { testid: "admin-bookings-view-#{mode}" } %>
         <% end %>
-      </div>
+      </nav>
     </div>
   </div>
 
@@ -36,15 +40,15 @@
       <%= select_tag :admin_id, options_from_collection_for_select(@admins, :id, :email, params[:admin_id]), include_blank: t("ui.admin.appointments.filters.anyone"), data: { testid: "bookings-filter-admin" } %>
     </div>
     <div>
-      <%= label_tag :visit_outcome, "Visit outcome" %>
-      <%= select_tag :visit_outcome, options_for_select(@visit_outcomes.map { |outcome| [outcome.to_s.humanize, outcome] }, params[:visit_outcome]), include_blank: "Any outcome", data: { testid: "bookings-filter-outcome" } %>
+      <%= label_tag :visit_outcome, t("ui.admin.appointments.show.visit_outcome") %>
+      <%= select_tag :visit_outcome, options_for_select(@visit_outcomes.map { |outcome| [t("ui.appointments.visit_outcomes.#{outcome}", default: outcome.to_s.humanize), outcome] }, params[:visit_outcome]), include_blank: t("ui.admin.a11y.appointments.any_outcome"), data: { testid: "bookings-filter-outcome" } %>
     </div>
     <div>
-      <%= label_tag :from, "From" %>
+      <%= label_tag :from, t("ui.admin.a11y.appointments.from_date") %>
       <%= date_field_tag :from, params[:from], data: { testid: "bookings-filter-from" } %>
     </div>
     <div>
-      <%= label_tag :to, "To" %>
+      <%= label_tag :to, t("ui.admin.a11y.appointments.to_date") %>
       <%= date_field_tag :to, params[:to], data: { testid: "bookings-filter-to" } %>
     </div>
     <div>
@@ -68,15 +72,20 @@
 </section>
 
 <% if @view_mode == "agenda" %>
-  <section class="admin-section admin-bookings-agenda-days" data-testid="admin-bookings-agenda-days">
+  <section class="admin-section admin-bookings-agenda-days" aria-label="<%= t("ui.admin.appointments.views.agenda") %>" data-testid="admin-bookings-agenda-days">
+    <% if @appointments_by_day.empty? %>
+      <p class="empty-copy" data-testid="admin-bookings-agenda-empty"><%= t("ui.admin.a11y.appointments.no_bookings") %></p>
+    <% end %>
     <% @appointments_by_day.each do |date, appointments| %>
       <article class="admin-panel">
         <h2><%= l(date, format: :long) %></h2>
-        <div class="admin-list admin-bookings-agenda-list" data-testid="admin-bookings-agenda-list">
+        <ul class="admin-list admin-bookings-agenda-list" data-testid="admin-bookings-agenda-list">
           <% appointments.each do |appointment| %>
-            <div class="admin-list__item" data-testid="admin-appointment-row">
+            <li class="admin-list__item" data-testid="admin-appointment-row">
               <div>
-                <%= link_to appointment.customer_name, admin_customer_path(appointment.display_customer_email.downcase), data: { testid: "admin-appointment-customer-link-#{appointment.id}" } %>
+                <h3 class="admin-list__title">
+                  <%= link_to appointment.customer_name, admin_customer_path(appointment.display_customer_email.downcase), data: { testid: "admin-appointment-customer-link-#{appointment.id}" } %>
+                </h3>
                 <p data-testid="admin-appointment-reference-<%= appointment.id %>"><%= appointment.public_reference %></p>
                 <p>
                   <%= link_to appointment.property.address_line_1, admin_property_path(appointment.property), data: { testid: "admin-appointment-property-link-#{appointment.id}" } %>
@@ -87,32 +96,41 @@
               <div class="admin-inline-actions admin-bookings-row__actions" data-testid="admin-bookings-row-actions">
                 <span class="<%= [appointment_status_badge_class(appointment.status), "admin-bookings-row__pill"].join(" ") %>"><%= appointment.display_status %></span>
                 <% if appointment.visit_outcome.present? %>
-                  <span class="badge badge--neutral admin-bookings-row__pill"><%= appointment.visit_outcome.to_s.humanize %></span>
+                  <span class="badge badge--neutral admin-bookings-row__pill"><%= t("ui.appointments.visit_outcomes.#{appointment.visit_outcome}", default: appointment.visit_outcome.to_s.humanize) %></span>
                 <% end %>
-                <%= link_to t("ui.admin.appointments.index.details"), admin_appointment_path(appointment), class: "button primary hollow admin-bookings-row__action", data: { testid: "admin-appointment-details-link-#{appointment.id}" } %>
-                <%= button_to t("ui.admin.appointments.confirm"), transition_admin_appointment_path(appointment, status: "confirmed"), method: :patch, class: "button success hollow admin-bookings-row__action", form: { data: { testid: "admin-appointment-confirm-#{appointment.id}" } } if appointment.confirmable_by_admin? %>
-                <%= button_to t("ui.admin.appointments.cancel"), transition_admin_appointment_path(appointment, status: "cancelled"), method: :patch, class: "button alert hollow admin-bookings-row__action", form: { data: { testid: "admin-appointment-cancel-#{appointment.id}" } } unless appointment.status == "cancelled" %>
+                <%= link_to t("ui.admin.appointments.details"), admin_appointment_path(appointment), class: "button primary hollow admin-bookings-row__action", aria: { label: t("ui.admin.a11y.row_actions.details_for_booking", reference: appointment.public_reference) }, data: { testid: "admin-appointment-details-link-#{appointment.id}" } %>
+                <%= button_to t("ui.admin.appointments.confirm"), transition_admin_appointment_path(appointment, status: "confirmed"), method: :patch, class: "button success hollow admin-bookings-row__action", aria: { label: t("ui.admin.a11y.row_actions.confirm_booking", reference: appointment.public_reference) }, form: { data: { testid: "admin-appointment-confirm-#{appointment.id}" } } if appointment.confirmable_by_admin? %>
+                <%= button_to t("ui.admin.appointments.cancel"), transition_admin_appointment_path(appointment, status: "cancelled"), method: :patch, class: "button alert hollow admin-bookings-row__action", aria: { label: t("ui.admin.a11y.row_actions.cancel_booking", reference: appointment.public_reference) }, form: { data: { testid: "admin-appointment-cancel-#{appointment.id}", turbo_confirm: t("ui.admin.a11y.confirmations.cancel_booking", reference: appointment.public_reference) } } unless appointment.status.in?(%w[cancelled completed no_show]) %>
               </div>
-            </div>
+            </li>
           <% end %>
-        </div>
+        </ul>
       </article>
     <% end %>
   </section>
 <% else %>
-  <section class="admin-calendar-grid admin-calendar-grid--<%= @view_mode %>">
+  <% calendar_limit = @view_mode == "month" ? 4 : 12 %>
+  <section class="admin-calendar-grid admin-calendar-grid--<%= @view_mode %>" aria-label="<%= t("ui.admin.appointments.views.#{@view_mode}") %>">
     <% @calendar_days.each do |day| %>
+      <% day_appointments = @appointments_by_day.fetch(day, []) %>
       <article class="admin-calendar-day">
         <header>
-          <strong><%= l(day, format: :calendar_day) %></strong>
-          <span><%= translate_count("ui.admin.appointments.bookings_count", @appointments_by_day.fetch(day, []).count) %></span>
+          <h2 class="admin-calendar-day__title"><%= l(day, format: :calendar_day) %></h2>
+          <span><%= translate_count("ui.admin.appointments.bookings_count", day_appointments.count) %></span>
         </header>
         <div class="admin-calendar-day__body">
-          <% @appointments_by_day.fetch(day, []).first(@view_mode == "month" ? 4 : 12).each do |appointment| %>
+          <% day_appointments.first(calendar_limit).each do |appointment| %>
             <%= link_to admin_appointment_path(appointment), class: "calendar-entry #{appointment.status}" do %>
               <strong><%= l(appointment.scheduled_at, format: :time_only) %></strong>
               <span><%= appointment.customer_name %></span>
+              <span class="show-for-sr"><%= t("ui.admin.a11y.appointments.status_prefix", status: appointment.display_status) %></span>
             <% end %>
+          <% end %>
+          <% if day_appointments.count > calendar_limit %>
+            <%= link_to t("ui.admin.a11y.appointments.more_bookings", count: day_appointments.count - calendar_limit),
+                        admin_bookings_path(request.query_parameters.merge(view: "day", date: day)),
+                        class: "admin-calendar-day__more",
+                        data: { testid: "admin-calendar-more-#{day.iso8601}" } %>
           <% end %>
         </div>
       </article>

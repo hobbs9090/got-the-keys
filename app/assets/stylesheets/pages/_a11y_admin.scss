@@ -1,0 +1,115 @@
+// Accessibility remediation styles (a11y_admin area). Imported from the bundle files.
+
+// S13: admin record lists are real <ul>/<li> elements now. Strip default list
+// styling so the existing card rules in theme.scss keep applying unchanged.
+.admin-list,
+.admin-list--grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.admin-list__item,
+.admin-list--grid > li {
+  list-style: none;
+}
+
+// Card titles are real headings for the document outline but keep the previous
+// inline link/strong sizing so the layout does not change.
+.admin-list__title {
+  color: var(--color-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 0;
+}
+
+.admin-list__title a {
+  font-weight: 700;
+}
+
+.admin-panel__subheading {
+  color: var(--color-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0 0 0.35rem;
+}
+
+.admin-panel__subheading + p {
+  margin-bottom: 0.9rem;
+}
+
+// S15: calendar day headers are headings.
+.admin-calendar-day__title {
+  color: var(--color-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+// S15: "+N more" link when a month cell is truncated.
+.admin-calendar-day__more {
+  display: inline-flex;
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 0.25rem 0;
+}
+
+// S14: the disclosure summary now carries only short phrasing content.
+.admin-saved-filters-disclosure__summary-text {
+  color: var(--color-heading);
+  font-weight: 700;
+  min-width: 0;
+}
+
+// F16: real fieldsets without the browser's default box.
+.a11y-fieldset {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.a11y-fieldset > legend {
+  color: var(--color-heading);
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+  padding: 0;
+}
+
+.a11y-fieldset > legend.is-invalid-label {
+  color: var(--color-danger, #b42318);
+}
+
+.a11y-fieldset:focus-visible {
+  outline: 3px solid var(--color-focus-ring, var(--color-primary-strong));
+  outline-offset: 4px;
+}
+
+// The AI-dependent settings legend keeps its eyebrow styling from _admin_shell.scss.
+.a11y-fieldset > legend.admin-perf-seed__ai-label {
+  margin-bottom: 0;
+}
+
+// S15: the current listing state is disabled but must stay legible, not faded.
+.admin-property-readiness__transition-button[disabled],
+.admin-property-readiness__transition-button[disabled]:hover {
+  cursor: default;
+  opacity: 1;
+}
+
+// F17: the confirmation phrase is shown in <code> next to the input.
+.admin-demo-danger-zone__phrase {
+  font-weight: 700;
+  user-select: all;
+}
+
+.admin-demo-danger-zone__field .form-hint {
+  margin-bottom: 0.45rem;
+}
+
+// I3: the manual key sits in a heading + code pair now.
+.admin-security-enrollment__details .code-block {
+  margin-bottom: 0.5rem;
+}

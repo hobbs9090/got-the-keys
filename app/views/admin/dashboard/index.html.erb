@@ -1,33 +1,35 @@
 <% title t("ui.admin.dashboard.title") %>
 
-<section class="admin-section">
+<section class="admin-section" aria-labelledby="admin-dashboard-heading">
   <div class="section-heading">
     <div>
       <p class="section-heading__eyebrow"><%= t("ui.admin.dashboard.eyebrow") %></p>
-      <h1><%= t("ui.admin.dashboard.title") %></h1>
+      <h1 id="admin-dashboard-heading"><%= t("ui.admin.dashboard.title") %></h1>
     </div>
 
   </div>
 
-  <div class="admin-dashboard__status-grid" data-testid="admin-dashboard-status-grid">
+  <ul class="admin-dashboard__status-grid admin-list--grid" data-testid="admin-dashboard-status-grid">
     <% @metrics.each do |label, value| %>
-      <%= link_to admin_dashboard_metric_path(label), class: "admin-dashboard__status-card-link", data: { testid: "admin-status-card-link-#{label}" } do %>
-        <article class="admin-dashboard__status-card admin-dashboard__status-card--<%= label.to_s.dasherize %>" data-testid="admin-status-card-<%= label %>">
-          <strong class="admin-dashboard__status-value"><%= number_with_delimiter(value, delimiter: ",") %></strong>
-          <div class="admin-dashboard__status-copy">
-            <span class="admin-dashboard__status-label"><%= t("ui.admin.dashboard.metrics.#{label}", default: label.to_s.humanize) %></span>
+      <li>
+        <%= link_to admin_dashboard_metric_path(label), class: "admin-dashboard__status-card-link", data: { testid: "admin-status-card-link-#{label}" } do %>
+          <div class="admin-dashboard__status-card admin-dashboard__status-card--<%= label.to_s.dasherize %>" data-testid="admin-status-card-<%= label %>">
+            <strong class="admin-dashboard__status-value"><%= number_with_delimiter(value, delimiter: ",") %></strong>
+            <div class="admin-dashboard__status-copy">
+              <span class="admin-dashboard__status-label"><%= t("ui.admin.dashboard.metrics.#{label}", default: label.to_s.humanize) %></span>
+            </div>
           </div>
-        </article>
-      <% end %>
+        <% end %>
+      </li>
     <% end %>
-  </div>
+  </ul>
 </section>
 
-<section class="admin-panel">
+<section class="admin-panel" aria-labelledby="admin-dashboard-bookings-heading">
   <div class="section-heading">
     <div>
       <p class="section-heading__eyebrow"><%= t("ui.admin.dashboard.bookings_eyebrow") %></p>
-      <h2><%= t("ui.admin.dashboard.bookings_title") %></h2>
+      <h2 id="admin-dashboard-bookings-heading"><%= t("ui.admin.dashboard.bookings_title") %></h2>
     </div>
 
     <div class="admin-dashboard__quick-links">
@@ -40,21 +42,21 @@
   <p><%= t("ui.admin.dashboard.bookings_body") %></p>
 </section>
 
-<section class="admin-grid">
+<div class="admin-grid">
   <article class="admin-panel">
     <h2><%= t("ui.admin.dashboard.bookings_requiring_action") %></h2>
     <% if @pending_appointments.any? %>
-      <div class="admin-list">
+      <ul class="admin-list">
         <% @pending_appointments.each do |appointment| %>
-          <div class="admin-list__item">
+          <li class="admin-list__item">
             <div>
-              <%= link_to appointment.customer_name, admin_appointment_path(appointment) %>
+              <h3 class="admin-list__title"><%= link_to appointment.customer_name, admin_appointment_path(appointment) %></h3>
               <p><%= appointment.property.address_line_1 %> · <%= formatted_date_time(appointment.scheduled_at) %></p>
             </div>
             <span class="<%= appointment_status_badge_class(appointment.status) %>"><%= appointment.display_status %></span>
-          </div>
+          </li>
         <% end %>
-      </div>
+      </ul>
     <% else %>
       <p class="empty-copy"><%= t("ui.admin.dashboard.nothing_needs_attention") %></p>
     <% end %>
@@ -63,73 +65,77 @@
   <article class="admin-panel">
     <h2><%= t("ui.admin.dashboard.recent_leads") %></h2>
     <% if @recent_enquiries.any? %>
-      <div class="admin-list">
+      <ul class="admin-list">
         <% @recent_enquiries.each do |enquiry| %>
-          <div class="admin-list__item">
+          <li class="admin-list__item">
             <div>
-              <%= link_to enquiry.customer_name, admin_lead_path(enquiry) %>
+              <h3 class="admin-list__title"><%= link_to enquiry.customer_name, admin_lead_path(enquiry) %></h3>
               <p><%= enquiry.property.address_line_1 %> · <%= enquiry_source_label(enquiry.source_type) %></p>
             </div>
             <span class="<%= enquiry_status_badge_class(enquiry.status) %>"><%= enquiry.display_status %></span>
-          </div>
+          </li>
         <% end %>
-      </div>
+      </ul>
     <% else %>
       <p class="empty-copy"><%= t("ui.admin.dashboard.no_leads") %></p>
     <% end %>
   </article>
-</section>
+</div>
 
-<section class="admin-grid">
+<div class="admin-grid">
   <article class="admin-panel">
     <h2><%= t("ui.admin.dashboard.upcoming_appointments") %></h2>
     <% if @upcoming_appointments.any? %>
-      <div class="admin-list">
+      <ul class="admin-list">
         <% @upcoming_appointments.each do |appointment| %>
-          <div class="admin-list__item">
+          <li class="admin-list__item">
             <div>
-              <%= link_to appointment.property.address_line_1, admin_appointment_path(appointment) %>
+              <h3 class="admin-list__title"><%= link_to appointment.property.address_line_1, admin_appointment_path(appointment) %></h3>
               <p><%= appointment.customer_name %> · <%= formatted_date_time(appointment.scheduled_at) %></p>
             </div>
             <span class="<%= appointment_status_badge_class(appointment.status) %>"><%= appointment.display_status %></span>
-          </div>
+          </li>
         <% end %>
-      </div>
+      </ul>
     <% else %>
       <p class="empty-copy"><%= t("ui.admin.dashboard.no_upcoming_bookings") %></p>
     <% end %>
   </article>
   <article class="admin-panel">
     <h2><%= t("ui.admin.dashboard.recent_activity") %></h2>
-    <div class="admin-list">
-      <% @recent_appointments.each do |appointment| %>
-        <div class="admin-list__item">
-          <div>
-            <%= link_to appointment.public_reference, admin_appointment_path(appointment) %>
-            <p><%= appointment.customer_name %> · <%= appointment.property.address_line_1 %></p>
-          </div>
-          <span class="<%= [appointment_status_badge_class(appointment.status), "admin-bookings-row__pill"].join(" ") %>"><%= appointment.display_status %></span>
-        </div>
-      <% end %>
-    </div>
+    <% if @recent_appointments.any? %>
+      <ul class="admin-list">
+        <% @recent_appointments.each do |appointment| %>
+          <li class="admin-list__item">
+            <div>
+              <h3 class="admin-list__title"><%= link_to appointment.public_reference, admin_appointment_path(appointment), aria: { label: t("ui.admin.a11y.row_actions.booking_reference", reference: appointment.public_reference) } %></h3>
+              <p><%= appointment.customer_name %> · <%= appointment.property.address_line_1 %></p>
+            </div>
+            <span class="<%= [appointment_status_badge_class(appointment.status), "admin-bookings-row__pill"].join(" ") %>"><%= appointment.display_status %></span>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="empty-copy"><%= t("ui.admin.a11y.dashboard.no_recent_activity") %></p>
+    <% end %>
   </article>
 
   <article class="admin-panel">
     <h2><%= t("ui.admin.dashboard.notification_log_snapshot") %></h2>
     <% if @notification_logs.any? %>
-      <div class="admin-list">
+      <ul class="admin-list">
         <% @notification_logs.each do |log| %>
-          <div class="admin-list__item">
+          <li class="admin-list__item">
             <div>
-              <strong><%= log.subject %></strong>
+              <h3 class="admin-list__title"><%= log.subject %></h3>
               <p><%= log.recipient_email %> · <%= formatted_date_time(log.created_at) %></p>
             </div>
             <span class="<%= appointment_status_badge_class(admin_notification_badge_state(log.status)) %>"><%= admin_notification_status_label(log.status) %></span>
-          </div>
+          </li>
         <% end %>
-      </div>
+      </ul>
     <% else %>
       <p class="empty-copy"><%= t("ui.admin.dashboard.no_notification_records") %></p>
     <% end %>
   </article>
-</section>
+</div>

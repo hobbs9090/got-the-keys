@@ -9,10 +9,10 @@
 
 <%= render "hero_carousel", slides: hero_slides, labels: hero_slide_labels %>
 
-<section class="landing-hero">
+<section class="landing-hero" aria-labelledby="landing-hero-title">
   <div class="landing-hero__content">
     <p class="landing-hero__eyebrow"><%= t("ui.welcome.hero_eyebrow") %></p>
-    <h1><%= t("ui.welcome.hero_title") %></h1>
+    <h1 id="landing-hero-title"><%= t("ui.welcome.hero_title") %></h1>
     <div class="landing-hero__body">
       <p class="landing-hero__copy"><%= t('welcome.paragraph_1') %> <%= t('welcome.paragraph_2') %></p>
 
@@ -26,11 +26,11 @@
 
 <%= render "metric_strip", metrics: @site_metrics %>
 
-<section class="page-section">
+<section class="page-section" aria-labelledby="featured-properties-title">
   <div class="section-heading">
     <div>
       <p class="section-heading__eyebrow"><%= t("ui.welcome.featured_eyebrow") %></p>
-      <h2><%= t("ui.welcome.featured_title") %></h2>
+      <h2 id="featured-properties-title"><%= t("ui.welcome.featured_title") %></h2>
     </div>
     <%= link_to t("ui.welcome.featured_action"), properties_path, class: "button hollow secondary" %>
   </div>

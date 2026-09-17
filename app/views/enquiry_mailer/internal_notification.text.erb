@@ -1,0 +1,10 @@
+<%= t("ui.enquiries.mailer.internal_intro") %>
+
+- <%= t("ui.enquiries.mailer.lead_reference", reference: @enquiry.lead_reference) %>
+- <%= t("ui.enquiries.mailer.property", address: @property.address_line_1) %>
+- <%= t("ui.enquiries.mailer.customer", name: @enquiry.customer_name) %>
+- <%= t("ui.enquiries.mailer.email", email: @enquiry.customer_email.presence || t("ui.enquiries.mailer.not_provided")) %>
+- <%= t("ui.enquiries.mailer.phone", phone: @enquiry.customer_phone.presence || t("ui.enquiries.mailer.not_provided")) %>
+- <%= t("ui.enquiries.mailer.source", source: @enquiry.display_source) %>
+
+<%= @enquiry.message %>

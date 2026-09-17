@@ -17,33 +17,34 @@
     <h2><%= t("ui.photos.add_title") %></h2>
     <%= render "shared/errors", object: @new_photo %>
 
-    <%= form_with model: [@property, @new_photo] do |f| %>
+    <%= form_with model: [@property, @new_photo], class: "stacked-form" do |f| %>
       <div class="form-grid">
         <div>
-          <%= f.label :image_filename, t("ui.photos.fields.image_filename") %>
-          <%= f.text_field :image_filename, placeholder: t("ui.photos.fields.image_filename_placeholder") %>
+          <%= f.label :image_filename, optional_label(t("ui.photos.fields.image_filename")), **form_label_options(@new_photo, :image_filename) %>
+          <%= form_hint_tag field_hint_id(@new_photo, :image_filename), t("ui.member_forms.photo_source_hint") %>
+          <%= f.text_field :image_filename, placeholder: t("ui.photos.fields.image_filename_placeholder"), **form_control_options(@new_photo, :image_filename, hint_id: field_hint_id(@new_photo, :image_filename)) %>
+          <%= field_error_messages(@new_photo, :image_filename) %>
         </div>
         <div>
-          <%= f.label :image_upload, t("ui.photos.fields.image_upload", default: "Upload image") %>
-          <%= f.file_field :image_upload, accept: "image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif" %>
+          <%= f.label :image_upload, optional_label(t("ui.photos.fields.image_upload", default: "Upload image")), **form_label_options(@new_photo, :image_upload) %>
+          <%= form_hint_tag field_hint_id(@new_photo, :image_upload), t("ui.member_forms.photo_upload_hint") %>
+          <%= f.file_field :image_upload, accept: "image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif", **form_control_options(@new_photo, :image_upload, hint_id: field_hint_id(@new_photo, :image_upload)) %>
+          <%= field_error_messages(@new_photo, :image_upload) %>
         </div>
         <div>
-          <%= f.label :caption, t("ui.photos.fields.caption") %>
-          <%= f.text_field :caption, placeholder: t("ui.photos.fields.caption_placeholder") %>
+          <%= f.label :caption, optional_label(t("ui.photos.fields.caption")), **form_label_options(@new_photo, :caption) %>
+          <%= f.text_field :caption, placeholder: t("ui.photos.fields.caption_placeholder"), maxlength: 255, **form_control_options(@new_photo, :caption) %>
+          <%= field_error_messages(@new_photo, :caption) %>
         </div>
         <div>
-          <%= f.label :position, t("ui.photos.fields.position") %>
-          <%= f.number_field :position, min: 0, step: 1 %>
+          <%= f.label :position, required_label(t("ui.photos.fields.position")), **form_label_options(@new_photo, :position) %>
+          <%= f.number_field :position, min: 0, step: 1, required: true, **form_control_options(@new_photo, :position) %>
+          <%= field_error_messages(@new_photo, :position) %>
         </div>
         <div class="form-grid__checkbox">
-          <% primary_radio_id = "new-photo-primary-#{@property.id}" %>
-          <%= f.hidden_field :primary, value: false %>
-          <%= f.radio_button :primary,
-                             true,
-                             id: primary_radio_id,
-                             checked: @new_photo.primary?,
-                             data: { primary_photo_radio: true, primary_photo_group: "property-#{@property.id}-photos" } %>
-          <%= label_tag primary_radio_id, t("ui.photos.fields.primary"), class: "checkbox-label" %>
+          <%= f.check_box :primary, **form_control_options(@new_photo, :primary) %>
+          <%= f.label :primary, t("ui.member_forms.primary_photo_checkbox"), class: "checkbox-label" %>
+          <%= field_error_messages(@new_photo, :primary) %>
         </div>
       </div>
 
@@ -60,10 +61,11 @@
     <% listing_image_in_photo_records = listing_image_filename.present? && @photos.any? { |photo| photo.image_filename.to_s == listing_image_filename } %>
 
     <% if listing_image_filename.present? || @photos.any? %>
-      <div class="admin-list">
+      <ul class="admin-list no-bullet">
         <% if listing_image_filename.present? && !listing_image_in_photo_records %>
-          <div class="admin-list__item">
+          <li class="admin-list__item">
             <div class="property-panel">
+              <h3 class="asset-item__title"><%= t("ui.photos.primary_listing_image", default: "Primary listing image") %></h3>
               <% if previewable_image_file?(listing_image_filename) %>
                 <div class="admin-asset-item admin-asset-item--workspace-photo">
                   <%= image_tag listing_image_source(listing_image_filename),
@@ -71,79 +73,83 @@
                                 class: "admin-asset-item__thumbnail",
                                 loading: "lazy",
                                 data: { testid: "property-listing-image-thumbnail" } %>
-                  <div>
-                    <strong><%= t("ui.photos.primary_listing_image", default: "Primary listing image") %></strong>
-                  </div>
                 </div>
               <% end %>
               <div class="form-grid">
                 <div>
-                  <label><%= t("ui.photos.fields.image_filename") %></label>
-                  <input type="text" value="<%= listing_image_filename %>" readonly data-testid="property-listing-image-filename">
+                  <label for="property-listing-image-filename"><%= t("ui.photos.fields.image_filename") %></label>
+                  <input type="text" id="property-listing-image-filename" value="<%= listing_image_filename %>" readonly data-testid="property-listing-image-filename">
                 </div>
                 <div>
-                  <label><%= t("ui.photos.fields.caption") %></label>
-                  <input type="text" value="<%= t("ui.photos.primary_listing_image", default: "Primary listing image") %>" readonly data-testid="property-listing-image-caption">
+                  <label for="property-listing-image-caption"><%= t("ui.photos.fields.caption") %></label>
+                  <input type="text" id="property-listing-image-caption" value="<%= t("ui.photos.primary_listing_image", default: "Primary listing image") %>" readonly data-testid="property-listing-image-caption">
                 </div>
               </div>
               <p class="empty-copy"><%= t("ui.photos.listing_image_note", default: "This image is attached to the listing record and can be updated from Edit listing.") %></p>
             </div>
-          </div>
+          </li>
         <% end %>
 
         <% @photos.each do |photo| %>
           <% photo_form = photo == @edited_photo ? @edited_photo : photo %>
-          <div class="admin-list__item">
+          <% photo_title = photo.primary? ? t("ui.photos.fields.primary_image", default: "Primary image") : t("ui.photos.photo_position", position: photo.position, default: "Photo %{position}") %>
+          <% photo_name = photo.caption.presence || photo_title %>
+          <% delete_form_id = dom_id(photo, :delete_form) %>
+          <li class="admin-list__item" id="<%= dom_id(photo) %>">
             <div class="property-panel">
+              <h3 class="asset-item__title" id="<%= dom_id(photo, :title) %>"><%= photo_title %></h3>
               <% if previewable_image_file?(photo.image_filename) %>
                 <div class="admin-asset-item admin-asset-item--workspace-photo">
                   <%= image_tag listing_image_source(photo.image_filename),
-                                alt: photo.primary? ? t("ui.photos.fields.primary_image", default: "Primary image") : photo.caption.presence || t("ui.photos.photo_position", position: photo.position, default: "Photo %{position}"),
+                                alt: photo.caption.presence || photo_title,
                                 class: "admin-asset-item__thumbnail",
                                 loading: "lazy",
                                 data: { testid: "property-photo-thumbnail-#{photo.id}" } %>
-                  <div>
-                    <strong><%= photo.primary? ? t("ui.photos.fields.primary_image", default: "Primary image") : t("ui.photos.photo_position", position: photo.position, default: "Photo %{position}") %></strong>
-                  </div>
                 </div>
               <% end %>
-              <%= form_with model: [@property, photo_form], method: :patch do |f| %>
+              <%= render "shared/errors", object: photo_form, id: dom_id(photo, :errors) if photo_form == @edited_photo %>
+              <%= form_with model: [@property, photo_form], method: :patch, namespace: dom_id(photo), class: "stacked-form", aria: { labelledby: dom_id(photo, :title) } do |f| %>
                 <div class="form-grid">
                   <div>
-                    <%= f.label :image_filename, t("ui.photos.fields.image_filename") %>
-                    <%= f.text_field :image_filename %>
+                    <%= f.label :image_filename, required_label(t("ui.photos.fields.image_filename")), **form_label_options(photo_form, :image_filename) %>
+                    <%= f.text_field :image_filename, required: true, **form_control_options(photo_form, :image_filename) %>
+                    <%= field_error_messages(photo_form, :image_filename) %>
                   </div>
                   <div>
-                    <%= f.label :caption, t("ui.photos.fields.caption") %>
-                    <%= f.text_field :caption %>
+                    <%= f.label :caption, optional_label(t("ui.photos.fields.caption")), **form_label_options(photo_form, :caption) %>
+                    <%= f.text_field :caption, maxlength: 255, **form_control_options(photo_form, :caption) %>
+                    <%= field_error_messages(photo_form, :caption) %>
                   </div>
                   <div>
-                    <%= f.label :position, t("ui.photos.fields.position") %>
-                    <%= f.number_field :position, min: 0, step: 1 %>
+                    <%= f.label :position, required_label(t("ui.photos.fields.position")), **form_label_options(photo_form, :position) %>
+                    <%= f.number_field :position, min: 0, step: 1, required: true, **form_control_options(photo_form, :position) %>
+                    <%= field_error_messages(photo_form, :position) %>
                   </div>
                   <div class="form-grid__checkbox">
-                    <% primary_radio_id = "photo-#{photo.id}-primary" %>
-                    <%= f.hidden_field :primary, value: false %>
-                    <%= f.radio_button :primary,
-                                       true,
-                                       id: primary_radio_id,
-                                       checked: photo_form.primary?,
-                                       data: { primary_photo_radio: true, primary_photo_group: "property-#{@property.id}-photos" } %>
-                    <%= label_tag primary_radio_id, t("ui.photos.fields.primary_image"), class: "checkbox-label" %>
+                    <%= f.check_box :primary, **form_control_options(photo_form, :primary) %>
+                    <%= f.label :primary, t("ui.member_forms.primary_photo_checkbox"), class: "checkbox-label" %>
+                    <%= field_error_messages(photo_form, :primary) %>
                   </div>
                 </div>
                 <div class="form-actions">
                   <%= f.submit t("ui.common.save"), class: "button primary hollow" %>
-                  <%= link_to t("ui.common.remove"),
-                              property_photo_path(@property, photo),
-                              class: "button alert hollow",
-                              data: { turbo_method: :delete, turbo_confirm: t("ui.photos.actions.remove_confirm") } %>
+                  <%= button_tag t("ui.common.remove"),
+                                 type: "submit",
+                                 form: delete_form_id,
+                                 class: "button alert hollow",
+                                 aria: { label: t("ui.member_forms.remove_photo", name: photo_name) } %>
                 </div>
               <% end %>
+              <%= form_with url: property_photo_path(@property, photo),
+                            method: :delete,
+                            id: delete_form_id,
+                            class: "asset-item__delete-form",
+                            data: { turbo_confirm: t("ui.member_forms.remove_photo_confirm", name: photo_name) } do %>
+              <% end %>
             </div>
-          </div>
+          </li>
         <% end %>
-      </div>
+      </ul>
     <% else %>
       <p class="empty-copy"><%= t("ui.photos.empty") %></p>
     <% end %>

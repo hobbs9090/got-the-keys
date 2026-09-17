@@ -33,6 +33,7 @@ RSpec.describe "Offers", type: :request do
     expect do
       post property_offers_path(property), params: {
         offer: {
+          confirmed: "1",
           buyer_name: "Naomi Blake",
           buyer_email: "naomi@example.com",
           buyer_phone: "07700 905100",
@@ -90,6 +91,7 @@ RSpec.describe "Offers", type: :request do
     expect do
       post property_offers_path(property), params: {
         offer: {
+          confirmed: "1",
           buyer_name: "Naomi Blake",
           buyer_email: "tampered@example.com",
           buyer_phone: "07700 905100",
@@ -107,6 +109,7 @@ RSpec.describe "Offers", type: :request do
     expect do
       post property_offers_path(property), params: {
         offer: {
+          confirmed: "1",
           buyer_name: "Naomi Blake",
           buyer_email: "naomi@example.com",
           buyer_phone: "07700 905100",
@@ -150,6 +153,7 @@ RSpec.describe "Offers", type: :request do
     expect do
       post property_offers_path(property), params: {
         offer: {
+          confirmed: "1",
           buyer_name: property.user.full_name,
           buyer_email: property.user.email,
           buyer_phone: property.user.mobile_number,

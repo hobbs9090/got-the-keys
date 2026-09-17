@@ -100,7 +100,7 @@ end
 
 module ControlTestIdFormTagHelper
   FIELD_TAG_HELPERS = %i[
-    text_field_tag password_field_tag hidden_field_tag file_field_tag text_area_tag textarea_tag
+    text_field_tag password_field_tag hidden_field_tag text_area_tag textarea_tag
     color_field_tag search_field_tag telephone_field_tag phone_field_tag date_field_tag time_field_tag
     datetime_field_tag datetime_local_field_tag month_field_tag week_field_tag url_field_tag
     email_field_tag number_field_tag range_field_tag
@@ -110,6 +110,11 @@ module ControlTestIdFormTagHelper
     define_method(helper) do |name, value = nil, options = {}|
       super(name, value, ControlTestIdInstrumentation.merge_data_testid(options, ControlTestIdInstrumentation.tag_control_testid(name, helper)))
     end
+  end
+
+  # file_field_tag has no value argument in Rails, so it needs its own signature.
+  def file_field_tag(name, options = {})
+    super(name, ControlTestIdInstrumentation.merge_data_testid(options, ControlTestIdInstrumentation.tag_control_testid(name, "file_field_tag")))
   end
 
   def check_box_tag(name, value = "1", checked = false, options = {})

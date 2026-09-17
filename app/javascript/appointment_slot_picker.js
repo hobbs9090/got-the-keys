@@ -1,3 +1,5 @@
+import { scrollIntoViewRespectingMotion } from "./motion";
+
 const pickerState = new WeakMap();
 
 const parseSlots = (picker) => {
@@ -24,7 +26,7 @@ const setSelectedDate = (picker, dateKey) => {
   picker.querySelectorAll("[data-slot-picker-date]").forEach((button) => {
     const selected = button.dataset.slotPickerDate === dateKey;
     button.classList.toggle("is-selected", selected);
-    button.setAttribute("aria-selected", selected ? "true" : "false");
+    button.setAttribute("aria-pressed", selected ? "true" : "false");
   });
 
   picker.querySelectorAll("[data-slot-picker-time-group]").forEach((group) => {
@@ -39,7 +41,9 @@ const setSelectedTime = (picker, value) => {
   if (input) input.value = value || "";
 
   picker.querySelectorAll("[data-slot-picker-time]").forEach((button) => {
-    button.classList.toggle("is-selected", button.dataset.slotPickerTime === value);
+    const selected = button.dataset.slotPickerTime === value;
+    button.classList.toggle("is-selected", selected);
+    button.setAttribute("aria-pressed", selected ? "true" : "false");
   });
 
   const state = pickerState.get(picker);
@@ -76,7 +80,7 @@ const bindPicker = (picker) => {
       if (!selectedTimeForDay) setSelectedTime(picker, "");
 
       const activeGroup = picker.querySelector("[data-slot-picker-time-group].is-active");
-      activeGroup?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      scrollIntoViewRespectingMotion(activeGroup, { block: "nearest" });
     };
 
     button.addEventListener("click", handleClick);

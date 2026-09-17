@@ -2,8 +2,10 @@
 <% current_sale_status = selected_sale_status.presence_in(Property::SALE_STATUS) %>
 <% price_requires_sale_status = show_status_select %>
 <% price_filters_disabled = price_requires_sale_status && current_sale_status.blank? %>
+<% price_listing_type_hint_id = "price_listing_type_hint" %>
+<% price_input_aria = price_filters_disabled ? { describedby: price_listing_type_hint_id } : {} %>
 <% selected_town_city = @filters&.fetch(:town_city, nil).presence || params[:town_city].presence || params[:town].presence %>
-<%= form_with url: url, method: :get, class: "property-filters", local: true, data: { testid: "property-filter-form", property_search_filters: true } do %>
+<%= form_with url: url, method: :get, class: "property-filters", local: true, role: "search", aria: { label: t("ui.a11y.public.filters.form_label") }, data: { testid: "property-filter-form", property_search_filters: true } do %>
   <% if show_status_select %>
     <% listing_type_blank_label = local_assigns.fetch(:listing_type_blank_label, t("ui.properties.filters.all_listings")) %>
     <div>
@@ -35,27 +37,26 @@
     <%= select_tag :min_bedrooms, options_for_select([[t("ui.common.any"), nil], [1, 1], [2, 2], [3, 3], [4, 4], ["5+", 5]], params[:min_bedrooms]), data: { testid: "property-filter-bedrooms" } %>
   </div>
 
-  <div>
-    <div class="property-filters__label-row">
-      <%= label_tag :min_price, property_filter_price_label(:min, current_sale_status), data: { property_search_min_price_label: true, default_label: property_filter_price_label(:min), rental_label: property_filter_price_label(:min, Property::SALE_STATUSES[:for_rent]) } %>
-      <% if price_requires_sale_status %>
-        <span id="min_price_listing_type_hint" class="visually-hidden" data-property-search-price-hint <%= "hidden" unless price_filters_disabled %>><%= t("ui.properties.filters.price_requires_listing_type") %></span>
-      <% end %>
-    </div>
-    <%= text_field_tag :min_price, price_filters_disabled ? nil : params[:min_price], inputmode: "numeric", maxlength: 15, pattern: "[0-9,\\s]*", disabled: price_filters_disabled, aria: (price_filters_disabled ? { describedby: "min_price_listing_type_hint" } : {}), data: { testid: "property-filter-min-price", property_search_min_price_input: true, property_search_price_requires_sale_status: price_requires_sale_status, validation_pattern_message: t("ui.validation.number") } %>
-  </div>
+  <fieldset class="property-filters__price-range" data-testid="property-filter-price-range">
+    <legend><%= t("ui.a11y.public.filters.price_range_legend") %></legend>
+    <% if price_requires_sale_status %>
+      <p id="<%= price_listing_type_hint_id %>" class="help-text property-filters__hint" data-property-search-price-hint <%= "hidden" unless price_filters_disabled %>><%= t("ui.properties.filters.price_requires_listing_type") %></p>
+    <% end %>
 
-  <div>
-    <div class="property-filters__label-row">
-      <%= label_tag :max_price, property_filter_price_label(:max, current_sale_status), data: { property_search_max_price_label: true, default_label: property_filter_price_label(:max), rental_label: property_filter_price_label(:max, Property::SALE_STATUSES[:for_rent]) } %>
-      <% if price_requires_sale_status %>
-        <span id="max_price_listing_type_hint" class="visually-hidden" data-property-search-price-hint <%= "hidden" unless price_filters_disabled %>><%= t("ui.properties.filters.price_requires_listing_type") %></span>
-      <% end %>
-    </div>
-    <%= text_field_tag :max_price, price_filters_disabled ? nil : params[:max_price], inputmode: "numeric", maxlength: 15, pattern: "[0-9,\\s]*", disabled: price_filters_disabled, aria: (price_filters_disabled ? { describedby: "max_price_listing_type_hint" } : {}), data: { testid: "property-filter-max-price", property_search_max_price_input: true, property_search_price_requires_sale_status: price_requires_sale_status, validation_pattern_message: t("ui.validation.number") } %>
-  </div>
+    <div class="property-filters__price-fields">
+      <div>
+        <%= label_tag :min_price, property_filter_price_label(:min, current_sale_status), data: { property_search_min_price_label: true, default_label: property_filter_price_label(:min), rental_label: property_filter_price_label(:min, Property::SALE_STATUSES[:for_rent]) } %>
+        <%= text_field_tag :min_price, price_filters_disabled ? nil : params[:min_price], inputmode: "numeric", maxlength: 15, pattern: "[0-9,\\s]*", disabled: price_filters_disabled, aria: price_input_aria, data: { testid: "property-filter-min-price", property_search_min_price_input: true, property_search_price_requires_sale_status: price_requires_sale_status, validation_pattern_message: t("ui.validation.number") } %>
+      </div>
 
-  <p id="price_range_hint" class="help-text" role="alert" hidden data-property-search-price-range-hint data-testid="price-range-hint"><%= t("ui.properties.filters.price_range_inverted") %></p>
+      <div>
+        <%= label_tag :max_price, property_filter_price_label(:max, current_sale_status), data: { property_search_max_price_label: true, default_label: property_filter_price_label(:max), rental_label: property_filter_price_label(:max, Property::SALE_STATUSES[:for_rent]) } %>
+        <%= text_field_tag :max_price, price_filters_disabled ? nil : params[:max_price], inputmode: "numeric", maxlength: 15, pattern: "[0-9,\\s]*", disabled: price_filters_disabled, aria: price_input_aria, data: { testid: "property-filter-max-price", property_search_max_price_input: true, property_search_price_requires_sale_status: price_requires_sale_status, validation_pattern_message: t("ui.validation.number") } %>
+      </div>
+    </div>
+
+    <p id="price_range_hint" class="help-text" role="alert" hidden data-property-search-price-range-hint data-testid="price-range-hint"><%= t("ui.properties.filters.price_range_inverted") %></p>
+  </fieldset>
 
   <div>
     <%= label_tag :sort, t("ui.properties.filters.sort") %>
@@ -82,7 +83,7 @@
                        saved_search_locale: I18n.locale.to_s
                      } %>
     <% else %>
-      <%= link_to t("ui.properties.filters.save_filter"),
+      <%= link_to t("ui.a11y.public.filters.save_filter_sign_in"),
                   new_user_session_path(return_to: request.fullpath),
                   class: "button hollow secondary",
                   data: { testid: "save-property-filters-sign-in" } %>

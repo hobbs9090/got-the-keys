@@ -1,16 +1,16 @@
 <% title t("ui.admin.properties.edit.title", address: @property.address_line_1) %>
 
-<section class="admin-section">
+<section class="admin-section" aria-labelledby="admin-property-edit-heading">
   <div class="section-heading">
     <div>
       <p class="section-heading__eyebrow"><%= t("ui.admin.properties.edit.eyebrow") %></p>
-      <h1><%= t("ui.admin.properties.edit.heading") %></h1>
+      <h1 id="admin-property-edit-heading"><%= t("ui.admin.properties.edit.heading") %></h1>
     </div>
   </div>
 
   <article class="admin-panel">
     <div class="property-hero__media property-hero__media--ratio-3-2" data-testid="admin-property-edit-hero-media">
-      <%= medium_image_for(@property) %>
+      <%= admin_property_hero_image(@property) %>
     </div>
   </article>
 

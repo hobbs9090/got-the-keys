@@ -1,28 +1,27 @@
 <% control_id = local_assigns.fetch(:control_id, "theme_preference") %>
 <% toggle_label = t("ui.theme_toggle.label", default: "Theme") %>
 
-<div class="theme-toggle" data-theme-toggle data-theme-toggle-label="<%= toggle_label %>" data-testid="theme-toggle" role="group" aria-label="<%= toggle_label %>">
-  <label class="show-for-sr" for="<%= control_id %>"><%= toggle_label %></label>
+<div class="theme-toggle" data-theme-toggle data-theme-toggle-label="<%= toggle_label %>" data-theme-toggle-status-template="<%= t("ui.theme_toggle.status", name: "%{name}") %>" data-testid="theme-toggle" role="group" aria-labelledby="<%= control_id %>_label">
+  <span class="show-for-sr" id="<%= control_id %>_label"><%= toggle_label %></span>
 
-  <div class="theme-toggle__segments" data-theme-preference-summary aria-label="<%= "#{toggle_label}: System" %>">
+  <div class="theme-toggle__segments" data-theme-preference-summary>
     <% theme_preference_options.each do |label, value| %>
       <button type="button"
               class="theme-toggle__option<%= " is-active" if value == "system" %>"
               data-testid="theme-option-<%= value %>"
               data-theme-preference-option="<%= value %>"
-              aria-pressed="<%= value == "system" %>"
-              aria-label="<%= label %>">
+              aria-pressed="<%= value == "system" %>">
         <span class="theme-toggle__option-icon" aria-hidden="true">
           <% case value %>
           <% when "system" %>
-            <svg viewBox="0 0 20 20" focusable="false">
+            <svg viewBox="0 0 20 20" focusable="false" aria-hidden="true">
               <rect x="3.25" y="4.25" width="13.5" height="9.5" rx="2"></rect>
               <path d="M7 16h6"></path>
               <path d="M9 13.75v2.25"></path>
               <path d="M11 13.75v2.25"></path>
             </svg>
           <% when "light" %>
-            <svg viewBox="0 0 20 20" focusable="false">
+            <svg viewBox="0 0 20 20" focusable="false" aria-hidden="true">
               <circle cx="10" cy="10" r="3.25"></circle>
               <path d="M10 2.5v2"></path>
               <path d="M10 15.5v2"></path>
@@ -34,7 +33,7 @@
               <path d="M6.1 13.9l-1.4 1.4"></path>
             </svg>
           <% when "dark" %>
-            <svg viewBox="0 0 20 20" focusable="false">
+            <svg viewBox="0 0 20 20" focusable="false" aria-hidden="true">
               <path d="M13.95 3.45a6.85 6.85 0 1 0 2.6 13.18A7.55 7.55 0 0 1 13.95 3.45z"></path>
             </svg>
           <% end %>
@@ -44,9 +43,5 @@
     <% end %>
   </div>
 
-  <%= select_tag control_id,
-                 options_for_select(theme_preference_options, "system"),
-                 class: "show-for-sr theme-toggle__native",
-                 data: { theme_preference_select: true },
-                 aria: { label: toggle_label } %>
+  <span class="show-for-sr" role="status" data-theme-preference-status></span>
 </div>

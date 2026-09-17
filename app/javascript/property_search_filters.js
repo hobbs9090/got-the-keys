@@ -1,5 +1,50 @@
 const propertySearchFilterState = new WeakMap();
 
+const LISTING_TYPE_HINT_ID = "price_listing_type_hint";
+const PRICE_RANGE_HINT_ID = "price_range_hint";
+
+// aria-describedby is a space-separated id list: append and remove ids, never overwrite the attribute.
+const describedByIds = (element) =>
+  (element.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+
+const addDescribedBy = (element, id) => {
+  const ids = describedByIds(element);
+  if (ids.includes(id)) return;
+  ids.push(id);
+  element.setAttribute("aria-describedby", ids.join(" "));
+};
+
+const removeDescribedBy = (element, id) => {
+  const ids = describedByIds(element).filter((value) => value !== id);
+  if (ids.length > 0) {
+    element.setAttribute("aria-describedby", ids.join(" "));
+  } else {
+    element.removeAttribute("aria-describedby");
+  }
+};
+
+const scrollBehavior = () =>
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+
+const clearPriceRangeError = (state) => {
+  if (!state.priceRangeHint) return;
+  state.priceRangeHint.hidden = true;
+  [state.minPriceInput, state.maxPriceInput].forEach((input) => {
+    input.removeAttribute("aria-invalid");
+    removeDescribedBy(input, state.priceRangeHintId);
+  });
+};
+
+const showPriceRangeError = (state) => {
+  state.priceRangeHint.hidden = false;
+  [state.minPriceInput, state.maxPriceInput].forEach((input) => {
+    input.setAttribute("aria-invalid", "true");
+    addDescribedBy(input, state.priceRangeHintId);
+  });
+  state.priceRangeHint.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
+  state.minPriceInput.focus({ preventScroll: true });
+};
+
 const updatePriceLabels = (form) => {
   const state = propertySearchFilterState.get(form);
   if (!state) return;
@@ -17,15 +62,16 @@ const updatePriceLabels = (form) => {
     hint.hidden = !priceDisabled;
   });
 
-  if (priceDisabled) {
-    state.minPriceInput.value = "";
-    state.maxPriceInput.value = "";
-    state.minPriceInput.setAttribute("aria-describedby", "min_price_listing_type_hint");
-    state.maxPriceInput.setAttribute("aria-describedby", "max_price_listing_type_hint");
-  } else {
-    state.minPriceInput.removeAttribute("aria-describedby");
-    state.maxPriceInput.removeAttribute("aria-describedby");
-  }
+  [state.minPriceInput, state.maxPriceInput].forEach((input) => {
+    if (priceDisabled) {
+      input.value = "";
+      addDescribedBy(input, state.listingTypeHintId);
+    } else {
+      removeDescribedBy(input, state.listingTypeHintId);
+    }
+  });
+
+  if (priceDisabled) clearPriceRangeError(state);
 };
 
 const parsePriceValue = (input) => {
@@ -43,9 +89,7 @@ const setupPropertySearchFilters = (form) => {
   const minPriceInput = form.querySelector("[data-property-search-min-price-input]");
   const maxPriceInput = form.querySelector("[data-property-search-max-price-input]");
   const priceHints = Array.from(form.querySelectorAll("[data-property-search-price-hint]"));
-  const priceRangeHint = form.closest("[data-property-search-filters]")
-    ? document.querySelector("[data-property-search-price-range-hint]")
-    : null;
+  const priceRangeHint = form.querySelector("[data-property-search-price-range-hint]");
 
   if (!saleStatusSelect || !minPriceLabel || !maxPriceLabel || !minPriceInput || !maxPriceInput) return;
 
@@ -56,20 +100,27 @@ const setupPropertySearchFilters = (form) => {
   saleStatusSelect.addEventListener("change", changeHandler);
 
   const submitHandler = (event) => {
-    if (!priceRangeHint) return;
+    const state = propertySearchFilterState.get(form);
+    if (!state || !state.priceRangeHint) return;
+
     const min = parsePriceValue(minPriceInput);
     const max = parsePriceValue(maxPriceInput);
     if (min !== null && max !== null && min > max) {
       event.preventDefault();
-      priceRangeHint.hidden = false;
-      minPriceInput.setAttribute("aria-describedby", "price_range_hint");
-      maxPriceInput.setAttribute("aria-describedby", "price_range_hint");
-      priceRangeHint.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      showPriceRangeError(state);
     } else {
-      priceRangeHint.hidden = true;
+      clearPriceRangeError(state);
     }
   };
   form.addEventListener("submit", submitHandler);
+
+  // Editing either price clears the stale range error so the fields are not left flagged invalid.
+  const inputHandler = () => {
+    const state = propertySearchFilterState.get(form);
+    if (state && state.priceRangeHint && !state.priceRangeHint.hidden) clearPriceRangeError(state);
+  };
+  minPriceInput.addEventListener("input", inputHandler);
+  maxPriceInput.addEventListener("input", inputHandler);
 
   const state = {
     saleStatusSelect,
@@ -80,8 +131,11 @@ const setupPropertySearchFilters = (form) => {
     priceHints,
     rentalSaleStatusValue,
     priceRequiresSaleStatus: minPriceInput.dataset.propertySearchPriceRequiresSaleStatus === "true",
+    listingTypeHintId: priceHints[0]?.id || LISTING_TYPE_HINT_ID,
+    priceRangeHintId: priceRangeHint?.id || PRICE_RANGE_HINT_ID,
     changeHandler,
     submitHandler,
+    inputHandler,
     priceRangeHint
   };
 
@@ -102,6 +156,8 @@ export const teardownPropertySearchFilters = () => {
 
     state.saleStatusSelect.removeEventListener("change", state.changeHandler);
     form.removeEventListener("submit", state.submitHandler);
+    state.minPriceInput.removeEventListener("input", state.inputHandler);
+    state.maxPriceInput.removeEventListener("input", state.inputHandler);
     delete form.dataset.propertySearchFiltersReady;
     propertySearchFilterState.delete(form);
   });
