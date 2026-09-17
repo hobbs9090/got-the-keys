@@ -29,7 +29,7 @@ RSpec.describe "Automated accessibility (axe-core)", type: :system, js: true do
     fill_in "user_email", with: user.email
     fill_in "user_password", with: "changeme123"
     click_button "Sign in"
-    expect(page).to have_css('[data-testid="flash-stack"]', wait: 5) # wait for the sign-in redirect before navigating on
+    expect(page).to have_no_button("Sign in", wait: 5) # let the sign-in redirect land before navigating on
 
     [mine_properties_path, edit_user_registration_path, new_property_appointment_path(property), new_property_offer_path(property)].each do |path|
       visit path
@@ -44,7 +44,7 @@ RSpec.describe "Automated accessibility (axe-core)", type: :system, js: true do
     fill_in "admin_email", with: admin.email
     fill_in "admin_password", with: "changeme123"
     click_button "Sign in"
-    expect(page).to have_css('[data-testid="flash-stack"]', wait: 5) # wait for the sign-in redirect before navigating on
+    expect(page).to have_no_button("Sign in", wait: 5) # let the sign-in redirect land before navigating on
 
     [admin_root_path, admin_bookings_path, admin_properties_path, admin_security_path].each do |path|
       visit path

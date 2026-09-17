@@ -112,7 +112,7 @@ RSpec.describe "JavaScript runtime", type: :system, js: true do
     fill_in "user_email", with: user.email
     fill_in "user_password", with: password
     click_button "Sign in"
-    expect(page).to have_css('[data-testid="flash-stack"]', wait: 5) # wait for the sign-in redirect before navigating on
+    expect(page).to have_no_button("Sign in", wait: 5) # let the sign-in redirect land before navigating on
   end
 
   def sign_in_as_admin(admin, password: "changeme123")
@@ -121,7 +121,7 @@ RSpec.describe "JavaScript runtime", type: :system, js: true do
     fill_in "admin_email", with: admin.email
     fill_in "admin_password", with: password
     click_button "Sign in"
-    expect(page).to have_css('[data-testid="flash-stack"]', wait: 5) # wait for the sign-in redirect before navigating on
+    expect(page).to have_no_button("Sign in", wait: 5) # let the sign-in redirect land before navigating on
   end
 
   def admin_user_search_styles
@@ -175,8 +175,12 @@ RSpec.describe "JavaScript runtime", type: :system, js: true do
     page.driver.browser.action.send_keys(:tab).perform
     expect(page).to have_css("#map-modal .site-modal__close:focus", wait: 5)
 
-    # The map iframe is keyboard-reachable (D2); whether the browser lands on it depends on the embedded
-    # document loading, so the spec moves focus to the link directly before checking the wrap-around.
+    # The map iframe stays keyboard-reachable (D2) — modal_components_spec asserts it carries no tabindex.
+    # Here it is taken out of the tab order for the duration: it loads a remote document that can take focus
+    # mid-assertion, which says nothing about the focus trap this example is checking.
+    page.execute_script(%(document.querySelectorAll("#map-modal iframe").forEach((frame) => frame.setAttribute("tabindex", "-1"));))
+
+    # Focus the last control in the dialog, then confirm Tab wraps back to the first one.
     page.execute_script(<<~JS)
       Array.from(document.querySelectorAll("#map-modal a")).find((link) => link.textContent.includes("View Larger Map")).focus();
     JS

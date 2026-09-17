@@ -1,5 +1,11 @@
 if defined?(Selenium::WebDriver)
   Selenium::WebDriver.logger.level = :error
+
+  # CHROMEDRIVER_PATH pins the driver binary. Selenium prefers whatever chromedriver sits on PATH, so an
+  # outdated one there cannot drive a newer Chrome; this override points at a matching driver instead.
+  if ENV["CHROMEDRIVER_PATH"].present?
+    Selenium::WebDriver::Chrome::Service.driver_path = ENV["CHROMEDRIVER_PATH"]
+  end
 end
 
 RSpec.configure do |config|
