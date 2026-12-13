@@ -1,5 +1,5 @@
 class ApplicationController < ActionController::Base
-  before_action :set_user_language
+  around_action :with_user_language
   before_action :normalize_timeout_flash_locale
   before_action :configure_permitted_parameters, if: :devise_controller?
   before_action :persist_pending_saved_property_request
@@ -78,9 +78,13 @@ class ApplicationController < ActionController::Base
     BookingConfiguration.current
   end
 
-  def set_user_language
+  # Scope the locale to this request: assigning I18n.locale directly would leave it set on the server thread
+  # for whatever that thread runs next.
+  def with_user_language(&)
     preferred_language = current_user&.language || current_admin&.language || session[:language]
-    I18n.locale = available_languages.include?(preferred_language.to_s) ? preferred_language : I18n.default_locale
+    locale = available_languages.include?(preferred_language.to_s) ? preferred_language : I18n.default_locale
+
+    I18n.with_locale(locale, &)
   end
 
   def normalize_timeout_flash_locale
@@ -102,7 +106,7 @@ class ApplicationController < ActionController::Base
     property_id = pending_save_property_id
     return if property_id.blank?
 
-    property = Property.find_by(id: property_id)
+    property = Property.publicly_visible.find_by(id: property_id)
     clear_pending_saved_property_request
     return if property.blank? || property.user == resource
 
@@ -125,6 +129,9 @@ class ApplicationController < ActionController::Base
   def requested_return_path
     path = pending_return_to_path.to_s
     return if path.blank?
+    # Only same-site paths: "//host" and "/\host" are protocol-relative URLs
+    # that would otherwise raise UnsafeRedirectError after sign-in.
+    return if path.start_with?("//") || path.include?("\\")
     return path if path.start_with?("/")
 
     nil

@@ -47,7 +47,7 @@ class PhotosController < ApplicationController
   end
 
   def photo_params
-    params.require(:photo).permit(:image_filename, :image_upload, :caption, :position, :primary)
+    params.require(:photo).permit(:image_filename, :image_upload, :caption, :position, :primary).merge(user_submitted: true)
   end
 
   def next_position

@@ -21,7 +21,7 @@ Prerequisites:
 - Bundler `2.x`
 - Node.js `22+`
 - npm
-- Firefox or Chrome
+- Google Chrome (headless browser specs and the README screenshot; selenium-manager fetches chromedriver)
 - SQLite3 tools and headers
 
 Boot locally:

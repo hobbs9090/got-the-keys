@@ -88,6 +88,10 @@ module Api
         permitted = params.permit(:q, :sale_status, :town_city, :min_bedrooms,
                                   :min_price, :max_price, :property_type, :featured, :sort)
         permitted = permitted.to_h.with_indifferent_access
+        # Price filters arrive in pence (spec §6); the catalogue compares pounds.
+        %i[min_price max_price].each do |key|
+          permitted[key] = Money.from_pence(permitted[key]) if permitted[key].present?
+        end
         permitted[:sale_status] = translate_sale_status(permitted[:sale_status]) if permitted[:sale_status].present?
         permitted[:sort]        = translate_sort(permitted[:sort]) if permitted[:sort].present?
         permitted

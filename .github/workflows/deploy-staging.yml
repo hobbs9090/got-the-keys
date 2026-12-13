@@ -132,6 +132,8 @@ jobs:
           DEPLOY_REF: ${{ steps.deploy_meta.outputs.ref }}
           APP_BUILD_SHA: ${{ steps.deploy_meta.outputs.short_sha }}
           APP_BUILD_NUMBER: ${{ github.run_number }}
+          SECRET_KEY_BASE: ${{ secrets.STAGING_SECRET_KEY_BASE }}
+          DEVISE_SECRET_KEY: ${{ secrets.STAGING_DEVISE_SECRET_KEY }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           DATABASE_NAME: ${{ vars.DATABASE_NAME }}
           DATABASE_HOST: ${{ secrets.DATABASE_HOST }}

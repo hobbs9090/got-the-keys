@@ -51,6 +51,7 @@ RSpec.describe "Flash dismissal", type: :system, js: true do
     user = FactoryBot.create(:user, email: "localized-timeout-flash-user@example.com", password: "changeme123", password_confirmation: "changeme123")
 
     visit new_language_path(language: "it", return_to: new_user_session_path)
+    dismiss_cookie_banner_if_present
 
     fill_in "user_email", with: user.email
     fill_in "user_password", with: "changeme123"

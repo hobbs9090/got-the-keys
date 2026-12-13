@@ -10,9 +10,9 @@ require "image_processing/mini_magick"
 # are written to public/uploads/photo_cache/ on first request; subsequent hits
 # are served straight from disk via send_file.
 #
-# Cache-Control: public, max-age=30 days, immutable — clients and CDNs may cache
-# aggressively because photo IDs are stable and we purge the cache directory
-# when a photo is replaced (see Photo#purge_uploaded_image).
+# Cache-Control: public, max-age=30 days — clients and CDNs may cache for a
+# while; the on-disk variants are purged when a photo's image changes or the
+# photo is deleted (see Photo#purge_cached_variants).
 class ImagesController < ActionController::Base
   ALLOWED_WIDTHS = [200, 400, 800, 1200, 1600].freeze
   MAX_AGE        = 30.days.to_i
@@ -31,7 +31,7 @@ class ImagesController < ActionController::Base
     # Verify the resolved path stays within the upload root before serving.
     return head :not_found unless confined_to_upload_root?(target)
 
-    response.set_header("Cache-Control", "public, max-age=#{MAX_AGE}, immutable")
+    response.set_header("Cache-Control", "public, max-age=#{MAX_AGE}")
     send_file target.to_s, type: mime_for(source), disposition: :inline
   rescue ActiveRecord::RecordNotFound
     head :not_found

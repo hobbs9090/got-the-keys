@@ -70,7 +70,10 @@ const tick = () => {
 
 const extendSession = async (dialog) => {
   try {
-    await fetch(window.location.href, { method: "HEAD", credentials: "same-origin", cache: "no-store" });
+    const response = await fetch(window.location.href, { method: "HEAD", credentials: "same-origin", cache: "no-store" });
+    // An expired session answers with a redirect to sign-in (followed by
+    // fetch), so only a direct 2xx means the session really was extended.
+    if (!response.ok || response.redirected) return;
   } catch (_error) {
     // A failed ping simply leaves the original deadline in place.
     return;

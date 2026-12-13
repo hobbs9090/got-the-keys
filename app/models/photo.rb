@@ -3,7 +3,7 @@ class Photo < ApplicationRecord
   IMAGE_UPLOAD_CONTENT_TYPES = %w[image/jpeg image/pjpeg image/jpg image/png image/webp image/gif].freeze
   UPLOADED_IMAGE_PREFIX = "/uploads/property_photos/".freeze
 
-  attr_accessor :image_upload
+  attr_accessor :image_upload, :user_submitted
 
   belongs_to :property
 
@@ -13,12 +13,22 @@ class Photo < ApplicationRecord
   validates :position, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validate :image_upload_is_supported
   validate :image_filename_is_safe
+  validate :image_filename_is_not_an_upload_reference, if: :user_submitted
 
   scope :ordered, -> { order(primary: :desc, position: :asc, id: :asc) }
 
   after_save_commit :clear_other_primary_flags, if: :primary?
   after_save_commit :persist_image_upload!, if: -> { image_upload.present? }
+  after_save_commit :purge_cached_variants, if: :saved_change_to_image_filename?
   after_destroy_commit :remove_uploaded_image_file
+  after_destroy_commit :purge_cached_variants
+
+  # Resized copies written by ImagesController (photo_cache/<id>-w<width>.<ext>).
+  def purge_cached_variants
+    return if id.blank?
+
+    Dir.glob(image_upload_root.join("photo_cache", "#{id}-w*").to_s).each { |path| FileUtils.rm_f(path) }
+  end
 
   private
 
@@ -44,6 +54,13 @@ class Photo < ApplicationRecord
     relative_path = value.delete_prefix(UPLOADED_IMAGE_PREFIX) if value.start_with?(UPLOADED_IMAGE_PREFIX)
     relative_path ||= value
     return if UploadPathSafety.safe_relative_path?(relative_path)
+
+    errors.add(:image_filename, :invalid)
+  end
+
+  def image_filename_is_not_an_upload_reference
+    return unless will_save_change_to_image_filename?
+    return unless UploadPathSafety.upload_reference?(image_filename)
 
     errors.add(:image_filename, :invalid)
   end
@@ -92,9 +109,12 @@ class Photo < ApplicationRecord
   def uploaded_image_absolute_path(path)
     return if path.blank? || !uploaded_photo_image_path?(path)
 
+    relative_path = path.delete_prefix(UPLOADED_IMAGE_PREFIX)
+    return unless UploadPathSafety.within_folder?(relative_path, property_id, id)
+
     UploadPathSafety.confined_path(
       root: image_upload_root.join("property_photos"),
-      relative_path: path.delete_prefix(UPLOADED_IMAGE_PREFIX),
+      relative_path: relative_path,
       must_exist: true
     )
   end

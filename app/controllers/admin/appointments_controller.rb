@@ -21,6 +21,7 @@ class Admin::AppointmentsController < Admin::BaseController
 
   def update
     @appointment.assign_attributes(appointment_params.merge(admin: current_admin))
+    @appointment.admin_scheduling = true
 
     if @appointment.save
       redirect_to admin_appointment_path(@appointment), notice: t("ui.admin.flash.appointment_updated")

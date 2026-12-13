@@ -164,7 +164,7 @@ The app targets WCAG 2.2 AA (AAA where achievable); the audit and backlog live i
 Three layers of checks are available:
 
 - `bin/rails accessibility:lint` renders the main guest pages against the seeded development database and reports duplicate ids, unlabelled fields, heading order, landmarks, empty link or button names, missing skip links and similar structural defects without a browser. Set `ACCESSIBILITY_LINT_STRICT=1` to make it exit non-zero.
-- `spec/system/accessibility_axe_spec.rb` runs axe-core (WCAG 2.x A/AA and best-practice rules) in headless Firefox across representative public, member and admin pages as part of the normal RSpec run.
+- `spec/system/accessibility_axe_spec.rb` runs axe-core (WCAG 2.x A/AA and best-practice rules) in headless Chrome across representative public, member and admin pages as part of the normal RSpec run.
 - `spec/lib/theme_contrast_spec.rb` computes contrast ratios from the design tokens in `theme.scss` so a colour change cannot regress text below 4.5:1 or controls below 3:1 in either theme.
 
 Good manual exercises for trainees:

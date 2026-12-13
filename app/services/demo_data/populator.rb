@@ -128,6 +128,7 @@ module DemoData
       sequence, first_name, last_name = next_available_user_identity
 
       User.create!(
+        confirmed_at: Time.current,
         first_name: first_name,
         last_name: last_name,
         language: 'en',

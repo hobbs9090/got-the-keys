@@ -22,15 +22,20 @@ module Api
       def destroy
         ActiveRecord::Base.transaction do
           anonymized_email = "deleted-#{current_user.id}@deleted.gotthekeys.invalid"
+          # Scramble the password and lock the account so the old credentials
+          # (with the predictable anonymised email) can never sign in again.
           current_user.update_columns(
-            email:          anonymized_email,
-            first_name:     "Deleted",
-            last_name:      "User",
-            mobile_number:  nil,
-            updated_at:     Time.current
+            email:              anonymized_email,
+            first_name:         "Deleted",
+            last_name:          "User",
+            mobile_number:      nil,
+            encrypted_password: Devise::Encryptor.digest(User, SecureRandom.hex(32)),
+            locked_at:          Time.current,
+            unlock_token:       nil,
+            updated_at:         Time.current
           )
-          current_user.api_refresh_tokens.active.find_each(&:revoke!)
-          current_user.rotate_jwt_jti!
+          current_user.saved_searches.update_all(email: anonymized_email, updated_at: Time.current)
+          current_user.revoke_api_sessions!(reason: "account_deleted")
         end
 
         render json: { deleted: true }, status: :ok

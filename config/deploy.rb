@@ -12,6 +12,11 @@ set :repo_url, ENV.fetch('DEPLOY_REPO_URL', 'git@github.com:hobbs9090/got-the-ke
 set :branch, ENV.fetch('DEPLOY_BRANCH', 'main')
 set :ssh_options, forward_agent: true
 
+# SSHKit's debug log records every exported default_env value, which includes
+# SECRET_KEY_BASE, DEVISE_SECRET_KEY and database/SMTP passwords. Never write
+# that log to disk on CI runners.
+set :format_options, log_file: (ENV["CI"] ? nil : "log/capistrano.log")
+
 # Default branch is :main
 # ask :branch, `git rev-parse --abbrev-ref HEAD`.chomp
 
@@ -40,6 +45,7 @@ append :linked_dirs,
        'tmp/cache',
        'tmp/sockets',
        'storage',
+       'public/uploads',
        'vendor/bundle',
        'node_modules'
 
@@ -57,6 +63,47 @@ namespace :deploy do
   desc "Reset and reseed the database when the stage requires it"
   task :reset_if_configured do
     invoke "deploy:reset" if fetch(:reset_db_on_deploy, false)
+  end
+
+  desc "Copies uploads stranded inside earlier release directories into shared/public/uploads"
+  task :rescue_release_uploads do
+    on roles(:app) do
+      shared_uploads = shared_path.join("public", "uploads")
+      marker = shared_uploads.join(".release_uploads_rescued")
+      next if test("[ -f #{marker} ]")
+
+      execute :mkdir, "-p", shared_uploads
+
+      # Before public/uploads was a linked dir, each release kept its own
+      # uploads. Copy newest release first with no-clobber, so the newest copy
+      # of each file wins. Runs once; the marker stops later deploys from
+      # resurrecting files deleted after the switch.
+      release_dirs = capture(:ls, "-1t", releases_path).split
+      release_dirs.each do |release|
+        release_uploads = releases_path.join(release, "public", "uploads")
+        next unless test("[ -d #{release_uploads} ] && [ ! -L #{release_uploads} ]")
+
+        execute :cp, "-an", "#{release_uploads}/.", "#{shared_uploads}/"
+      end
+
+      execute :touch, marker
+    end
+  end
+
+  desc "Signals the Solid Queue worker to restart on the new release"
+  task :restart_jobs do
+    on roles(:app) do
+      # The worker runs as a systemd user service owned by the app user, with a
+      # path unit watching this file (see docs/DEPLOYMENT_OPERATIONS.md). The
+      # deploy SSH user can't manage another user's services, so it signals by
+      # touching the trigger instead.
+      trigger = shared_path.join("tmp", "restart-jobs.txt")
+      if test("[ -w #{trigger} ]")
+        execute :touch, trigger
+      else
+        warn "Solid Queue restart trigger #{trigger} is missing or not writable; background jobs keep running the previous release."
+      end
+    end
   end
 
   desc "Writes deploy build metadata for runtime diagnostics"
@@ -92,5 +139,7 @@ namespace :deploy do
 
 end
 
+before "deploy:symlink:linked_dirs", "deploy:rescue_release_uploads"
 after "deploy:published", "deploy:reset_if_configured"
 before "passenger:restart", "deploy:write_build_metadata"
+after "deploy:finished", "deploy:restart_jobs"

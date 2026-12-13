@@ -151,7 +151,8 @@ module DemoData
 
     def create_users(user_specs)
       user_specs.each_with_object({}) do |attributes, memo|
-        memo[attributes.fetch(:email)] = User.create!(attributes)
+        # Demo accounts are created confirmed: there is no inbox to confirm from.
+        memo[attributes.fetch(:email)] = User.create!({ confirmed_at: Time.current }.merge(attributes))
       end
     end
 
@@ -249,7 +250,7 @@ module DemoData
             internal_notes: attributes[:internal_notes],
             status: "pending",
             visit_outcome: attributes[:visit_outcome]
-          }.merge(skip_slot_validation: true)
+          }.merge(skip_slot_validation: true, skip_notifications: true)
         )
 
         next if final_status == "pending" && scheduled_at == requested_time && attributes[:visit_outcome].blank?

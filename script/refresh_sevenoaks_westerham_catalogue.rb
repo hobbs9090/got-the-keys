@@ -195,6 +195,7 @@ owners =
       password_confirmation: "secret1",
       terms_of_service: true
     )
+    user.confirmed_at ||= Time.current
     user.save!
     user
   end

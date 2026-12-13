@@ -28,6 +28,8 @@ end
 
 gem 'bcrypt', '~> 3.1.18'
 gem 'nokogiri', '~> 1.16'
+# json 3.x drops the create_additions option that sprockets 4.2 still passes.
+gem 'json', '~> 2.19', '>= 2.19.9'
 
 group :development, :test do
   gem 'rspec-rails', '~> 8.0'
@@ -46,6 +48,7 @@ group :development do
   gem 'capistrano-rails', '~> 1.7'
   gem 'bcrypt_pbkdf', '~> 1.1'
   gem 'ed25519', '~> 1.3'
+  gem 'net-ssh', '~> 7.3', '>= 7.3.10'
   gem 'letter_opener', '~> 1.10'
   gem 'ruby-lsp', require: false
   gem 'ruby-lsp-rails', require: false
@@ -62,13 +65,13 @@ end
 
 group :staging, :production do
   gem 'letter_opener_web', '~> 3.0'
-  gem 'passenger', '~> 6.1'
+  gem 'passenger', '~> 6.2', '>= 6.2.2'
   gem 'pg', '~> 1.5'
   gem 'solid_cache'
   gem 'solid_queue'
 end
 
-gem "image_processing", "~> 1.14"
+gem "image_processing", "~> 2.0", ">= 2.0.3"
 gem "mini_magick", "~> 5.0"
 gem "prawn", "~> 2.5"
 

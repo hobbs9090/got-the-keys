@@ -6,6 +6,8 @@ class Admin < ApplicationRecord
   devise :two_factor_authenticatable, :two_factor_backupable, :timeoutable
 
   validates :language, inclusion: { in: AppSettings.available_languages }
+  validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: false
+  validates :email, uniqueness: { case_sensitive: false }, if: :will_save_change_to_email?
 
   def display_name
     local_name = email.to_s.split("@", 2).first.to_s.tr("._-", " ").squish

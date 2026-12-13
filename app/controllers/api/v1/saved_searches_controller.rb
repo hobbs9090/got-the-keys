@@ -67,9 +67,9 @@ module Api
                              end
         end
 
-        # Map *_pence to model fields (which are already integer pence).
-        permitted[:min_price] = permitted.delete(:min_price_pence) if permitted.key?(:min_price_pence)
-        permitted[:max_price] = permitted.delete(:max_price_pence) if permitted.key?(:max_price_pence)
+        # Map *_pence to the model's whole-pound fields.
+        permitted[:min_price] = Money.from_pence(permitted.delete(:min_price_pence)) if permitted.key?(:min_price_pence)
+        permitted[:max_price] = Money.from_pence(permitted.delete(:max_price_pence)) if permitted.key?(:max_price_pence)
 
         permitted
       end

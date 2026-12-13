@@ -96,7 +96,11 @@ Devise.setup do |config|
   # able to access the website for two days without confirming his account,
   # access will be blocked just in the third day. Default is 0.days, meaning
   # the user cannot access the website without confirming his account.
-  config.allow_unconfirmed_access_for = 0.days
+  # Users may sign in before confirming. Confirmation gates something else:
+  # customer records (offers, viewings, applications, enquiries) are matched
+  # to an account by email, so they are only shown once the user has proved
+  # they own that address (see User#verified_customer_email).
+  config.allow_unconfirmed_access_for = nil
 
   # A period that the user is allowed to confirm their account before their
   # token becomes invalid. For example, if set to 3.days, the user can confirm
@@ -104,7 +108,7 @@ Devise.setup do |config|
   # their account can't be confirmed with the token any more.
   # Default is nil, meaning there is no restriction on how long a user can take
   # before confirming their account.
-  # config.confirm_within = 3.days
+  config.confirm_within = 7.days
 
   # If true, requires any email changes to be confirmed (exactly the same way as
   # initial account confirmation) to be applied. Requires additional unconfirmed_email
@@ -231,8 +235,12 @@ Devise.setup do |config|
   # so you need to do it manually. For the users scope, it would be:
   # config.omniauth_path_prefix = "/my_engine/users/auth"
 
-  config.secret_key = ENV.fetch('DEVISE_SECRET_KEY') do
+  # Staging is a hosted, internet-facing environment too: never let it fall
+  # back to the public development key. Without DEVISE_SECRET_KEY it derives
+  # from the (server-provided) secret_key_base, which is Devise's own default.
+  config.secret_key = ENV["DEVISE_SECRET_KEY"].presence || begin
     raise ArgumentError, "DEVISE_SECRET_KEY environment variable must be set in production" if Rails.env.production?
-    "insecure-devise-secret-for-dev-and-test-only"
+
+    Rails.env.local? ? "insecure-devise-secret-for-dev-and-test-only" : Rails.application.secret_key_base
   end
 end

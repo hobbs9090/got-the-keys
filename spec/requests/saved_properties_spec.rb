@@ -266,4 +266,45 @@ RSpec.describe "Saved properties", type: :request do
     expect(response).to redirect_to(property_path(property))
     expect(user.reload.saved_listings).to include(property)
   end
+
+  describe "unpublished listings" do
+    let(:draft) { FactoryBot.create(:property, :draft, address_line_1: "9 Hidden Lane") }
+
+    it "cannot be saved by other users" do
+      sign_in user
+
+      post property_saved_property_path(draft)
+
+      expect(response).to redirect_to(properties_path)
+      expect(user.saved_listings).not_to include(draft)
+    end
+
+    it "cannot be saved through the sign-in save prompt" do
+      post user_session_path, params: {
+        user: { email: user.email, password: "changeme123" },
+        return_to: property_path(property),
+        save_property_id: draft.id
+      }
+
+      expect(user.saved_listings).not_to include(draft)
+    end
+
+    it "are not listed on the saved homes page once withdrawn" do
+      user.saved_properties.create!(property: draft)
+      sign_in user
+
+      get mine_properties_path
+
+      expect(response.body).not_to include("9 Hidden Lane")
+    end
+  end
+
+  it "ignores protocol-relative return paths after sign in" do
+    post user_session_path, params: {
+      user: { email: user.email, password: "changeme123" },
+      return_to: "//evil.example/phish"
+    }
+
+    expect(response.location).not_to include("evil.example")
+  end
 end

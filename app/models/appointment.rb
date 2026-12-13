@@ -9,10 +9,22 @@ class Appointment < ApplicationRecord
   # deadline is relative to the actual scheduled start, not the calendar day,
   # so same-day and DST-crossing bookings do not stay editable after the cutoff.
   CUSTOMER_SELF_SERVICE_CUTOFF = 2.hours
-  ACCESS_TOKEN_BYTES = 32
+  # Legacy (pre-2026-12) manage links stored a SHA-256 digest of a random token
+  # per appointment. They are still honoured until access_token_expires_at.
   ACCESS_TOKEN_TTL = 30.days
+  # Manage links now carry a stateless signed token bound to the reference.
+  # Any email can mint a fresh one without invalidating earlier links, and
+  # nothing secret is stored in the database or in job arguments.
+  MANAGE_TOKEN_PURPOSE = :appointment_manage
+  MANAGE_TOKEN_GRACE = 1.day
+  MANAGE_TOKEN_MINIMUM_TTL = 1.day
   PHONE_FORMAT = /\A\+?[0-9().\-\s]{7,20}\z/.freeze
   attr_accessor :skip_slot_validation
+  # Admin scheduling keeps the historic, looser slot rules (no booking-window,
+  # slot-grid or past-time checks) while still preventing double bookings.
+  attr_accessor :admin_scheduling
+  # Seeded/demo data must not email customers or enqueue notification jobs.
+  attr_accessor :skip_notifications
 
   # Admin customer directory rows are loaded through Appointment-backed SQL
   # projections, so these aliases need explicit datetime casting.
@@ -31,7 +43,7 @@ class Appointment < ApplicationRecord
   before_validation :synchronize_requested_and_scheduled_times
 
   validates :customer_name, :customer_email, :customer_phone, :requested_time, :scheduled_at, :duration_minutes, :status, :public_reference,
-            :access_token_digest, :access_token_expires_at, presence: true
+            presence: true
   validates :customer_name, length: { maximum: 100 }
   validates :customer_email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
   validates :customer_phone, format: { with: PHONE_FORMAT, message: ->(_record, _data) { I18n.t("ui.validation.phone_number") } }, allow_blank: true
@@ -53,9 +65,9 @@ class Appointment < ApplicationRecord
   before_save :recheck_slot_under_property_lock, if: :needs_slot_validation?
 
   after_create_commit :record_creation_event
-  after_create_commit :send_creation_notification
+  after_create_commit :send_creation_notification, unless: :skip_notifications
   after_update_commit :record_change_event, if: :noteworthy_change?
-  after_update_commit :send_status_notification, if: :notification_worthy_change?
+  after_update_commit :send_status_notification, if: :notification_worthy_change?, unless: :skip_notifications
 
   def to_param
     public_reference
@@ -105,21 +117,44 @@ class Appointment < ApplicationRecord
     Time.current > self_service_expires_at
   end
 
+  # True for a current signed manage token, or for a legacy digest token that
+  # has not yet expired.
   def valid_access_token?(token)
-    return false if token.blank? || access_token_expired?
+    return false if token.blank?
+
+    valid_manage_token?(token) || valid_legacy_access_token?(token)
+  end
+
+  # A signed, URL-safe token for the customer's manage link. Valid until a day
+  # after the viewing (and never for less than a day from now).
+  def manage_token
+    self.class.manage_token_verifier.generate(
+      public_reference,
+      purpose: MANAGE_TOKEN_PURPOSE,
+      expires_at: manage_token_expires_at
+    )
+  end
+  alias_method :access_token, :manage_token
+
+  def manage_token_expires_at
+    floor = Time.current + MANAGE_TOKEN_MINIMUM_TTL
+    return floor if scheduled_at.blank?
+
+    [scheduled_at + MANAGE_TOKEN_GRACE, floor].max
+  end
+
+  def valid_manage_token?(token)
+    return false if public_reference.blank?
+
+    reference = self.class.manage_token_verifier.verified(token.to_s, purpose: MANAGE_TOKEN_PURPOSE)
+    reference.is_a?(String) && ActiveSupport::SecurityUtils.secure_compare(reference, public_reference)
+  end
+
+  def valid_legacy_access_token?(token)
+    return false if access_token_digest.blank? || access_token_expired?
 
     digest = self.class.access_token_digest_for(token)
     ActiveSupport::SecurityUtils.secure_compare(digest, access_token_digest.to_s)
-  end
-
-  def access_token
-    @access_token
-  end
-
-  def issue_access_token!(expires_at: self.class.default_access_token_expires_at)
-    assign_new_access_token(expires_at:)
-    save!(validate: false)
-    access_token
   end
 
   def access_token_expired?
@@ -130,8 +165,13 @@ class Appointment < ApplicationRecord
     Digest::SHA256.hexdigest(token.to_s)
   end
 
-  def self.default_access_token_expires_at
-    Time.current + ACCESS_TOKEN_TTL
+  def self.manage_token_verifier
+    @manage_token_verifier ||= ActiveSupport::MessageVerifier.new(
+      Rails.application.key_generator.generate_key("got_the_keys:appointment_manage_token", 64),
+      digest: "SHA256",
+      serializer: JSON,
+      url_safe: true
+    )
   end
 
   def customer_history
@@ -156,17 +196,6 @@ class Appointment < ApplicationRecord
     self.duration_minutes ||= configuration.slot_duration_minutes
     self.status ||= "pending"
     self.public_reference ||= generate_reference
-    assign_new_access_token if access_token_digest.blank?
-  end
-
-  def assign_new_access_token(expires_at: self.class.default_access_token_expires_at)
-    self.access_token_expires_at = expires_at
-
-    loop do
-      @access_token = SecureRandom.urlsafe_base64(ACCESS_TOKEN_BYTES)
-      self.access_token_digest = self.class.access_token_digest_for(@access_token)
-      break unless self.class.exists?(access_token_digest:)
-    end
   end
 
   def synchronize_requested_and_scheduled_times
@@ -181,13 +210,36 @@ class Appointment < ApplicationRecord
     end
   end
 
+  # Only re-check availability when the booking's occupancy actually changes:
+  # a new booking, a moved/resized slot, or a cancelled/finished viewing being
+  # made active again. Edits to notes, contact details or pending->confirmed
+  # must not fail just because the viewing is now inside the lead time.
   def needs_slot_validation?
-    !skip_slot_validation && property.present? && scheduled_at.present? && duration_minutes.present? && status.in?(ACTIVE_STATUSES)
+    return false if skip_slot_validation
+    return false unless property.present? && scheduled_at.present? && duration_minutes.present? && status.in?(ACTIVE_STATUSES)
+
+    new_record? || slot_changing? || reactivating?
+  end
+
+  def slot_changing?
+    will_save_change_to_scheduled_at? || will_save_change_to_duration_minutes? || will_save_change_to_property_id?
+  end
+
+  def reactivating?
+    will_save_change_to_status? && !status_in_database.in?(ACTIVE_STATUSES)
+  end
+
+  def slot_available_under_booking_rules?
+    AppointmentAvailability.new(property: property).slot_available?(
+      scheduled_at,
+      duration_minutes:,
+      excluding_appointment: self,
+      enforce_booking_rules: !admin_scheduling
+    )
   end
 
   def slot_available_for_active_bookings
-    availability = AppointmentAvailability.new(property: property)
-    return if availability.slot_available?(scheduled_at, duration_minutes:, excluding_appointment: self)
+    return if slot_available_under_booking_rules?
 
     errors.add(:scheduled_at, I18n.t("ui.appointments.validation.slot_unavailable"))
   end
@@ -198,8 +250,7 @@ class Appointment < ApplicationRecord
   # surrounding save transaction commits.
   def recheck_slot_under_property_lock
     property.with_lock do
-      availability = AppointmentAvailability.new(property: property)
-      next if availability.slot_available?(scheduled_at, duration_minutes:, excluding_appointment: self)
+      next if slot_available_under_booking_rules?
 
       errors.add(:scheduled_at, I18n.t("ui.appointments.validation.slot_unavailable")) if errors[:scheduled_at].empty?
       throw(:abort)
@@ -243,7 +294,7 @@ class Appointment < ApplicationRecord
   end
 
   def send_creation_notification
-    AppointmentNotificationJob.perform_later(id, "created", access_token)
+    AppointmentNotificationJob.perform_later(id, "created")
   end
 
   def record_change_event

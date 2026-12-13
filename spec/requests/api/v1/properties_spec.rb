@@ -30,6 +30,14 @@ RSpec.describe "Api::V1::Properties", type: :request do
       expect(ids).not_to include(visible.id, other.id)
     end
 
+    it "takes price filters in pence" do
+      get "/api/v1/properties", params: { sale_status: "for_sale", max_price: 60_000_000 }
+      ids = json_body["data"].map { |row| row["id"] }
+      expect(ids).to include(visible.id)
+      expect(ids).not_to include(other.id)
+      expect(json_body["data"].find { |row| row["id"] == visible.id }["asking_price_pence"]).to eq(50_000_000)
+    end
+
     it "filters by property_type" do
       flat = create(:property, listing_state: "published", property_type: "Flat")
 

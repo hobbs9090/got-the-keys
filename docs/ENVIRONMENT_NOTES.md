@@ -179,7 +179,8 @@ Useful overrides:
 - `README_SCREENSHOT_PATH`
 - `README_SCREENSHOT_WIDTH`
 - `README_SCREENSHOT_HEIGHT`
-- `README_SCREENSHOT_BROWSER`
+
+The screenshot is always taken with headless Chrome.
 
 ## Read Next
 

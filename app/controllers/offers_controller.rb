@@ -3,7 +3,9 @@ class OffersController < ApplicationController
 
   before_action :set_property, except: :show
   before_action :set_offer_by_reference, only: :show
-  before_action :authenticate_user!, only: :withdraw
+  before_action :authorize_offer_viewer!, only: :show
+  before_action :authenticate_user!, except: :show
+  before_action :ensure_property_is_publicly_visible!, only: [:new, :create]
   before_action :ensure_sale_listing!, except: :show
   before_action :ensure_current_user_is_not_owner!, only: [:new, :create]
   before_action :set_offer, only: :withdraw
@@ -21,7 +23,7 @@ class OffersController < ApplicationController
     @offer.confirmation_required = true
 
     if @offer.save
-      redirect_to offer_path(@offer.public_reference), notice: t("ui.offers.flash.created")
+      redirect_after_customer_submission(offer_path(@offer.public_reference), notice: t("ui.offers.flash.created"))
     else
       render :new, status: :unprocessable_entity
     end
@@ -77,8 +79,12 @@ class OffersController < ApplicationController
     @offer = Offer.includes(:property, :offer_events).find_by!(public_reference: params[:public_reference])
   end
 
+  def authorize_offer_viewer!
+    authorize_transaction_viewer!(customer_email: @offer.buyer_email, property: @offer.property)
+  end
+
   def ensure_current_user_owns_offer!
-    return if @offer.buyer_email.to_s.strip.casecmp?(current_user.email.to_s.strip)
+    return if current_user.owns_customer_email?(@offer.buyer_email)
 
     redirect_to mine_properties_path, alert: t("ui.offers.alerts.not_your_offer")
   end

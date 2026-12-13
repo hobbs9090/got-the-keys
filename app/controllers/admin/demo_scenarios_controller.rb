@@ -2,6 +2,9 @@ class Admin::DemoScenariosController < Admin::BaseController
   before_action :load_scenario_loader
   before_action :ensure_baseline_admin_scenario!, only: %i[show apply]
 
+  IMPORT_STASH_DIR = Rails.root.join("tmp", "demo_imports")
+  IMPORT_TOKEN_FORMAT = /\A\h{32}\z/
+
   PERFORMANCE_SEED_DEFAULTS = {
     user_count: DemoData::Populator::DEFAULT_USER_COUNT,
     property_count: DemoData::Populator::DEFAULT_PROPERTY_COUNT,
@@ -81,17 +84,27 @@ class Admin::DemoScenariosController < Admin::BaseController
   def preview_import
     @raw_yaml = imported_yaml_source
     @preview = @scenario_loader.preview_yaml(@raw_yaml)
-    session[:demo_scenario_import_yaml] = @raw_yaml
+    stash_import_yaml(@raw_yaml)
     render :import_preview
   rescue StandardError => error
     redirect_to import_admin_demo_scenarios_path, alert: error.message
   end
 
   def apply_import
-    raw_yaml = session[:demo_scenario_import_yaml]
+    raw_yaml = stashed_import_yaml
+    raise ArgumentError, t("ui.admin.flash.demo_import_expired", default: "The import preview has expired. Upload the file again.") if raw_yaml.blank?
+
+    scenario = @scenario_loader.preview_yaml(raw_yaml)
+    unless params[:confirm_demo_scenario].to_s == scenario.fetch(:key).to_s
+      return redirect_to(
+        import_admin_demo_scenarios_path,
+        alert: t("ui.admin.flash.demo_scenario_confirmation_required", phrase: scenario.fetch(:key))
+      )
+    end
+
     actor_email = current_admin.email
     summary = @scenario_loader.apply_yaml!(yaml_source: raw_yaml, actor_email:)
-    session.delete(:demo_scenario_import_yaml)
+    discard_stashed_import
     reauthenticate_admin(actor_email)
 
     redirect_to admin_demo_scenarios_path, notice: t("ui.admin.flash.imported_demo_scenario", name: summary.fetch(:name))
@@ -113,6 +126,34 @@ class Admin::DemoScenariosController < Admin::BaseController
 
   def load_scenario_loader
     @scenario_loader = DemoData::ScenarioLoader.new
+  end
+
+  # The YAML can be far larger than the 4 KB cookie session, so keep it on
+  # disk and only carry an opaque token in the session.
+  def stash_import_yaml(raw_yaml)
+    discard_stashed_import
+    token = SecureRandom.hex(16)
+    FileUtils.mkdir_p(IMPORT_STASH_DIR)
+    File.write(IMPORT_STASH_DIR.join("#{token}.yml"), raw_yaml.to_s)
+    session[:demo_scenario_import_token] = token
+  end
+
+  def stashed_import_path
+    token = session[:demo_scenario_import_token].to_s
+    return unless token.match?(IMPORT_TOKEN_FORMAT)
+
+    IMPORT_STASH_DIR.join("#{token}.yml")
+  end
+
+  def stashed_import_yaml
+    path = stashed_import_path
+    path&.exist? ? path.read : nil
+  end
+
+  def discard_stashed_import
+    path = stashed_import_path
+    FileUtils.rm_f(path) if path
+    session.delete(:demo_scenario_import_token)
   end
 
   def imported_yaml_source

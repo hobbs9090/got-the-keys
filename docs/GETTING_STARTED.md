@@ -19,7 +19,7 @@ Install:
 - Bundler `2.x`
 - Node.js `22+`
 - npm
-- Firefox or Chrome
+- Google Chrome (headless browser specs; selenium-manager fetches chromedriver)
 - SQLite3 libraries and command-line tools
 
 Helpful tooling:

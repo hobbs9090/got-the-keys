@@ -1,5 +1,7 @@
 zh:
   ui:
+    account:
+      confirm_email_to_view_records: "请先确认您的电子邮件地址，才能查看您的报价、看房预约和租房申请。请查看收件箱，或在登录页面重新发送确认邮件。"
     site_header:
       eyebrow: 房产平台
       admin_bookings: 预约

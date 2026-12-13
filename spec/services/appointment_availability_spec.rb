@@ -193,4 +193,44 @@ RSpec.describe AppointmentAvailability do
     expect(availability.slot_available?(slot, duration_minutes: 45)).to be(false)
   end
 
+  it "requires a gap of exactly one buffer between viewings, not two" do
+    FactoryBot.create(
+      :appointment,
+      :confirmed,
+      property:,
+      requested_time: booking_time(2026, 3, 31, 10, 0),
+      scheduled_at: booking_time(2026, 3, 31, 10, 0),
+      duration_minutes: 45
+    )
+
+    availability = described_class.new(property: property, configuration: configuration)
+
+    # 10:00-10:45 plus a 15 minute buffer leaves 11:00 free...
+    expect(availability.slot_available?(booking_time(2026, 3, 31, 11, 0), duration_minutes: 45)).to be(true)
+    # ...but not a slot that starts inside the buffer.
+    expect(availability.slot_available?(booking_time(2026, 3, 31, 10, 50), duration_minutes: 45)).to be(false)
+  end
+
+  describe "customer booking rules" do
+    let(:availability) { described_class.new(property: property, configuration: configuration) }
+
+    it "rejects past, out-of-window and off-grid starts only when enforced" do
+      past = booking_time(2026, 3, 27, 10, 0)
+      beyond_window = booking_time(2026, 4, 30, 10, 0)
+      off_grid = booking_time(2026, 4, 1, 10, 7)
+
+      [past, beyond_window, off_grid].each do |starts_at|
+        expect(availability.slot_available?(starts_at, duration_minutes: 45, enforce_booking_rules: true)).to be(false)
+      end
+
+      expect(availability.slot_available?(off_grid, duration_minutes: 45)).to be(true)
+      expect(availability.slot_available?(booking_time(2026, 4, 1, 10, 0), duration_minutes: 45, enforce_booking_rules: true)).to be(true)
+    end
+
+    it "accepts every slot the picker offers" do
+      slots = availability.next_slots(limit: 20)
+
+      expect(slots).to all(satisfy { |slot| availability.slot_available?(slot.starts_at, duration_minutes: configuration.slot_duration_minutes, enforce_booking_rules: true) })
+    end
+  end
 end

@@ -47,4 +47,53 @@ RSpec.describe "Photos", type: :request do
     expect(photo.image_filename).to match(%r{\A/uploads/property_photos/#{property.id}/#{photo.id}/[0-9a-f]{32}\.jpeg\z})
     expect(Rails.root.join("tmp", "uploads", photo.image_filename.delete_prefix("/uploads/"))).to exist
   end
+
+  describe "stored upload paths" do
+    let(:upload_root) { Rails.root.join("tmp", "uploads") }
+    let(:victim_property) { FactoryBot.create(:property) }
+    let(:victim_photo) { FactoryBot.create(:photo, property: victim_property) }
+    let(:victim_relative_path) { "property_photos/#{victim_property.id}/#{victim_photo.id}/victim.jpg" }
+    let(:victim_file) { upload_root.join(victim_relative_path) }
+
+    before do
+      FileUtils.mkdir_p(victim_file.dirname)
+      File.binwrite(victim_file, "victim")
+    end
+
+    after { FileUtils.rm_rf(upload_root.join("property_photos", victim_property.id.to_s)) }
+
+    it "rejects photos that point at another stored upload" do
+      sign_in owner
+
+      expect do
+        post property_photos_path(property), params: {
+          photo: { image_filename: "/uploads/#{victim_relative_path}", caption: "Copied", position: 1 }
+        }
+      end.not_to change(Photo, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+
+    it "never deletes a file outside the photo's own upload folder" do
+      foreign_photo = FactoryBot.create(:photo, property:, image_filename: "/uploads/#{victim_relative_path}")
+      sign_in owner
+
+      delete property_photo_path(property, foreign_photo)
+
+      expect(Photo.exists?(foreign_photo.id)).to be(false)
+      expect(victim_file).to exist
+    end
+
+    it "purges resized variants when a photo is deleted" do
+      photo = FactoryBot.create(:photo, property:)
+      variant = upload_root.join("photo_cache", "#{photo.id}-w400.jpg")
+      FileUtils.mkdir_p(variant.dirname)
+      File.binwrite(variant, "variant")
+      sign_in owner
+
+      delete property_photo_path(property, photo)
+
+      expect(variant).not_to exist
+    end
+  end
 end

@@ -37,19 +37,22 @@ module Api
                                         message: I18n.t("api.errors.missing_token", default: "Missing bearer token."))
         end
 
-        decoded = JwtTokenIssuer.decode(token)
+        decoded, failure = JwtTokenIssuer.decode_with_status(token)
         unless decoded
-          return render_unauthenticated(code: "token_expired",
+          # Spec §7: token_expired is reserved for expiry so clients only try a
+          # refresh when that can succeed; anything else is unauthenticated.
+          return render_unauthenticated(code: failure == :expired ? "token_expired" : "unauthenticated",
                                         message: I18n.t("api.errors.token_invalid", default: "Token is invalid or expired."))
         end
 
         user = User.find_by(id: decoded["sub"])
         if user.nil? || decoded["jti"].blank? || decoded["jti"] != user.jti
-          return render_unauthenticated(code: "token_expired",
+          return render_unauthenticated(code: "unauthenticated",
                                         message: I18n.t("api.errors.token_revoked", default: "Token has been revoked."))
         end
 
         @current_api_user = user
+        apply_user_locale
       end
 
       # Some endpoints (e.g. properties#index) are public but enrich the response
@@ -62,6 +65,13 @@ module Api
         decoded = token && JwtTokenIssuer.decode(token)
         user    = decoded && User.find_by(id: decoded["sub"])
         @current_api_user = user if user && decoded["jti"] == user.jti
+        apply_user_locale
+      end
+
+      # The locale is picked before authentication runs; re-pick once the user
+      # is known so their stored language applies (spec §8.3).
+      def apply_user_locale
+        set_api_locale if current_user && respond_to?(:set_api_locale, true)
       end
 
       def bearer_token

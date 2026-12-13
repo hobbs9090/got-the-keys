@@ -152,4 +152,31 @@ RSpec.describe "Admin demo scenarios" do
     expect(preview_reset).to be_present
     expect(preview_reset.at_css('[data-testid="scenario-seed-reset-input-baseline"]')).to be_present
   end
+
+  describe "importing a scenario file" do
+    let(:baseline_yaml) { Rails.root.join("db/demo_scenarios/baseline.yml").read }
+
+    it "previews files larger than the cookie session can hold" do
+      expect(baseline_yaml.bytesize).to be > 4.kilobytes
+
+      post preview_import_admin_demo_scenarios_path, params: { scenario_yaml: baseline_yaml }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(%(name="confirm_demo_scenario"))
+    end
+
+    it "requires the typed confirmation phrase before applying the import" do
+      post preview_import_admin_demo_scenarios_path, params: { scenario_yaml: baseline_yaml }
+
+      expect do
+        post apply_import_admin_demo_scenarios_path
+      end.not_to change(DemoScenarioRun, :count)
+      expect(response).to redirect_to(import_admin_demo_scenarios_path)
+
+      post apply_import_admin_demo_scenarios_path, params: { confirm_demo_scenario: "baseline" }
+
+      expect(response).to redirect_to(admin_demo_scenarios_path)
+      expect(Property.count).to eq(100)
+    end
+  end
 end

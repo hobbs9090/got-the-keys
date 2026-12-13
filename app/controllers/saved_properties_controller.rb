@@ -20,8 +20,14 @@ class SavedPropertiesController < ApplicationController
 
   private
 
+  # Only listings visible to the public can be saved; this also stops saved
+  # homes from exposing other sellers' drafts. Unsaving is always allowed so a
+  # user can tidy up a listing that has since been withdrawn.
   def set_property
     @property = Property.find(params[:property_id])
+    return if action_name != "create" || @property.publicly_visible?
+
+    redirect_to properties_path, alert: t("ui.properties.flash.not_public")
   end
 
   def prevent_owner_save!

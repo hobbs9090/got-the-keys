@@ -1,4 +1,4 @@
-class CreateFloorPlans < ActiveRecord::Migration
+class CreateFloorPlans < ActiveRecord::Migration[4.2]
   def change
     create_table :floor_plans do |t|
       t.string :floor_plans

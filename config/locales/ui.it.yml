@@ -1,5 +1,7 @@
 it:
   ui:
+    account:
+      confirm_email_to_view_records: "Conferma il tuo indirizzo email per vedere le tue offerte, visite e candidature. Controlla la tua casella di posta oppure richiedi una nuova email di conferma dalla pagina di accesso."
     site_header:
       eyebrow: Piattaforma immobiliare
       account_eyebrow: Accesso effettuato

@@ -9,6 +9,12 @@ FactoryBot.define do
     password { 'changeme123' }
     password_confirmation { 'changeme123' }
     admin_provisioned { false }
+    confirmed_at { Time.current }
+
+    # A freshly self-registered account that hasn't clicked the email link yet.
+    trait :unconfirmed do
+      confirmed_at { nil }
+    end
 
     trait :admin_provisioned do
       mobile_number { nil }

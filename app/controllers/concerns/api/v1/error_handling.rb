@@ -13,6 +13,7 @@ module Api
         rescue_from ActiveRecord::RecordInvalid,                  with: :render_validation_error
         rescue_from ActiveRecord::RecordNotUnique,                with: :render_conflict
         rescue_from ActionController::RoutingError,               with: :render_not_found
+        rescue_from ActionDispatch::Http::Parameters::ParseError, with: :render_malformed_body
       end
 
       private
@@ -49,6 +50,11 @@ module Api
                        I18n.t("api.errors.bad_request", default: "Bad request."))
       end
 
+      def render_malformed_body(_exception = nil)
+        render_error(status: :bad_request, code: "bad_request",
+                     message: I18n.t("api.errors.malformed_body", default: "The request body could not be parsed."))
+      end
+
       def render_not_found(_exception = nil)
         render_error(status: :not_found, code: "not_found",
                      message: I18n.t("api.errors.not_found", default: "Resource not found."))
@@ -70,12 +76,13 @@ module Api
         )
       end
 
-      def render_conflict(exception = nil)
+      # Never echo exception messages here: for RecordNotUnique they are raw
+      # database errors naming indexes and the duplicated values.
+      def render_conflict(_exception = nil)
         render_error(
           status:  :conflict,
           code:    "conflict",
-          message: exception&.message.presence ||
-            I18n.t("api.errors.conflict", default: "The request conflicts with the current state.")
+          message: I18n.t("api.errors.conflict", default: "The request conflicts with the current state.")
         )
       end
 

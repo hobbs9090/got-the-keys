@@ -5,10 +5,10 @@ namespace :deploy do
       within release_path do
         with rails_env: fetch(:rails_env) do
           execute :rake, "db:terminate_connections"
-          # `db:reset` calls `db:drop`, which requires the deploy DB role to be
-          # allowed to drop the *database* itself (often not granted on staging).
-          # Purge + schema load keeps the "fresh from scratch" behaviour without
-          # depending on database-drop privileges.
+          # Purge + schema load + seed rebuilds staging from scratch. Note that on
+          # PostgreSQL `db:purge` is implemented as drop + create, so the deploy
+          # DB role still needs permission to drop and create the staging
+          # database (CREATEDB, and ownership of the database).
           execute :rake, "db:purge"
           execute :rake, "db:schema:load"
           execute :rake, "db:seed"

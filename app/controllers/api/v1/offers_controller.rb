@@ -44,7 +44,11 @@ module Api
       private
 
       def current_user_offers_scope
-        Offer.where("lower(buyer_email) = ?", current_user.email.to_s.downcase)
+        # Records are linked by email, so only a confirmed address may claim them.
+        email = current_user.verified_customer_email
+        return Offer.none if email.blank?
+
+        Offer.where("lower(buyer_email) = ?", email)
       end
 
       def filter_by_status(scope)

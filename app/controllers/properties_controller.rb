@@ -46,13 +46,14 @@ class PropertiesController < ApplicationController
       drafts: owner_properties.where(listing_state: %w[draft review_pending]).count,
       live: owner_properties.where(listing_state: Property::PUBLIC_LISTING_STATES).count
     }
-    @saved_properties = current_user.saved_listings.preload(:photos).order(updated_at: :desc)
+    @saved_properties = current_user.saved_listings.publicly_visible.preload(:photos).order(updated_at: :desc)
     @saved_searches = current_user.saved_searches.order(created_at: :desc)
     @properties = owner_properties.preload(:photos).order(updated_at: :desc).page(params[:page])
     @appointments_by_property = appointments_by_property_for(@properties)
     @customer_appointment_buckets = customer_appointment_buckets_for(current_user)
     @customer_offers = customer_offers_for(current_user)
     @customer_rental_applications = customer_rental_applications_for(current_user)
+    flash.now[:alert] ||= t("ui.account.confirm_email_to_view_records") if current_user.verified_customer_email.blank?
   end
 
   def edit
@@ -96,7 +97,7 @@ class PropertiesController < ApplicationController
       :council_tax_band, :furnishing, :available_from, :parking, :outdoor_space,
       :floor_area_sq_ft, :deposit_amount, :pets_allowed, :service_charge_amount,
       :lease_length_years, :year_built, :refurbished_year
-    ).merge(seller_listing_state_params)
+    ).merge(seller_listing_state_params).merge(user_submitted: true)
   end
 
   def seller_listing_state_params
@@ -172,20 +173,22 @@ class PropertiesController < ApplicationController
   end
 
   def customer_offers_for(user)
-    return [] if user.email.blank?
+    email = user.verified_customer_email
+    return [] if email.blank?
 
     Offer.includes(:property)
-      .where("lower(buyer_email) = ?", user.email.downcase)
+      .where("lower(buyer_email) = ?", email)
       .recent_first
       .to_a
       .select { |offer| offer.property.present? }
   end
 
   def customer_rental_applications_for(user)
-    return [] if user.email.blank?
+    email = user.verified_customer_email
+    return [] if email.blank?
 
     RentalApplication.includes(:property)
-      .where("lower(applicant_email) = ?", user.email.downcase)
+      .where("lower(applicant_email) = ?", email)
       .recent_first
       .to_a
       .select { |rental_application| rental_application.property.present? }
@@ -216,10 +219,14 @@ class PropertiesController < ApplicationController
     buckets
   end
 
+  # Viewings are matched by verified email, or by name + phone for bookings
+  # made over the phone. Both are only trusted once the email is confirmed.
   def customer_appointment_match_clause(user)
+    return "1 = 0" if user.verified_customer_email.blank?
+
     clauses = []
 
-    clauses << "lower(customer_email) = :email" if user.email.present?
+    clauses << "lower(customer_email) = :email"
 
     if user.full_name.present? && user.mobile_number.present?
       clauses << "(lower(customer_name) = :customer_name AND customer_phone = :customer_phone)"
@@ -233,7 +240,10 @@ class PropertiesController < ApplicationController
   def customer_appointment_match_params(user)
     params = {}
 
-    params[:email] = user.email.downcase if user.email.present?
+    email = user.verified_customer_email
+    return params if email.blank?
+
+    params[:email] = email
 
     if user.full_name.present? && user.mobile_number.present?
       params[:customer_name] = user.full_name.downcase
@@ -260,20 +270,21 @@ class PropertiesController < ApplicationController
       .order(:scheduled_at, :id)
       .first
 
-    return if current_user.email.blank?
+    email = current_user.verified_customer_email
+    return if email.blank?
 
     @existing_offer = @property.offers
-      .where("lower(buyer_email) = ?", current_user.email.downcase)
+      .where("lower(buyer_email) = ?", email)
       .where(status: %w[received accepted])
       .recent_first
       .first
     @existing_enquiry = @property.enquiries
-      .where("lower(customer_email) = ?", current_user.email.downcase)
+      .where("lower(customer_email) = ?", email)
       .open_pipeline
       .recent_first
       .first
     @existing_rental_application = @property.rental_applications
-      .where("lower(applicant_email) = ?", current_user.email.downcase)
+      .where("lower(applicant_email) = ?", email)
       .where(status: %w[received referencing])
       .recent_first
       .first

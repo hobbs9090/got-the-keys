@@ -3,7 +3,7 @@ class FloorPlan < ApplicationRecord
   FILE_UPLOAD_CONTENT_TYPES = %w[application/pdf image/jpeg image/pjpeg image/jpg image/png image/webp].freeze
   UPLOADED_FILE_PREFIX = "/uploads/property_floor_plans/".freeze
 
-  attr_accessor :floor_plan_upload
+  attr_accessor :floor_plan_upload, :user_submitted
 
   belongs_to :property
 
@@ -13,6 +13,7 @@ class FloorPlan < ApplicationRecord
   validates :position, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validate :floor_plan_upload_is_supported
   validate :stored_file_path_is_safe
+  validate :stored_file_path_is_not_an_upload_reference, if: :user_submitted
 
   scope :ordered, -> { order(:position, :id) }
 
@@ -43,6 +44,13 @@ class FloorPlan < ApplicationRecord
     relative_path = value.delete_prefix(UPLOADED_FILE_PREFIX) if value.start_with?(UPLOADED_FILE_PREFIX)
     relative_path ||= value
     return if UploadPathSafety.safe_relative_path?(relative_path)
+
+    errors.add(:floor_plans, :invalid)
+  end
+
+  def stored_file_path_is_not_an_upload_reference
+    return unless will_save_change_to_floor_plans?
+    return unless UploadPathSafety.upload_reference?(floor_plans)
 
     errors.add(:floor_plans, :invalid)
   end
@@ -87,9 +95,12 @@ class FloorPlan < ApplicationRecord
   def uploaded_file_absolute_path(path)
     return if path.blank? || !uploaded_floor_plan_path?(path)
 
+    relative_path = path.delete_prefix(UPLOADED_FILE_PREFIX)
+    return unless UploadPathSafety.within_folder?(relative_path, property_id, id)
+
     UploadPathSafety.confined_path(
       root: upload_root.join("property_floor_plans"),
-      relative_path: path.delete_prefix(UPLOADED_FILE_PREFIX),
+      relative_path: relative_path,
       must_exist: true
     )
   end

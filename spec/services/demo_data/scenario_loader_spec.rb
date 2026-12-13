@@ -148,6 +148,24 @@ RSpec.describe DemoData::ScenarioLoader do
     expect(AvailabilityWindow.where("starts_at <= ?", Time.zone.local(2026, 4, 3, 23, 59, 59)).count).to be >= 4
   end
 
+  it "does not enqueue customer notifications for seeded appointments" do
+    ActiveJob::Base.queue_adapter.enqueued_jobs.clear
+
+    loader.apply_catalog!(key: "baseline", actor_email: "spec@example.com")
+
+    notification_jobs = ActiveJob::Base.queue_adapter.enqueued_jobs.select { |job| job["job_class"] == "AppointmentNotificationJob" }
+    expect(Appointment.count).to be_positive
+    expect(notification_jobs).to be_empty
+  end
+
+  it "creates seeded users already confirmed, without sending confirmation emails" do
+    expect { loader.apply_catalog!(key: "baseline", actor_email: "spec@example.com") }
+      .not_to change { ActionMailer::Base.deliveries.count }
+
+    expect(User.count).to be_positive
+    expect(User.where(confirmed_at: nil)).to be_empty
+  end
+
   it "exports the current dataset as YAML" do
     loader.apply_catalog!(key: "baseline", actor_email: "spec@example.com")
     exported = loader.export

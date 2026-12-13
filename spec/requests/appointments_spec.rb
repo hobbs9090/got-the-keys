@@ -125,7 +125,9 @@ RSpec.describe "Appointments" do
       token = CGI.parse(URI.parse(response.location).query.to_s).fetch("token").first
 
       expect(response).to redirect_to(appointment_path(appointment, token: token))
-      expect(appointment.access_token_digest).to be_present
+      expect(appointment.valid_access_token?(token)).to be(true)
+      # Manage links are signed, not stored.
+      expect(appointment.access_token_digest).to be_nil
       expect(appointment.attributes).not_to have_key("access_token")
       expect(appointment.status).to eq("pending")
     end
@@ -287,11 +289,42 @@ RSpec.describe "Appointments" do
 
     it "returns not found for expired tokens" do
       appointment = FactoryBot.create(:appointment, property:)
-      token = appointment.access_token
-      appointment.update!(access_token_expires_at: 1.minute.ago)
+      token = appointment.manage_token
 
+      travel_to(appointment.scheduled_at + Appointment::MANAGE_TOKEN_GRACE + 1.hour)
       get appointment_path(appointment, token:)
 
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "keeps the booking link working after later status emails" do
+      appointment = FactoryBot.create(:appointment, property:)
+      original_link_token = appointment.manage_token
+
+      AppointmentNotifier.new(appointment, event_type: "confirmed").deliver
+      AppointmentNotifier.new(appointment, event_type: "reminder").deliver
+
+      get appointment_path(appointment, token: original_link_token)
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "still accepts a legacy emailed token until it expires" do
+      appointment = FactoryBot.create(:appointment, property:)
+      legacy = "legacy-#{SecureRandom.hex(12)}"
+      appointment.update_columns(
+        access_token_digest: Appointment.access_token_digest_for(legacy),
+        access_token_expires_at: 1.day.from_now
+      )
+
+      get appointment_path(appointment, token: legacy)
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "rejects a manage token minted for a different appointment" do
+      appointment = FactoryBot.create(:appointment, property:)
+      other = FactoryBot.create(:appointment, property: FactoryBot.create(:property, listing_state: "published"))
+
+      get appointment_path(appointment, token: other.manage_token)
       expect(response).to have_http_status(:not_found)
     end
   end

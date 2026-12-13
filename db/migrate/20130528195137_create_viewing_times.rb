@@ -1,4 +1,4 @@
-class CreateViewingTimes < ActiveRecord::Migration
+class CreateViewingTimes < ActiveRecord::Migration[4.2]
   def change
     create_table :viewing_times do |t|
       t.datetime :start_time

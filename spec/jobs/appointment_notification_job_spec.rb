@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe AppointmentNotificationJob do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:user) { FactoryBot.create(:user) }
   let(:property) { FactoryBot.create(:property, user:, address_line_1: "44 Mount Ephraim") }
   let(:appointment) do
@@ -20,14 +22,34 @@ RSpec.describe AppointmentNotificationJob do
 
   it "delegates delivery to AppointmentNotifier" do
     notifier = instance_double(AppointmentNotifier, deliver: true)
-    token = "appointment-token"
 
-    allow(AppointmentNotifier).to receive(:new).with(appointment, event_type: "confirmed", access_token: token).and_return(notifier)
+    allow(AppointmentNotifier).to receive(:new).with(appointment, event_type: "confirmed").and_return(notifier)
 
-    described_class.perform_now(appointment.id, "confirmed", token)
+    described_class.perform_now(appointment.id, "confirmed")
 
-    expect(AppointmentNotifier).to have_received(:new).with(appointment, event_type: "confirmed", access_token: token)
+    expect(AppointmentNotifier).to have_received(:new).with(appointment, event_type: "confirmed")
     expect(notifier).to have_received(:deliver)
+  end
+
+  it "still runs jobs enqueued with a legacy plaintext token argument" do
+    expect do
+      described_class.perform_now(appointment.id, "confirmed", "legacy-token")
+    end.to change { NotificationLog.where(appointment:).count }.by(1)
+  end
+
+  it "never puts a token in the enqueued job arguments" do
+    expect do
+      appointment.update!(status: "confirmed")
+    end.to have_enqueued_job(described_class).with(appointment.id, "confirmed")
+  end
+
+  it "sends a confirmation for a viewing that is already inside the lead time" do
+    appointment.update!(status: "confirmed")
+    travel_to(appointment.scheduled_at - 1.hour) do
+      expect do
+        described_class.perform_now(appointment.id, "confirmed")
+      end.to change { NotificationLog.where(appointment:, status: "sent").count }.by(1)
+    end
   end
 
   it "discards missing appointments cleanly" do
