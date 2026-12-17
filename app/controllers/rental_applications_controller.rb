@@ -3,7 +3,9 @@ class RentalApplicationsController < ApplicationController
 
   before_action :set_property, except: :show
   before_action :set_rental_application_by_reference, only: :show
-  before_action :authenticate_user!, only: :withdraw
+  before_action :authorize_rental_application_viewer!, only: :show
+  before_action :authenticate_user!, except: :show
+  before_action :ensure_property_is_publicly_visible!, only: [:new, :create]
   before_action :ensure_rental_listing!, except: :show
   before_action :set_rental_application, only: :withdraw
   before_action :ensure_current_user_owns_rental_application!, only: :withdraw
@@ -20,7 +22,8 @@ class RentalApplicationsController < ApplicationController
     @rental_application.confirmation_required = true
 
     if @rental_application.save
-      redirect_to rental_application_path(@rental_application.public_reference), notice: t("ui.rental_applications.flash.created")
+      redirect_after_customer_submission(rental_application_path(@rental_application.public_reference),
+                                         notice: t("ui.rental_applications.flash.created"))
     else
       render :new, status: :unprocessable_entity
     end
@@ -69,8 +72,12 @@ class RentalApplicationsController < ApplicationController
     @rental_application = RentalApplication.includes(:property, :rental_application_events).find_by!(public_reference: params[:public_reference])
   end
 
+  def authorize_rental_application_viewer!
+    authorize_transaction_viewer!(customer_email: @rental_application.applicant_email, property: @rental_application.property)
+  end
+
   def ensure_current_user_owns_rental_application!
-    return if @rental_application.applicant_email.to_s.strip.casecmp?(current_user.email.to_s.strip)
+    return if current_user.owns_customer_email?(@rental_application.applicant_email)
 
     redirect_to mine_properties_path, alert: t("ui.rental_applications.alerts.not_your_application")
   end

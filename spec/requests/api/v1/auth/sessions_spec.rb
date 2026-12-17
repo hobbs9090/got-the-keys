@@ -48,6 +48,34 @@ RSpec.describe "Api::V1::Auth::Sessions", type: :request do
       expect(json_body.dig("error", "code")).to eq("locked")
     end
 
+    it "locks the account after the configured number of bad passwords" do
+      Devise.maximum_attempts.times do
+        post "/api/v1/auth/login",
+             params: { email: user.email, password: "wrong", device_id: "ios-1" }.to_json,
+             headers: api_json_headers
+      end
+      expect(user.reload).to be_access_locked
+
+      post "/api/v1/auth/login",
+           params: { email: user.email, password: password, device_id: "ios-1" }.to_json,
+           headers: api_json_headers
+      expect(response).to have_http_status(:locked)
+    end
+
+    it "runs a password comparison for unknown emails so timing doesn't reveal registration" do
+      expect(Devise::Encryptor).to receive(:compare).and_call_original
+      post "/api/v1/auth/login",
+           params: { email: "ghost@example.com", password: password, device_id: "ios-1" }.to_json,
+           headers: api_json_headers
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "returns 400 with the JSON envelope for a malformed body" do
+      post "/api/v1/auth/login", params: "{not json", headers: api_json_headers
+      expect(response).to have_http_status(:bad_request)
+      expect(json_body.dig("error", "code")).to eq("bad_request")
+    end
+
     it "rejects logins missing device_id" do
       post "/api/v1/auth/login",
            params: { email: user.email, password: password }.to_json,
@@ -67,6 +95,15 @@ RSpec.describe "Api::V1::Auth::Sessions", type: :request do
       expect(response).to have_http_status(:ok)
       expect(json_body["logged_out"]).to be(true)
       expect(user.reload.jti).not_to eq(old_jti)
+    end
+
+    it "revokes the user's refresh tokens when none is presented" do
+      refresh = tokens[:refresh_token]
+      delete "/api/v1/auth/logout", headers: api_auth_headers(tokens[:access_token])
+      expect(response).to have_http_status(:ok)
+
+      post "/api/v1/auth/refresh", params: { refresh_token: refresh }.to_json, headers: api_json_headers
+      expect(response).to have_http_status(:unauthorized)
     end
 
     it "rejects requests without a valid bearer token" do

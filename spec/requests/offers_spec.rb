@@ -3,8 +3,64 @@ require "rails_helper"
 RSpec.describe "Offers", type: :request do
   let(:property) { FactoryBot.create(:property, address_line_1: "15 Orchard Close") }
   let(:formatted_asking_price) { ApplicationController.helpers.number_with_delimiter(property.asking_price, delimiter: ",") }
+  let(:buyer) { FactoryBot.create(:user, email: "naomi@example.com") }
 
-  it "renders the public offer form" do
+  it "asks guests to sign in before making an offer" do
+    get new_property_offer_path(property)
+
+    expect(response).to redirect_to(new_user_session_path)
+
+    expect do
+      post property_offers_path(property), params: {
+        offer: { confirmed: "1", buyer_name: "Guest", buyer_email: "victim@example.com", buyer_phone: "07700 905100", amount: 575_000 }
+      }
+    end.not_to change(Offer, :count)
+  end
+
+  it "does not accept offers on listings that are not public" do
+    property.update_columns(listing_state: "draft")
+    sign_in buyer
+
+    expect do
+      post property_offers_path(property), params: {
+        offer: { confirmed: "1", buyer_name: "Naomi Blake", buyer_phone: "07700 905100", amount: 575_000 }
+      }
+    end.not_to change(Offer, :count)
+
+    expect(response).to redirect_to(properties_path)
+  end
+
+  describe "GET /offers/:public_reference" do
+    let(:offer) { FactoryBot.create(:offer, property:, buyer_email: "Naomi@Example.com") }
+
+    it "sends guests to sign in" do
+      get offer_path(offer.public_reference)
+
+      expect(response.location).to start_with(new_user_session_url)
+    end
+
+    it "shows the offer to the buyer, the seller and staff" do
+      sign_in buyer
+      get offer_path(offer.public_reference)
+      expect(response).to have_http_status(:ok)
+      sign_out buyer
+
+      sign_in property.user
+      get offer_path(offer.public_reference)
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "hides the offer from other signed-in users" do
+      sign_in FactoryBot.create(:user)
+
+      get offer_path(offer.public_reference)
+
+      expect(response).to redirect_to(mine_properties_path)
+    end
+  end
+
+  it "renders the offer form for signed-in buyers" do
+    sign_in buyer
     get new_property_offer_path(property)
 
     expect(response).to have_http_status(:ok)
@@ -29,7 +85,9 @@ RSpec.describe "Offers", type: :request do
     expect(decrease_button["type"]).to eq("button")
   end
 
-  it "creates a public offer" do
+  it "creates an offer for a signed-in buyer" do
+    sign_in buyer
+
     expect do
       post property_offers_path(property), params: {
         offer: {
@@ -106,6 +164,8 @@ RSpec.describe "Offers", type: :request do
   end
 
   it "accepts a comma-separated amount when submitting an offer" do
+    sign_in buyer
+
     expect do
       post property_offers_path(property), params: {
         offer: {

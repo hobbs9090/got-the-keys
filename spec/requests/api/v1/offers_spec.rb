@@ -40,7 +40,8 @@ RSpec.describe "Api::V1::Offers", type: :request do
       get "/api/v1/offers/#{offer.public_reference}", headers: api_auth_headers(user)
       expect(response).to have_http_status(:ok)
       expect(json_body["public_reference"]).to eq(offer.public_reference)
-      expect(json_body["amount_pence"]).to eq(offer.amount.to_i)
+      expect(json_body["amount_pence"]).to eq(offer.amount.to_i * 100)
+      expect(json_body["amount_display"]).to eq("£#{ActiveSupport::NumberHelper.number_to_delimited(offer.amount.to_i)}")
     end
 
     it "404s for someone else's offer" do

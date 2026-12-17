@@ -19,8 +19,16 @@
       <% end %>
     </dl>
 
+    <div data-testid="import-apply-form">
+      <%= render "seed_reset_gate",
+                 scenario: @preview,
+                 return_to: import_admin_demo_scenarios_path,
+                 show_preview_link: false,
+                 action_url: apply_import_admin_demo_scenarios_path,
+                 button_text: t("ui.admin.demo_data.import_preview.apply_imported_scenario") %>
+    </div>
+
     <div class="form-actions">
-      <%= button_to t("ui.admin.demo_data.import_preview.apply_imported_scenario"), apply_import_admin_demo_scenarios_path, method: :post, class: "button primary", form: { data: { testid: "import-apply-form" } } %>
       <%= link_to t("ui.admin.demo_data.import_preview.back_to_import"), import_admin_demo_scenarios_path, class: "button hollow secondary" %>
     </div>
   </article>

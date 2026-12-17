@@ -46,8 +46,39 @@ RSpec.describe "Enquiries", type: :request do
       end.to change(Enquiry, :count).by(1)
         .and have_enqueued_job(EnquiryNotificationJob)
 
-      expect(response).to redirect_to(enquiry_path(Enquiry.last.lead_reference))
+      # Guests cannot open the lead page, so they return to the listing.
+      expect(response).to redirect_to(property_path(property))
       expect(Enquiry.last.status).to eq("new")
+    end
+
+    it "sends signed-in customers to their enquiry and uses their account email" do
+      customer = FactoryBot.create(:user, email: "maya@example.com")
+      sign_in customer
+
+      post property_enquiries_path(property), params: {
+        enquiry: {
+          customer_name: "Maya Singh",
+          customer_email: "someone-else@example.com",
+          customer_phone: "07700 901234",
+          source_type: "brochure_request",
+          message: "Please send the brochure."
+        }
+      }
+
+      expect(Enquiry.last.customer_email).to eq(customer.email)
+      expect(response).to redirect_to(enquiry_path(Enquiry.last.lead_reference))
+    end
+
+    it "does not accept enquiries on listings that are not public" do
+      property.update_columns(listing_state: "draft")
+
+      expect do
+        post property_enquiries_path(property), params: {
+          enquiry: { customer_name: "Maya Singh", customer_email: "maya@example.com", customer_phone: "07700 901234", source_type: "general_enquiry", message: "Hello" }
+        }
+      end.not_to change(Enquiry, :count)
+
+      expect(response).to redirect_to(properties_path)
     end
   end
 
@@ -57,15 +88,31 @@ RSpec.describe "Enquiries", type: :request do
     it "redirects unauthenticated visitors to sign-in" do
       get enquiry_path(enquiry.lead_reference)
 
-      expect(response).to redirect_to(new_user_session_path)
+      expect(response.location).to start_with(new_user_session_url)
     end
 
-    it "renders the enquiry detail page for a signed-in user" do
-      sign_in FactoryBot.create(:user)
+    it "renders the enquiry detail page for the customer who sent it" do
+      sign_in FactoryBot.create(:user, email: enquiry.customer_email.upcase)
 
       get enquiry_path(enquiry.lead_reference)
 
       expect(response).to have_http_status(:ok)
+    end
+
+    it "renders the enquiry detail page for the listing's seller" do
+      sign_in property.user
+
+      get enquiry_path(enquiry.lead_reference)
+
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "does not show another customer's enquiry to a signed-in user" do
+      sign_in FactoryBot.create(:user)
+
+      get enquiry_path(enquiry.lead_reference)
+
+      expect(response).to redirect_to(mine_properties_path)
     end
   end
 

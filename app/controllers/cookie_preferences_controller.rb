@@ -1,7 +1,7 @@
 class CookiePreferencesController < ApplicationController
   VALID_PREFERENCES = %w[all essential].freeze
 
-  skip_before_action :set_user_language
+  skip_around_action :with_user_language
 
   def update
     preference = params[:preference].to_s

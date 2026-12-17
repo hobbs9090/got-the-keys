@@ -1170,6 +1170,16 @@ describe "Properties" do
       expect(response.body).not_to include('role="content"')
     end
 
+    it "does not let a seller point their listing image at another stored upload or outside the asset root" do
+      sign_in user
+
+      ["/uploads/property_images/999999/someone-else.jpg", "../../../public/favicon.png"].each do |name|
+        patch property_path(property), params: { property: { image_file_name: name } }
+
+        expect(property.reload.image_file_name).not_to eq(name)
+      end
+    end
+
     it "includes the original listing image in current photos when not yet added as a photo record" do
       sign_in user
       property.update!(image_file_name: "/uploads/property_images/#{property.id}/legacy-listing-image.jpg")
@@ -1251,11 +1261,25 @@ describe "Properties" do
   end
 
   describe "GET properties/1/floor_plans" do
-    it "should retrieve page" do
+    it "should retrieve page for the owner" do
+      sign_in user
       get property_floor_plans_path(property)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include('role="content"')
+    end
+
+    it "does not show the floor plan manager to anonymous visitors" do
+      get property_floor_plans_path(property)
+
+      expect(response).to redirect_to(new_user_session_path)
+    end
+
+    it "does not show the floor plan manager to other sellers" do
+      sign_in FactoryBot.create(:user)
+      get property_floor_plans_path(property)
+
+      expect(response).not_to have_http_status(:ok)
     end
 
     it "renders the floor plans page with stable testid anchors" do
@@ -1366,6 +1390,15 @@ describe "Properties" do
   describe "viewing times pages" do
     before do
       sign_in user
+    end
+
+    it "does not list another seller's viewing times" do
+      sign_out user
+      sign_in FactoryBot.create(:user)
+
+      get property_viewing_times_path(property)
+
+      expect(response).to redirect_to(root_path)
     end
 
     it "renders the viewing times index without invalid ARIA roles" do

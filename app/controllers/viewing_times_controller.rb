@@ -3,7 +3,7 @@ class ViewingTimesController < ApplicationController
 
   before_action :set_property
   before_action :authenticate_user!
-  before_action :authorize_property_owner!, only: [:new, :create]
+  before_action :authorize_property_owner!
 
   def index
     @viewing_times = @property.viewing_times

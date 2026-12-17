@@ -63,7 +63,9 @@ class SavedSearchesController < ApplicationController
   def provision_admin_saved_search_user
     generated_password = SecureRandom.hex(16)
 
+    # Staff accounts are trusted, so the shadow user is created confirmed.
     User.create!(
+      confirmed_at: Time.current,
       email: current_admin.email,
       first_name: "Admin",
       last_name: "User",

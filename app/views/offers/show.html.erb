@@ -30,7 +30,7 @@
     <p><%= t("ui.offers.show.manage_body") %></p>
     <div class="form-actions">
       <%= link_to t("ui.offers.show.back_to_property"), property_path(@offer.property), class: "button primary expanded" %>
-      <% if user_signed_in? && @offer.withdrawable? && @offer.buyer_email.to_s.casecmp?(current_user.email.to_s) %>
+      <% if user_signed_in? && @offer.withdrawable? && current_user.owns_customer_email?(@offer.buyer_email) %>
         <%= button_to t("ui.offers.show.withdraw_offer"),
                       withdraw_property_offer_path(@offer.property, @offer),
                       method: :patch,

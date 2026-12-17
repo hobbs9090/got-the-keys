@@ -10,10 +10,20 @@ module Api
       extend ActiveSupport::Concern
 
       included do
-        before_action :set_api_locale
+        around_action :with_api_locale
       end
 
       private
+
+      # I18n.locale is thread-local; restore it so one API request's language
+      # never leaks into the next request served by the same thread.
+      def with_api_locale
+        previous_locale = I18n.locale
+        set_api_locale
+        yield
+      ensure
+        I18n.locale = previous_locale
+      end
 
       def set_api_locale
         I18n.locale = pick_locale

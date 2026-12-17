@@ -1,5 +1,7 @@
 # GotTheKeys
 
+[![CI](https://github.com/hobbs9090/got-the-keys/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hobbs9090/got-the-keys/actions/workflows/ci.yml?query=branch%3Amain)
+
 GotTheKeys is a Rails 8 property platform that also serves as a deterministic QA training harness.
 
 That dual purpose is intentional. The public site, seller tools, and admin workspace are written to feel coherent as a real property business product, but the data model, seeded scenarios, selectors, and admin diagnostics are shaped so trainers and test writers can reuse the app repeatedly. It is specifically designed to support training in Playwright for automated acceptance testing, as well as CI pipelines, performance testing, and accessibility auditing using tools such as Google Lighthouse and similar platforms.
@@ -21,7 +23,7 @@ Prerequisites:
 - Bundler `2.x`
 - Node.js `22+`
 - npm
-- Firefox or Chrome
+- Google Chrome (headless browser specs and the README screenshot; selenium-manager fetches chromedriver)
 - SQLite3 tools and headers
 
 Boot locally:

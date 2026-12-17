@@ -1,5 +1,7 @@
 en:
   ui:
+    account:
+      confirm_email_to_view_records: "Please confirm your email address to see your offers, viewings and applications. Check your inbox, or request a new confirmation email from the sign-in page."
     site_header:
       eyebrow: "Property Platform"
       admin_bookings: "Bookings"

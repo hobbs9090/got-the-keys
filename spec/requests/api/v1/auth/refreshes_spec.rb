@@ -56,6 +56,34 @@ RSpec.describe "POST /api/v1/auth/refresh", type: :request do
     expect(ApiRefreshToken.where(user: user).active.count).to eq(0)
   end
 
+  it "does not treat a naturally expired token as theft" do
+    original = tokens[:refresh_token]
+    other_device = api_login_for(user, device_id: "ipad-1")[:refresh_token]
+    old_jti = user.reload.jti
+    ApiRefreshToken.find_by_presented(original).update_columns(expires_at: 1.minute.ago)
+
+    post "/api/v1/auth/refresh", params: { refresh_token: original }.to_json, headers: api_json_headers
+    expect(response).to have_http_status(:unauthorized)
+    expect(user.reload.jti).to eq(old_jti)
+    expect(ApiRefreshToken.find_by_presented(other_device)).to be_present
+  end
+
+  it "refuses to refresh for a locked account" do
+    original = tokens[:refresh_token]
+    user.lock_access!(send_instructions: false)
+
+    post "/api/v1/auth/refresh", params: { refresh_token: original }.to_json, headers: api_json_headers
+    expect(response).to have_http_status(:unauthorized)
+  end
+
+  it "stops working after the user's password changes" do
+    original = tokens[:refresh_token]
+    user.update!(password: "newpassword99", password_confirmation: "newpassword99")
+
+    post "/api/v1/auth/refresh", params: { refresh_token: original }.to_json, headers: api_json_headers
+    expect(response).to have_http_status(:unauthorized)
+  end
+
   it "requires a refresh_token param" do
     post "/api/v1/auth/refresh", params: {}.to_json, headers: api_json_headers
     expect(response).to have_http_status(:unauthorized)

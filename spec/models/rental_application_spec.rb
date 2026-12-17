@@ -23,4 +23,14 @@ RSpec.describe RentalApplication do
 
     expect(property.reload.listing_state).to eq("let_agreed")
   end
+
+  it "does not move a let property back to let agreed when another application is approved" do
+    property = FactoryBot.create(:property, :for_rent)
+    application = FactoryBot.create(:rental_application, property:)
+    property.update!(listing_state: "let")
+
+    application.update!(status: "approved")
+
+    expect(property.reload.listing_state).to eq("let")
+  end
 end

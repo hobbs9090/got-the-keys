@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Api::V1::Me", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
   let!(:user) { create(:user) }
 
   describe "GET /api/v1/me" do
@@ -16,10 +18,32 @@ RSpec.describe "Api::V1::Me", type: :request do
       expect(response).to have_http_status(:unauthorized)
     end
 
-    it "rejects requests with an expired/invalid token" do
+    it "rejects a malformed token as unauthenticated (not token_expired)" do
       get "/api/v1/me", headers: { "Authorization" => "Bearer not-a-real-jwt" }
       expect(response).to have_http_status(:unauthorized)
+      expect(json_body.dig("error", "code")).to eq("unauthenticated")
+    end
+
+    it "reports token_expired only for an expired token" do
+      token, _payload = JwtTokenIssuer.issue(user)
+      travel_to(JwtTokenIssuer.expires_in.seconds.from_now + 1.minute) do
+        get "/api/v1/me", headers: { "Authorization" => "Bearer #{token}" }
+      end
+      expect(response).to have_http_status(:unauthorized)
       expect(json_body.dig("error", "code")).to eq("token_expired")
+    end
+
+    it "varies responses on language and authorization" do
+      get "/api/v1/me", headers: api_auth_headers(user)
+      expect(response.headers["Vary"]).to include("Accept-Language", "Authorization")
+    end
+
+    it "restores the thread locale after the request" do
+      user.update!(language: "fr")
+      I18n.with_locale(:en) do
+        get "/api/v1/me", headers: api_auth_headers(user)
+        expect(I18n.locale).to eq(:en)
+      end
     end
   end
 
@@ -52,6 +76,17 @@ RSpec.describe "Api::V1::Me", type: :request do
       reloaded = user.reload
       expect(reloaded.email).to start_with("deleted-")
       expect(reloaded.first_name).to eq("Deleted")
+    end
+
+    it "prevents the deleted account from signing in again" do
+      user.update!(password: "oldpassword1", password_confirmation: "oldpassword1")
+      delete "/api/v1/me", headers: api_auth_headers(user)
+
+      post "/api/v1/auth/login",
+           params: { email: user.reload.email, password: "oldpassword1", device_id: "ios-1" }.to_json,
+           headers: api_json_headers
+      expect(response).not_to have_http_status(:ok)
+      expect(user.reload.valid_password?("oldpassword1")).to be(false)
     end
   end
 end

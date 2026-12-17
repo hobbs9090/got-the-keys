@@ -13,6 +13,7 @@ class User < ApplicationRecord
   before_validation :strip_form_fields
   before_create :set_initial_jti
   after_update_commit :sync_associated_email_records, if: :saved_change_to_email?
+  after_update_commit :revoke_api_sessions!, if: :saved_change_to_encrypted_password?
 
   validates :first_name, :last_name, presence: true
   validates :mobile_number, presence: true, unless: :admin_provisioned?
@@ -23,7 +24,7 @@ class User < ApplicationRecord
   validates :language, inclusion: { in: AppSettings.available_languages }, allow_blank: true
   validate :password_includes_letters_and_numbers, if: -> { password.present? }
 
-  devise :database_authenticatable, :lockable, :registerable,
+  devise :database_authenticatable, :lockable, :registerable, :confirmable,
          :recoverable, :rememberable, :timeoutable, :trackable, :validatable,
          :jwt_authenticatable, jwt_revocation_strategy: self
 
@@ -63,6 +64,14 @@ class User < ApplicationRecord
     update_columns(jti: SecureRandom.uuid, updated_at: Time.current)
   end
 
+  # Ends every API session: revokes all refresh tokens and invalidates all
+  # outstanding access tokens. Runs automatically when the password changes
+  # (reset or edit) so a stolen refresh token stops working.
+  def revoke_api_sessions!(reason: "password_changed")
+    api_refresh_tokens.active.find_each { |token| token.revoke!(reason: reason) }
+    rotate_jwt_jti!
+  end
+
   private
 
   def set_defaults
@@ -96,6 +105,21 @@ class User < ApplicationRecord
 
   def full_name
     [first_name, last_name].reject(&:blank?).join(' ')
+  end
+
+  # Offers, viewings, rental applications and enquiries are linked to an
+  # account by matching their contact email. Registration doesn't prove you
+  # own an address, so only a confirmed email may claim those records;
+  # otherwise anyone could register a guest's email and read their history.
+  def verified_customer_email
+    return nil unless confirmed?
+
+    email.to_s.strip.downcase.presence
+  end
+
+  def owns_customer_email?(candidate)
+    verified = verified_customer_email
+    verified.present? && candidate.to_s.strip.casecmp?(verified)
   end
 
   private

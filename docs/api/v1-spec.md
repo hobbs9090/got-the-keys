@@ -50,6 +50,7 @@ namespace :api do
     delete "auth/logout"            # revoke current refresh token
     post   "auth/password"          # request password reset email
     patch  "auth/password"          # complete password reset with token
+    post   "auth/confirmation"      # resend email-confirmation link
     # Profile
     get    "me"                     # current user
     patch  "me"                     # update profile
@@ -169,7 +170,19 @@ add_index  :users, :jti, unique: true
 }
 ```
 
-The user is logged in immediately after successful registration. The current v1 routes do not expose JSON confirmation endpoints; email confirmation can be added later if the product decision changes.
+The user is logged in immediately after successful registration, and Devise emails them a confirmation link. Until they follow it, `user.email_confirmed` is `false` and their offers, viewings, rental applications and enquiries are **not** returned (those records are matched to accounts by email, so an unproven address must not claim them). The link opens the web confirmation page, which works for app users too.
+
+#### `POST /api/v1/auth/confirmation`
+
+Resends the confirmation email (also for a pending email change). Always returns 202, whether or not the email is registered or already confirmed:
+
+```json
+// Request
+{ "email": "buyer@example.com" }
+
+// 202 Accepted
+{ "accepted": true, "message": "If your email address exists in our database, you will receive an email with instructions..." }
+```
 
 #### `POST /api/v1/auth/login`
 
@@ -230,7 +243,7 @@ Revokes the current refresh token (passed in body) *and* updates `users.jti`, in
 
 - Public endpoints (no token required): `properties#index`, `properties#show`, `properties/:id/availability`, public property document downloads, and all `reference/*`.
 - Authenticated endpoints: everything else.
-- All write endpoints require ownership: a user can only see/modify their own appointments, offers, applications, saved properties, and saved searches. Lookup is by `current_user.id`, never trusting an `id` parameter alone.
+- All write endpoints require ownership: a user can only see/modify their own appointments, offers, applications, saved properties, and saved searches. Saved properties and searches are looked up by `current_user.id`. Appointments, offers, rental applications and enquiries are matched by the user's **confirmed** email address (they can be created by guests or staff before an account exists); an unconfirmed user sees none of them.
 
 ## 5. Resource Shapes
 
@@ -242,6 +255,8 @@ All resource shapes are defined here once and reused across endpoints. Each is a
 {
   "id": 42,
   "email": "buyer@example.com",
+  "email_confirmed": true,
+  "pending_email": null,
   "first_name": "Sam",
   "last_name": "Buyer",
   "full_name": "Sam Buyer",
@@ -253,7 +268,7 @@ All resource shapes are defined here once and reused across endpoints. Each is a
 }
 ```
 
-Sensitive Devise fields (`encrypted_password`, lock counters, sign-in IPs) are never serialized.
+Sensitive Devise fields (`encrypted_password`, lock counters, sign-in IPs) are never serialized. `pending_email` is the new address awaiting re-confirmation after an email change (web only), otherwise `null`.
 
 ### 5.2 `PropertySummaryResource` (used in lists)
 
@@ -548,7 +563,7 @@ Saved searches honor `alerts_enabled` for future email digests. `POST /api/v1/sa
 
 ### 6.11 Profile
 
-`GET /api/v1/me` and `PATCH /api/v1/me` both return `{ "user": { ...UserResource } }`. `PATCH` accepts a subset: `first_name`, `last_name`, `mobile_number`, `language`. Email change requires re-confirmation (Devise's `Reconfirmable` is currently off; turning it on is a separate decision — see §10).
+`GET /api/v1/me` and `PATCH /api/v1/me` both return `{ "user": { ...UserResource } }`. `PATCH` accepts a subset: `first_name`, `last_name`, `mobile_number`, `language`. Email cannot be changed through the API. Email changes on the web require re-confirmation (Devise `reconfirmable`): the old address stays active until the new one is confirmed.
 
 `DELETE /api/v1/me` immediately soft-deletes the account: anonymizes name/email/phone, revokes all refresh tokens, and rotates the JTI so any outstanding access tokens stop working. Appointments, offers, and applications are kept with `"Deleted User"` as the actor name (admin/seller continuity). Hard delete is a v2 conversation.
 
@@ -671,8 +686,8 @@ Acknowledged but deferred. The `device_id` captured at login means we can regist
 
 ## 10. Product Decisions And Follow-Ups
 
-1. **Email confirmation.** JSON confirmation endpoints are not part of the current v1 routes. Add them only if the mobile signup policy changes.
-2. **Email change → re-confirmation.** Devise's `Reconfirmable` is currently off. Turning it on affects the web app too. Recommended follow-up: add a separate "change email" endpoint in v1.1 with explicit re-confirmation if needed.
+1. **Email confirmation.** Enabled (Devise `confirmable`). Users can sign in unconfirmed; confirmation gates access to email-matched records. `POST /api/v1/auth/confirmation` resends the link.
+2. **Email change → re-confirmation.** Devise `reconfirmable` is on. A "change email" endpoint for v1.1 can reuse it.
 3. **Anonymous enquiries via API.** v1 intentionally requires auth for API enquiries.
 4. **Account deletion semantics.** v1 immediately anonymizes PII, revokes refresh tokens, and rotates `jti`; hard delete remains a legal/product follow-up.
 5. **APNs / push.** Not in v1. The current `device_id` field leaves room to add APNs tokens against refresh-token rows later.

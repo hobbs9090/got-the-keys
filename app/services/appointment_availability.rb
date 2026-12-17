@@ -45,11 +45,16 @@ class AppointmentAvailability
     slots
   end
 
-  def slot_available?(starts_at, duration_minutes:, excluding_appointment: nil)
+  # +enforce_booking_rules+ applies the customer-facing rules that the slot
+  # picker (#next_slots) already implies: no past or lead-time-violating
+  # starts, nothing beyond the booking window, and starts on the slot grid.
+  # Admin scheduling passes false and keeps the looser historic behaviour.
+  def slot_available?(starts_at, duration_minutes:, excluding_appointment: nil, enforce_booking_rules: false)
     return false if starts_at.blank?
 
     ends_at = starts_at + duration_minutes.minutes
     return false if enforce_lead_time?(starts_at) && starts_at < minimum_bookable_time
+    return false if enforce_booking_rules && !bookable_by_customer?(starts_at, ends_at)
     return false unless within_open_window?(starts_at, ends_at)
     return false if blackout_overlap?(starts_at, ends_at)
     return false if blocking_overlap?(starts_at, ends_at, excluding_appointment:)
@@ -114,6 +119,27 @@ class AppointmentAvailability
     starts_at.future?
   end
 
+  def bookable_by_customer?(starts_at, ends_at)
+    return false unless starts_at_allowed_now?(starts_at, ends_at)
+    return false if starts_at.to_date > from.to_date + configuration.booking_window_days
+
+    on_slot_grid?(starts_at)
+  end
+
+  # With zero lead time the picker offers the slot that is already running
+  # (see #initial_slot_cursor), so only reject slots that have ended.
+  def starts_at_allowed_now?(starts_at, ends_at)
+    return ends_at > Time.current if configuration.lead_time_hours.zero?
+
+    starts_at >= minimum_bookable_time
+  end
+
+  def on_slot_grid?(starts_at)
+    return true if (starts_at.to_i % slot_interval.to_i).zero?
+
+    windows_for(starts_at.to_date).any? { |window_start, _window_end| window_start == starts_at }
+  end
+
   def date_range(days_ahead)
     from.to_date..(from.to_date + days_ahead)
   end
@@ -151,19 +177,17 @@ class AppointmentAvailability
     end
   end
 
+  # The buffer is the minimum gap between two viewings, so pad only one side
+  # of the comparison; padding both would require a gap of twice the buffer.
   def blocking_overlap?(starts_at, ends_at, excluding_appointment:)
-    buffered_start = starts_at - configuration.buffer_minutes.minutes
-    buffered_end = ends_at + configuration.buffer_minutes.minutes
+    buffer = configuration.buffer_minutes.minutes
     capacity = booking_capacity_for(starts_at, ends_at)
 
     overlaps = blocking_appointments.count do |appointment|
       next false if appointment.id == excluding_appointment&.id
       next false unless appointment.scheduled_at.in?((starts_at - 1.day)..(ends_at + 1.day))
 
-        existing_start = appointment.scheduled_at - configuration.buffer_minutes.minutes
-        existing_end = appointment.end_at + configuration.buffer_minutes.minutes
-
-        buffered_start < existing_end && buffered_end > existing_start
+      starts_at < appointment.end_at + buffer && ends_at + buffer > appointment.scheduled_at
     end
 
     overlaps >= capacity

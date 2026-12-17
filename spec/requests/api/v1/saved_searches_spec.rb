@@ -26,6 +26,9 @@ RSpec.describe "Api::V1::SavedSearches", type: :request do
       expect(response).to have_http_status(:created)
       expect(json_body["sale_status"]).to eq("for_sale")
       expect(json_body["sort"]).to eq("price_asc")
+      expect(SavedSearch.last).to have_attributes(min_price: 300_000, max_price: 600_000)
+      expect(json_body["min_price_pence"]).to eq(30_000_000)
+      expect(json_body["max_price_pence"]).to eq(60_000_000)
     end
 
     it "validates min vs max price" do

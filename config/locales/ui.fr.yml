@@ -1,5 +1,7 @@
 fr:
   ui:
+    account:
+      confirm_email_to_view_records: "Veuillez confirmer votre adresse e-mail pour voir vos offres, visites et candidatures. Consultez votre boîte de réception ou demandez un nouvel e-mail de confirmation depuis la page de connexion."
     site_header:
       eyebrow: Plateforme immobiliere
       account_eyebrow: Connecte

@@ -22,6 +22,13 @@ module Api
             token = ApiRefreshToken.find_by_presented(presented, lock: true)
             next if token.nil?
 
+            # A locked (or deleted, which locks) account must not keep minting
+            # access tokens from a refresh token issued before the lock.
+            if token.user.access_locked?
+              token.revoke!(reason: "account_locked")
+              next
+            end
+
             token.revoke!(reason: "rotation")
 
             # Rotate: issue a new refresh token tied to the same device, plus a
@@ -57,8 +64,8 @@ module Api
 
         private
 
-        # If the presented token *was* a real one but is already revoked or
-        # expired, that's reuse — burn down all of this user's refresh tokens
+        # If the presented token *was* a real one but is already revoked,
+        # that's reuse — burn down all of this user's refresh tokens
         # and rotate their JTI to force a re-login on every device.
         def handle_potential_reuse(presented)
           return unless presented.start_with?("rt_")
@@ -66,6 +73,9 @@ module Api
           id_segment = presented.split(/[._]/, 3)[1]
           record = id_segment && ApiRefreshToken.unscoped.find_by(id: id_segment)
           return unless record
+          # An expired-but-never-used token is just stale (e.g. an idle device),
+          # not evidence of theft. Only replay of a revoked token counts.
+          return unless record.revoked_at.present?
           return unless ActiveSupport::SecurityUtils.secure_compare(
             record.token_digest,
             ApiRefreshToken.digest_for(presented.split(/[._]/, 3)[2].to_s)

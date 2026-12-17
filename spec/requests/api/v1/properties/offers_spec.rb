@@ -14,7 +14,8 @@ RSpec.describe "Api::V1::Properties::Offers", type: :request do
       expect(response).to have_http_status(:created)
       offer = Offer.last
       expect(offer.buyer_email).to eq(user.email)
-      expect(offer.amount).to eq(47_500_000)
+      # amount_pence 47,500,000 is £475,000; the model stores whole pounds.
+      expect(offer.amount).to eq(475_000)
       expect(json_body["public_reference"]).to eq(offer.public_reference)
     end
 

@@ -32,7 +32,11 @@ namespace :db do
           WHERE datname = #{quoted_db_name}
             AND pid <> pg_backend_pid()
         SQL
-      rescue PG::InsufficientPrivilege => e
+      rescue ActiveRecord::StatementInvalid => e
+        # Active Record wraps driver errors, so match on the cause rather than
+        # rescuing PG::InsufficientPrivilege directly (which never fires).
+        raise unless defined?(PG::InsufficientPrivilege) && e.cause.is_a?(PG::InsufficientPrivilege)
+
         raise <<~MSG
           Failed to terminate other Postgres sessions (insufficient privilege).
 

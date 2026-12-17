@@ -65,7 +65,11 @@ module Api
       private
 
       def current_user_appointments_scope
-        Appointment.where("lower(customer_email) = ?", current_user.email.to_s.downcase)
+        # Records are linked by email, so only a confirmed address may claim them.
+        email = current_user.verified_customer_email
+        return Appointment.none if email.blank?
+
+        Appointment.where("lower(customer_email) = ?", email)
       end
 
       def filter_by_status(scope)

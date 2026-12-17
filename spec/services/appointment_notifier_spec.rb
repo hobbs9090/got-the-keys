@@ -35,10 +35,8 @@ RSpec.describe AppointmentNotifier do
   end
 
   it "delivers the mail and records a sent notification in test" do
-    token = "mail-token"
-
     expect do
-      described_class.new(appointment, event_type: "confirmed", access_token: token).deliver
+      described_class.new(appointment, event_type: "confirmed").deliver
     end.to change(NotificationLog, :count).by(1)
 
     log = NotificationLog.last
@@ -58,7 +56,8 @@ RSpec.describe AppointmentNotifier do
     expect(delivered_mail.subject).to eq(log.subject)
     expect(delivered_mail.attachments.first.filename).to end_with(".ics")
     expect(delivered_body).to include("View or manage your appointment")
-    expect(delivered_body).to include("token=#{token}")
+    token = delivered_body[/token=([A-Za-z0-9_\-]+)/, 1]
+    expect(appointment.valid_access_token?(token)).to be(true)
   end
 
   it "supports reminder notifications" do
@@ -87,7 +86,7 @@ RSpec.describe AppointmentNotifier do
     mailer = double("mailer", status_update: failing_mail)
 
     allow(failing_mail).to receive(:deliver_now).and_raise(RuntimeError, "SMTP timeout")
-    allow(AppointmentMailer).to receive(:with).with(appointment: appointment, event_type: "confirmed", access_token: kind_of(String)).and_return(mailer)
+    allow(AppointmentMailer).to receive(:with).with(appointment: appointment, event_type: "confirmed").and_return(mailer)
 
     expect do
       described_class.new(appointment, event_type: "confirmed").deliver

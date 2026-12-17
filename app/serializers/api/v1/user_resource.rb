@@ -12,6 +12,9 @@ module Api
           {
             id:                     user.id,
             email:                  user.email,
+            # Offers, viewings and applications only appear once this is true.
+            email_confirmed:        user.confirmed?,
+            pending_email:          user.pending_reconfirmation? ? user.unconfirmed_email : nil,
             first_name:             user.first_name,
             last_name:              user.last_name,
             full_name:              user.full_name,

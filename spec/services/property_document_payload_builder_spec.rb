@@ -148,4 +148,19 @@ RSpec.describe PropertyDocumentPayloadBuilder do
     expect(payload).to include("Title: Sales brochure")
     expect(payload).to include("Property: 24 Cedar Road")
   end
+
+  describe "hero image resolution" do
+    let(:property) { FactoryBot.create(:property) }
+    let(:document) { FactoryBot.create(:property_document, property:) }
+
+    it "does not follow image names that escape the asset or upload roots" do
+      property.photos.destroy_all
+      ["../../../public/favicon.png", "/uploads/../../public/favicon.png"].each do |name|
+        property.update_columns(image_file_name: name)
+        builder = described_class.new(document:, property: property.reload)
+
+        expect(builder.send(:hero_image_path)).to be_nil
+      end
+    end
+  end
 end

@@ -10,17 +10,18 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_06_195800) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_140000) do
   create_table "admins", force: :cascade do |t|
     t.integer "consumed_timestep"
     t.datetime "created_at", precision: nil
-    t.string "email"
+    t.string "email", null: false
     t.string "encrypted_password"
     t.string "language"
     t.json "otp_backup_codes"
     t.boolean "otp_required_for_login", default: false, null: false
     t.string "otp_secret"
     t.datetime "updated_at", precision: nil
+    t.index ["email"], name: "index_admins_on_email", unique: true
   end
 
   create_table "api_refresh_tokens", force: :cascade do |t|
@@ -58,8 +59,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_06_195800) do
   end
 
   create_table "appointments", force: :cascade do |t|
-    t.string "access_token_digest", null: false
-    t.datetime "access_token_expires_at", null: false
+    t.string "access_token_digest"
+    t.datetime "access_token_expires_at"
     t.integer "admin_id"
     t.datetime "created_at", null: false
     t.string "customer_email", null: false

@@ -44,7 +44,11 @@ module Api
       private
 
       def current_user_applications_scope
-        RentalApplication.where("lower(applicant_email) = ?", current_user.email.to_s.downcase)
+        # Records are linked by email, so only a confirmed address may claim them.
+        email = current_user.verified_customer_email
+        return RentalApplication.none if email.blank?
+
+        RentalApplication.where("lower(applicant_email) = ?", email)
       end
 
       def filter_by_status(scope)

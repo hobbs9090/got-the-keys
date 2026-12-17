@@ -26,13 +26,14 @@ RSpec.describe Appointment do
         requested_time: next_booking_slot,
         notes: "Please confirm parking arrangements."
       )
-    end.to have_enqueued_job(AppointmentNotificationJob).with(kind_of(Integer), "created", kind_of(String))
+    end.to have_enqueued_job(AppointmentNotificationJob).with(kind_of(Integer), "created")
 
     expect(appointment.public_reference).to start_with("GTK-")
-    expect(appointment.access_token).to be_present
-    expect(appointment.access_token.length).to be >= 40
-    expect(appointment.access_token_digest).to eq(described_class.access_token_digest_for(appointment.access_token))
-    expect(appointment.access_token_expires_at).to be_within(1.second).of(Time.current + described_class::ACCESS_TOKEN_TTL)
+    expect(appointment.manage_token).to be_present
+    expect(appointment.manage_token).to match(/\A[A-Za-z0-9_\-]+\z/)
+    # Nothing secret is persisted for new manage links.
+    expect(appointment.access_token_digest).to be_nil
+    expect(appointment.access_token_expires_at).to be_nil
     expect(appointment.appointment_events.count).to eq(1)
     expect(appointment.appointment_events.first.event_type).to eq("created")
   end
@@ -171,12 +172,56 @@ RSpec.describe Appointment do
     expect(appointment.valid_access_token?(appointment.access_token)).to be(true)
   end
 
-  it "rejects expired customer access tokens" do
-    appointment = FactoryBot.create(:appointment, property:)
-    token = appointment.access_token
-    appointment.update!(access_token_expires_at: 1.minute.ago)
+  describe "manage links" do
+    include ActiveSupport::Testing::TimeHelpers
 
-    expect(appointment.valid_access_token?(token)).to be(false)
+    let(:appointment) do
+      FactoryBot.create(:appointment, property:, requested_time: next_booking_slot(hour: 15), scheduled_at: next_booking_slot(hour: 15))
+    end
+
+    it "keeps earlier links valid when later emails mint new ones" do
+      first = appointment.manage_token
+      appointment.update_columns(scheduled_at: appointment.scheduled_at + 2.days)
+      second = appointment.manage_token
+
+      expect(second).not_to eq(first)
+      expect(appointment.valid_access_token?(first)).to be(true)
+      expect(appointment.valid_access_token?(second)).to be(true)
+    end
+
+    it "expires a day after the viewing" do
+      token = appointment.manage_token
+
+      travel_to(appointment.scheduled_at + 23.hours)
+      expect(appointment.valid_access_token?(token)).to be(true)
+      travel_to(appointment.scheduled_at + 25.hours)
+      expect(appointment.valid_access_token?(token)).to be(false)
+    end
+
+    it "is bound to one appointment" do
+      other = FactoryBot.create(:appointment, property:, requested_time: next_booking_slot(hour: 11), scheduled_at: next_booking_slot(hour: 11))
+
+      expect(other.valid_access_token?(appointment.manage_token)).to be(false)
+    end
+
+    it "rejects tampered or blank tokens" do
+      expect(appointment.valid_access_token?("#{appointment.manage_token}x")).to be(false)
+      expect(appointment.valid_access_token?("")).to be(false)
+    end
+
+    it "still honours an unexpired legacy digest token" do
+      legacy = "legacy-token-#{SecureRandom.hex(8)}"
+      appointment.update_columns(access_token_digest: described_class.access_token_digest_for(legacy), access_token_expires_at: 1.day.from_now)
+
+      expect(appointment.valid_access_token?(legacy)).to be(true)
+    end
+
+    it "rejects an expired legacy digest token" do
+      legacy = "legacy-token-#{SecureRandom.hex(8)}"
+      appointment.update_columns(access_token_digest: described_class.access_token_digest_for(legacy), access_token_expires_at: 1.minute.ago)
+
+      expect(appointment.valid_access_token?(legacy)).to be(false)
+    end
   end
 
   it "sets the customer self-service deadline two hours before the scheduled start" do

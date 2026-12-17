@@ -12,6 +12,7 @@ module Api
       before_action :set_default_response_format
       before_action :set_request_id_header
       before_action :set_no_store_for_authenticated
+      before_action :set_vary_header
 
       private
 
@@ -29,6 +30,12 @@ module Api
         return unless current_user
 
         response.set_header("Cache-Control", "private, no-store")
+      end
+
+      # Responses are localized and differ for signed-in users, and several
+      # public endpoints are cacheable — keep shared caches from mixing them.
+      def set_vary_header
+        response.set_header("Vary", "Accept-Language, Authorization")
       end
 
       def render_resource(resource, status: :ok, **opts)

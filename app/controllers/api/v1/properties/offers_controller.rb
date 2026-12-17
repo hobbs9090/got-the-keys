@@ -35,10 +35,10 @@ module Api
 
         private
 
-        # API takes amount_pence; model amount is integer pence already.
+        # API takes amount_pence; the model stores whole pounds.
         def offer_amount_pence
           raw = params[:amount_pence].presence || params[:amount].presence
-          raw.to_s.gsub(/[,\s]/, "").to_i
+          Money.from_pence(raw).to_i
         end
 
         def api_host

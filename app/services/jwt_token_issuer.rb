@@ -38,9 +38,17 @@ class JwtTokenIssuer
 
     # Returns the decoded payload, or nil if the token is malformed/expired.
     def decode(token)
-      JWT.decode(token, secret, true, { algorithm: ALGORITHM, verify_expiration: true }).first
-    rescue JWT::DecodeError, JWT::ExpiredSignature, JWT::VerificationError
-      nil
+      decode_with_status(token).first
+    end
+
+    # Returns [payload, nil] for a valid token, or [nil, :expired | :invalid].
+    # Only genuine expiry is reported as :expired so clients refresh only then.
+    def decode_with_status(token)
+      [JWT.decode(token, secret, true, { algorithm: ALGORITHM, verify_expiration: true }).first, nil]
+    rescue JWT::ExpiredSignature
+      [nil, :expired]
+    rescue JWT::DecodeError
+      [nil, :invalid]
     end
 
     def expires_in

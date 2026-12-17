@@ -31,6 +31,22 @@ module UploadPathSafety
     false
   end
 
+  # True when relative_path lives under the folder a record owns, e.g.
+  # "12/34/abc.jpg" for segments [12, 34]. Used so a record only ever deletes
+  # files it wrote itself, never a path copied from another record.
+  def within_folder?(relative_path, *segments)
+    return false if segments.any?(&:blank?)
+
+    prefix = "#{segments.map(&:to_s).join(File::SEPARATOR)}#{File::SEPARATOR}"
+    safe_relative_path?(relative_path) && relative_path.to_s.start_with?(prefix)
+  end
+
+  # Web forms must upload files, not point a record at a file that is already
+  # stored under /uploads/ (which may belong to someone else).
+  def upload_reference?(value)
+    value.to_s.strip.start_with?("/uploads/")
+  end
+
   def descendant?(candidate, root)
     candidate == root || candidate.to_s.start_with?("#{root}#{File::SEPARATOR}")
   end

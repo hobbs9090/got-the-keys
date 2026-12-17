@@ -2,8 +2,8 @@ class FloorPlansController < ApplicationController
   include PropertyScoped
 
   before_action :set_property
-  before_action :authenticate_user_or_admin!, except: [:index]
-  before_action :authorize_property_owner_or_admin!, except: [:index]
+  before_action :authenticate_user_or_admin!
+  before_action :authorize_property_owner_or_admin!
   before_action :set_floor_plan, only: [:update, :destroy]
 
   def index
@@ -46,7 +46,7 @@ class FloorPlansController < ApplicationController
   end
 
   def floor_plan_params
-    params.require(:floor_plan).permit(:floor_plans, :floor_plan_upload, :label, :position)
+    params.require(:floor_plan).permit(:floor_plans, :floor_plan_upload, :label, :position).merge(user_submitted: true)
   end
 
   def next_position

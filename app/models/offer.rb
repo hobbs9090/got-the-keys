@@ -113,16 +113,26 @@ class Offer < ApplicationRecord
     )
   end
 
+  # Derive the listing state from the property's offers as a whole so that a
+  # change to one offer cannot regress a sale another offer completed (e.g.
+  # accepting offer B after offer A completed must not move "sold" back to
+  # "under_offer"). A sale is only unwound when the offer leaving "completed"
+  # was the one that sold it; a manually set "sold" state is left alone.
   def sync_property_progression
+    previous_status = previous_changes.fetch("status").first
+
     property.with_lock do
-      case status
-      when "accepted"
-        property.update!(listing_state: "under_offer")
-      when "completed"
-        property.update!(listing_state: "sold")
-      when "rejected", "withdrawn"
-        property.update!(listing_state: "published") if property.listing_state == "under_offer" && property.offers.where(status: "accepted").where.not(id: id).none?
-      end
+      offers = property.offers
+      target =
+        if offers.where(status: "completed").exists?
+          "sold"
+        elsif offers.where(status: "accepted").exists?
+          "under_offer" unless property.listing_state == "sold" && previous_status != "completed"
+        elsif property.listing_state == "under_offer" || (property.listing_state == "sold" && previous_status == "completed")
+          "published"
+        end
+
+      property.update!(listing_state: target) if target && property.listing_state != target
     end
   end
 

@@ -298,20 +298,22 @@ class PropertyDocumentPayloadBuilder
   def image_path_candidates(image_name)
     normalized_name = image_name.to_s.delete_prefix("/")
 
-    if normalized_name.start_with?("uploads/")
-      [public_upload_path(normalized_name)].compact
-    else
-      [Rails.root.join("app/assets/images", normalized_name)]
-    end
+    # Both branches resolve through UploadPathSafety so a stored image name
+    # such as "../../config/x.png" cannot pull arbitrary server files into a PDF.
+    candidate =
+      if normalized_name.start_with?("uploads/")
+        public_upload_path(normalized_name)
+      else
+        UploadPathSafety.confined_path(root: Rails.root.join("app/assets/images"), relative_path: normalized_name, must_exist: true)
+      end
+
+    [candidate].compact
   end
 
   def public_upload_path(normalized_name)
     root = Rails.env.test? ? Rails.root.join("tmp", "uploads") : Rails.root.join("public", "uploads")
-    relative_upload_path = normalized_name.delete_prefix("uploads/")
-    candidate = root.join(relative_upload_path)
-    return unless candidate.expand_path.to_s.start_with?(root.expand_path.to_s)
 
-    candidate
+    UploadPathSafety.confined_path(root:, relative_path: normalized_name.delete_prefix("uploads/"), must_exist: true)
   end
 
   def retina_variant_name(image_name)

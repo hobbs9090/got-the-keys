@@ -143,6 +143,7 @@ GotTheKeys::Application.routes.draw do
         delete "logout",       to: "auth/sessions#destroy"
         post   "refresh",      to: "auth/refreshes#create"
         post   "password",     to: "auth/passwords#create"
+        post   "confirmation", to: "auth/confirmations#create"
         patch  "password",     to: "auth/passwords#update"
       end
 

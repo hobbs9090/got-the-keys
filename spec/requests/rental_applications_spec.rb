@@ -3,8 +3,51 @@ require "nokogiri"
 
 RSpec.describe "Rental applications", type: :request do
   let(:property) { FactoryBot.create(:property, :for_rent, address_line_1: "8 South Parade") }
+  let(:applicant) { FactoryBot.create(:user, email: "priya@example.com") }
 
-  it "renders the public rental application form" do
+  it "asks guests to sign in before applying" do
+    get new_property_rental_application_path(property)
+
+    expect(response).to redirect_to(new_user_session_path)
+  end
+
+  it "does not accept applications on listings that are not public" do
+    property.update_columns(listing_state: "draft")
+    sign_in applicant
+
+    get new_property_rental_application_path(property)
+
+    expect(response).to redirect_to(properties_path)
+  end
+
+  describe "GET /rental_applications/:public_reference" do
+    let(:rental_application) { FactoryBot.create(:rental_application, property:, applicant_email: applicant.email) }
+
+    it "shows the application to the applicant" do
+      sign_in applicant
+
+      get rental_application_path(rental_application.public_reference)
+
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "hides the application from other signed-in users" do
+      sign_in FactoryBot.create(:user)
+
+      get rental_application_path(rental_application.public_reference)
+
+      expect(response).to redirect_to(mine_properties_path)
+    end
+
+    it "sends guests to sign in" do
+      get rental_application_path(rental_application.public_reference)
+
+      expect(response.location).to start_with(new_user_session_url)
+    end
+  end
+
+  it "renders the rental application form for signed-in users" do
+    sign_in applicant
     get new_property_rental_application_path(property)
 
     expect(response).to have_http_status(:ok)
@@ -62,7 +105,9 @@ RSpec.describe "Rental applications", type: :request do
     expect(RentalApplication.last.applicant_email).to eq(user.email)
   end
 
-  it "creates a public rental application" do
+  it "creates a rental application for a signed-in applicant" do
+    sign_in applicant
+
     expect do
       post property_rental_applications_path(property), params: {
         rental_application: {
@@ -83,6 +128,8 @@ RSpec.describe "Rental applications", type: :request do
   end
 
   it "rejects a rental application without a move-in date" do
+    sign_in applicant
+
     expect do
       post property_rental_applications_path(property), params: {
         rental_application: {

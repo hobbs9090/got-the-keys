@@ -14,7 +14,7 @@ module Api
             address:             address_for(property),
             bedrooms:            property.bedrooms,
             bathrooms:           property.bathrooms,
-            asking_price_pence:  property.asking_price.to_i,
+            asking_price_pence:  Money.to_pence(property.asking_price.to_i),
             asking_price_display: format_money(property.asking_price.to_i),
             currency:            "GBP",
             featured:            property.featured?,

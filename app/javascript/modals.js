@@ -61,7 +61,11 @@ const openModal = (modal, trigger) => {
   document.body.classList.add("site-modal-open");
   focusFirstElement(modal);
 
+  // Retry once the modal has rendered, but never pull focus back from a control the user has already
+  // reached inside the dialog, or into a modal that has since closed.
   window.setTimeout(() => {
+    if (modal.hidden || modal.contains(document.activeElement)) return;
+
     focusFirstElement(modal);
   }, 40);
 };

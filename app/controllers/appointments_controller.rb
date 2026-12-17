@@ -5,6 +5,7 @@ class AppointmentsController < ApplicationController
   before_action :set_property, only: %i[new create]
   before_action :require_authenticated_user_for_booking!, only: %i[new create]
   before_action :prevent_owner_booking!, only: %i[new create]
+  before_action :ensure_property_is_publicly_visible!, only: %i[new create]
   before_action :set_appointment, only: %i[show edit_self_service reschedule_self_service cancel_self_service]
   before_action :authorize_public_access!, only: %i[show edit_self_service reschedule_self_service cancel_self_service]
   before_action :authorize_customer_self_service!, only: %i[edit_self_service]
@@ -21,7 +22,7 @@ class AppointmentsController < ApplicationController
 
     if @appointment.save
       save_property_for_current_user!
-      redirect_to appointment_path(@appointment, token: @appointment.access_token), notice: t("ui.appointments.new.submitted_notice")
+      redirect_to appointment_path(@appointment, token: @appointment.manage_token), notice: t("ui.appointments.new.submitted_notice")
     else
       @available_slots = @property.next_available_slots(limit: BOOKING_FORM_SLOT_LIMIT)
       @recent_enquiries = @property.enquiries.recent_first.limit(3)
@@ -71,6 +72,13 @@ class AppointmentsController < ApplicationController
 
   def set_property
     @property = Property.find(params[:property_id])
+  end
+
+  def ensure_property_is_publicly_visible!
+    return if @property.publicly_visible?
+    return if current_admin.present?
+
+    redirect_to properties_path, alert: t("ui.properties.flash.not_public")
   end
 
   def set_appointment
@@ -155,7 +163,7 @@ class AppointmentsController < ApplicationController
   def appointment_owner_signed_in?
     return false unless current_user.present?
 
-    current_user.email.to_s.casecmp(@appointment.customer_email.to_s).zero? ||
+    current_user.owns_customer_email?(@appointment.customer_email) ||
       @appointment.property.user_id == current_user.id
   end
 

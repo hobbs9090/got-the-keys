@@ -1,5 +1,7 @@
 de:
   ui:
+    account:
+      confirm_email_to_view_records: "Bitte bestätigen Sie Ihre E-Mail-Adresse, um Ihre Angebote, Besichtigungen und Bewerbungen zu sehen. Prüfen Sie Ihr Postfach oder fordern Sie auf der Anmeldeseite eine neue Bestätigungs-E-Mail an."
     site_header:
       eyebrow: Immobilienplattform
       account_eyebrow: Angemeldet

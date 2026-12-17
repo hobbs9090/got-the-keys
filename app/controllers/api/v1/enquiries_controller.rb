@@ -16,7 +16,11 @@ module Api
       private
 
       def current_user_enquiries_scope
-        Enquiry.where("lower(customer_email) = ?", current_user.email.to_s.downcase)
+        # Records are linked by email, so only a confirmed address may claim them.
+        email = current_user.verified_customer_email
+        return Enquiry.none if email.blank?
+
+        Enquiry.where("lower(customer_email) = ?", email)
       end
 
       def serialize_collection(records, current_user:)

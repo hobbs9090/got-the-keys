@@ -2,6 +2,10 @@ module Api
   module V1
     module Auth
       class SessionsController < BaseController
+        def self.dummy_password_digest
+          @dummy_password_digest ||= Devise::Encryptor.digest(User, SecureRandom.hex(16))
+        end
+
         # POST /api/v1/auth/login
         def create
           return unless require_device_id!
@@ -12,6 +16,9 @@ module Api
           user = email && User.find_by("lower(email) = ?", email)
 
           if user.nil?
+            # Spend the same bcrypt time as a real check so response timing
+            # doesn't reveal which emails are registered.
+            Devise::Encryptor.compare(User, self.class.dummy_password_digest, password)
             return render_unauthenticated(
               code: "unauthenticated",
               message: I18n.t("api.errors.invalid_credentials", default: "Email or password is incorrect.")
@@ -25,8 +32,9 @@ module Api
           end
 
           unless user.valid_password?(password)
-            user.increment_failed_attempts if user.respond_to?(:increment_failed_attempts)
-            user.lock_access! if user.respond_to?(:attempts_exceeded?) && user.attempts_exceeded?
+            # Devise's #attempts_exceeded? is protected, so check the counter directly.
+            user.increment_failed_attempts
+            user.lock_access! if user.failed_attempts.to_i >= Devise.maximum_attempts
             return render_unauthenticated(
               code: "unauthenticated",
               message: I18n.t("api.errors.invalid_credentials", default: "Email or password is incorrect.")
@@ -59,6 +67,11 @@ module Api
           if presented.present?
             token = ApiRefreshToken.find_by_presented(presented)
             token&.revoke!(reason: "logout") if token && token.user_id == current_user.id
+          else
+            # Without the device's refresh token we can't tell which session is
+            # ending, and leaving it active would let it mint new access tokens
+            # after "logout". Fail safe by revoking every refresh token.
+            current_user.api_refresh_tokens.active.find_each { |t| t.revoke!(reason: "logout") }
           end
 
           # Invalidate every outstanding access token for this user.

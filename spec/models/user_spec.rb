@@ -153,7 +153,10 @@ describe "A user" do
     property = FactoryBot.create(:property)
     appointment = FactoryBot.create(:appointment, property:, customer_email: user.email)
 
-    travel_to(1.minute.from_now) { user.update!(email: "timestamp-test+new@example.com") }
+    travel_to(1.minute.from_now) do
+      user.update!(email: "timestamp-test+new@example.com")
+      user.confirm
+    end
 
     expect(appointment.reload.updated_at).to be > appointment.created_at
   end
@@ -176,12 +179,45 @@ describe "A user" do
     saved_search = FactoryBot.create(:saved_search, user:, email: user.email)
 
     user.update!(email: "zoe.bates+updated@example.com")
+    # Reconfirmable: nothing moves until the new address is confirmed.
+    expect(user.reload.email).to eq("zoe.bates@example.com")
+    expect(appointment.reload.customer_email).to eq("ZOE.BATES@EXAMPLE.COM")
+
+    user.confirm
 
     expect(appointment.reload.customer_email).to eq("zoe.bates+updated@example.com")
     expect(offer.reload.buyer_email).to eq("zoe.bates+updated@example.com")
     expect(rental_application.reload.applicant_email).to eq("zoe.bates+updated@example.com")
     expect(enquiry.reload.customer_email).to eq("zoe.bates+updated@example.com")
     expect(saved_search.reload.email).to eq("zoe.bates+updated@example.com")
+  end
+
+  describe "email confirmation gate" do
+    it "only exposes a verified customer email once confirmed" do
+      user = FactoryBot.create(:user, :unconfirmed, email: "Pending@Example.com")
+
+      expect(user.verified_customer_email).to be_nil
+      expect(user.owns_customer_email?("pending@example.com")).to be(false)
+
+      user.confirm
+
+      expect(user.verified_customer_email).to eq("pending@example.com")
+      expect(user.owns_customer_email?(" PENDING@example.com ")).to be(true)
+      expect(user.owns_customer_email?("someone-else@example.com")).to be(false)
+    end
+
+    it "lets unconfirmed users sign in" do
+      user = FactoryBot.create(:user, :unconfirmed)
+
+      expect(user).to be_active_for_authentication
+    end
+
+    it "sends confirmation instructions to self-registered users" do
+      expect {
+        FactoryBot.create(:user, :unconfirmed)
+      }.to change { ActionMailer::Base.deliveries.count }.by(1)
+      expect(ActionMailer::Base.deliveries.last.subject).to match(/confirm/i)
+    end
   end
 
 end

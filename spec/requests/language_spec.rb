@@ -23,6 +23,14 @@ RSpec.describe "Language switching", type: :request do
       expect(response.body).to include("Immobilien ansehen")
     end
 
+    it "does not leave the request locale set on the thread afterwards" do
+      get new_language_path(language: "de"), headers: { "HTTP_REFERER" => root_path }
+      get root_path
+
+      expect(response.body).to include('lang="de"')
+      expect(I18n.locale).to eq(I18n.default_locale)
+    end
+
     it "updates the signed-in user preference without requiring profile fields again" do
       user = FactoryBot.create(:user, language: "en")
 

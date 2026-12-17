@@ -1,10 +1,10 @@
 class EnquiriesController < ApplicationController
   include PropertyScoped
 
-  before_action :authenticate_user!, only: :show
   before_action :set_property, except: :show
   before_action :set_enquiry_by_reference, only: :show
-  before_action :ensure_property_is_visible!, except: :show
+  before_action :authorize_enquiry_viewer!, only: :show
+  before_action :ensure_property_is_publicly_visible!, except: :show
 
   def show
   end
@@ -17,7 +17,13 @@ class EnquiriesController < ApplicationController
     @enquiry = @property.enquiries.new(enquiry_params)
 
     if @enquiry.save
-      redirect_to enquiry_path(@enquiry.lead_reference), notice: t("ui.enquiries.flash.created")
+      # Guests cannot view the lead page (it holds contact details), so send
+      # them back to the listing instead of a sign-in wall.
+      if user_signed_in?
+        redirect_after_customer_submission(enquiry_path(@enquiry.lead_reference), notice: t("ui.enquiries.flash.created"))
+      else
+        redirect_to property_path(@property), notice: t("ui.enquiries.flash.created")
+      end
     else
       render :new, status: :unprocessable_entity
     end
@@ -26,7 +32,10 @@ class EnquiriesController < ApplicationController
   private
 
   def enquiry_params
-    params.require(:enquiry).permit(:customer_name, :customer_email, :customer_phone, :source_type, :message)
+    permitted = params.require(:enquiry).permit(:customer_name, :customer_email, :customer_phone, :source_type, :message)
+    return permitted unless current_user.present?
+
+    permitted.merge(customer_email: current_user.email)
   end
 
   def prefilled_enquiry_attributes
@@ -38,11 +47,11 @@ class EnquiriesController < ApplicationController
     }.compact
   end
 
-  def ensure_property_is_visible!
-    redirect_to properties_path, alert: t("ui.properties.flash.not_public") unless @property.publicly_visible?
-  end
-
   def set_enquiry_by_reference
     @enquiry = Enquiry.includes(:property).find_by!(lead_reference: params[:lead_reference])
+  end
+
+  def authorize_enquiry_viewer!
+    authorize_transaction_viewer!(customer_email: @enquiry.customer_email, property: @enquiry.property)
   end
 end

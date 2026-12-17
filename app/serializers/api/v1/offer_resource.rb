@@ -6,8 +6,8 @@ module Api
           {
             public_reference:   offer.public_reference,
             property:           property_summary(offer.property, current_user: current_user, host: host),
-            amount_pence:       offer.amount.to_i,
-            amount_display:     "£#{ActiveSupport::NumberHelper.number_to_delimited(offer.amount.to_i / 100)}",
+            amount_pence:       Money.to_pence(offer.amount.to_i),
+            amount_display:     "£#{ActiveSupport::NumberHelper.number_to_delimited(offer.amount.to_i)}",
             chain_position:     offer.chain_position,
             status:             offer.status,
             decision_made_at:   offer.decision_made_at&.utc&.iso8601,

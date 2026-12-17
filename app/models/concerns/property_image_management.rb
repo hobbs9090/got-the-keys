@@ -7,7 +7,7 @@ module PropertyImageManagement
   UPLOADED_IMAGE_PREFIX = "/uploads/property_images/".freeze
 
   included do
-    attr_accessor :image_upload
+    attr_accessor :image_upload, :user_submitted
 
     validates :image_file_name,
               allow_blank: true,
@@ -17,6 +17,8 @@ module PropertyImageManagement
               }
 
     validate :image_upload_is_jpeg
+    validate :image_file_name_is_safe
+    validate :image_file_name_is_not_an_upload_reference, if: :user_submitted
     after_destroy_commit :remove_uploaded_image_file
   end
 
@@ -54,6 +56,23 @@ module PropertyImageManagement
     errors.add(:image_upload, I18n.t("ui.properties.validation.image_upload", default: "must be a JPG or JPEG image"))
   end
 
+  def image_file_name_is_safe
+    value = image_file_name.to_s
+    return if value.blank?
+
+    relative_path = uploaded_property_image_path?(value) ? value.delete_prefix(UPLOADED_IMAGE_PREFIX) : value
+    return if UploadPathSafety.safe_relative_path?(relative_path)
+
+    errors.add(:image_file_name, :invalid)
+  end
+
+  def image_file_name_is_not_an_upload_reference
+    return unless will_save_change_to_image_file_name?
+    return unless UploadPathSafety.upload_reference?(image_file_name)
+
+    errors.add(:image_file_name, :invalid)
+  end
+
   def image_upload_root
     if Rails.env.test?
       Rails.root.join("tmp", "uploads")
@@ -69,9 +88,12 @@ module PropertyImageManagement
   def uploaded_image_absolute_path(path)
     return if path.blank? || !uploaded_property_image_path?(path)
 
+    relative_path = path.delete_prefix(UPLOADED_IMAGE_PREFIX)
+    return unless UploadPathSafety.within_folder?(relative_path, id)
+
     UploadPathSafety.confined_path(
       root: image_upload_root.join("property_images"),
-      relative_path: path.delete_prefix(UPLOADED_IMAGE_PREFIX),
+      relative_path: relative_path,
       must_exist: true
     )
   end

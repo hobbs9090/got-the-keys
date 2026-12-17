@@ -107,6 +107,8 @@ bin/deploy_production
 
 Production deploys are manual only through the `Deploy Production` workflow dispatch. Select the branch or tag in the GitHub Actions run picker, then choose whether to reseed demo data after the deploy.
 
+The workflow refuses to deploy a commit unless the `CI` workflow has succeeded for that exact commit on a push to `main`. Merge (and let CI go green) before deploying.
+
 ## GitHub Actions Deploy Configuration
 
 Deployment coordinates are intentionally not stored in the public repository. GitHub Actions reads them from repository secrets, while the non-sensitive environment URL display uses repository variables.
@@ -125,6 +127,13 @@ Required staging repository secrets:
 - `STAGING_DEPLOY_TO`
 - `STAGING_DEPLOY_MIRROR_URL`
 - `STAGING_APP_HOST`
+
+Recommended staging repository secrets (they must match the values the staging Passenger app runs with):
+
+- `STAGING_SECRET_KEY_BASE`
+- `STAGING_DEVISE_SECRET_KEY`
+
+Without `STAGING_SECRET_KEY_BASE`, Capistrano tasks on staging (migrations, `db:seed`) fall back to `SECRET_KEY_BASE_DUMMY`, so anything they sign or encrypt is unreadable by the running app.
 
 Required production repository secrets:
 
@@ -169,6 +178,26 @@ Important expectations:
 - `PassengerRuby` should point at the deployed Ruby version
 - `/assets/*` should be served with long-lived immutable cache headers
 
+## Background Jobs (Solid Queue)
+
+Production and staging enqueue Active Job work (appointment and enquiry notifications) into Solid Queue tables in the primary database. Passenger only runs the web app, so a separate worker must run on the host.
+
+On the production host the worker is a systemd **user** service owned by the app user (`deploy`), so it needs no root access:
+
+- `~/.config/systemd/user/got-the-keys-jobs.service` runs `bin/jobs --mode async` (supervisor, dispatcher and worker in one process, ~200 MB) from `/var/www/got_the_keys/current`.
+- `~/.config/got-the-keys/production.env` (mode `600`) holds the runtime environment. It is generated from `/etc/apache2/conf-available/got-the-keys-runtime.conf`; **update it whenever a secret in that Apache file changes**, then `systemctl --user restart got-the-keys-jobs`.
+- `~/.config/systemd/user/got-the-keys-jobs-restart.path` watches `shared/tmp/restart-jobs.txt`. Deploys connect as a different SSH user, so Capistrano's `deploy:restart_jobs` task touches that file after `deploy:finished` and the path unit restarts the worker on the new release.
+- Lingering is enabled for `deploy` (`loginctl enable-linger deploy`) so the service starts at boot without a login session.
+
+Useful commands (as `deploy`):
+
+```bash
+systemctl --user status got-the-keys-jobs
+journalctl --user -u got-the-keys-jobs -n 100
+```
+
+Staging needs the same setup on its host; until then staging jobs stay queued.
+
 ## Shared Writable Paths
 
 Capistrano links and reuses paths such as:
@@ -178,8 +207,13 @@ Capistrano links and reuses paths such as:
 - `tmp/cache`
 - `tmp/sockets`
 - `storage`
+- `public/uploads` (user-uploaded photos, floor plans and resized image cache)
 - `vendor/bundle`
 - `node_modules`
+
+`public/uploads` must stay a linked directory: uploads written into a release directory disappear on the next deploy.
+
+Capistrano does not write `log/capistrano.log` when `CI` is set, because SSHKit's debug log records every exported environment value, including secrets.
 
 ## Release Checks
 

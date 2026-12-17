@@ -30,6 +30,12 @@ runtime_env = {
   "SENTRY_TRACES_SAMPLE_RATE" => ENV["SENTRY_TRACES_SAMPLE_RATE"]
 }.reject { |_key, value| value.nil? || value.empty? }
 
+# Rails 8.1 lets SECRET_KEY_BASE_DUMMY win over a real SECRET_KEY_BASE, which
+# would make migrations and seeds derive Active Record encryption, signed-id and
+# Devise keys from a throwaway per-release secret. Only fall back to the dummy
+# when no real secret is supplied (staging, until STAGING_SECRET_KEY_BASE is set).
+secret_key_env = runtime_env.key?("SECRET_KEY_BASE") ? {} : { "SECRET_KEY_BASE_DUMMY" => "1" }
+
 server ENV.fetch("DEPLOY_HOST"),
        user: ENV.fetch("DEPLOY_USER", "deploy"),
        roles: %w[app db web]
@@ -41,6 +47,5 @@ set :default_env, {
   "PATH" => "$HOME/.local/bin:$HOME/.rbenv/bin:$HOME/.rbenv/shims:/usr/local/bin:/usr/bin:/bin",
   "APP_HOST" => ENV.fetch("APP_HOST", "gotthekeys.uk"),
   "APP_DEPLOY_TARGET" => ENV.fetch("APP_DEPLOY_TARGET", "production host"),
-  "RAILS_SERVE_STATIC_FILES" => "1",
-  "SECRET_KEY_BASE_DUMMY" => "1"
-}.merge(version_env).merge(runtime_env)
+  "RAILS_SERVE_STATIC_FILES" => "1"
+}.merge(version_env).merge(secret_key_env).merge(runtime_env)

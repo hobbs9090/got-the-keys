@@ -92,14 +92,19 @@ class RentalApplication < ApplicationRecord
     )
   end
 
+  # Never move a property that is already "let" back to "let_agreed" because a
+  # different application changed status.
   def sync_property_progression
     property.with_lock do
-      case status
-      when "approved"
-        property.update!(listing_state: "let_agreed")
-      when "rejected", "withdrawn"
-        property.update!(listing_state: "published") if property.listing_state == "let_agreed" && property.rental_applications.where(status: "approved").where.not(id: id).none?
-      end
+      approved_exists = property.rental_applications.where(status: "approved").exists?
+      target =
+        if approved_exists
+          "let_agreed" unless property.listing_state == "let"
+        elsif property.listing_state == "let_agreed"
+          "published"
+        end
+
+      property.update!(listing_state: target) if target && property.listing_state != target
     end
   end
 
