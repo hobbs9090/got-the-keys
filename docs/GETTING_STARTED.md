@@ -15,7 +15,7 @@ This guide is for someone running the app locally for the first time.
 
 Install:
 
-- Ruby `3.4.7`
+- Ruby `3.4.13`
 - Bundler `2.x`
 - Node.js `22+`
 - npm
