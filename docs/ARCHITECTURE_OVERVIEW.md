@@ -14,7 +14,7 @@ GotTheKeys is a server-rendered Rails application with a deliberately simple ope
 
 ## Core Stack
 
-- Ruby `3.4.7`
+- Ruby `3.4.13`
 - Rails `8.1.3`
 - Turbo Rails
 - Foundation Sites plus app-authored SCSS

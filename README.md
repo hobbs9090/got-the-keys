@@ -19,7 +19,7 @@ The default screenshot above shows the public homepage: marketing hero, featured
 
 Prerequisites:
 
-- Ruby `3.4.7`
+- Ruby `3.4.13`
 - Bundler `2.x`
 - Node.js `22+`
 - npm
