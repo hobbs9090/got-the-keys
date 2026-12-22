@@ -54,7 +54,7 @@ fi
 
 echo "pre-push: running bundler-audit..."
 
-if ! bundle exec bundler-audit update && bundle exec bundler-audit check; then
+if ! { bundle exec bundler-audit update && bundle exec bundler-audit check; }; then
   echo "pre-push: bundler-audit failed. Push cancelled." >&2
   exit 1
 fi
