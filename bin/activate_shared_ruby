@@ -19,7 +19,7 @@ if command -v rbenv >/dev/null 2>&1; then
   export PATH="$RBENV_ROOT/bin:$RBENV_ROOT/shims:$PATH"
   eval "$(rbenv init - bash)"
 
-  if ! rbenv versions --bare | grep -qx "$SHARED_RUBY_VERSION"; then
+  if ! rbenv prefix "$SHARED_RUBY_VERSION" >/dev/null 2>&1; then
     rbenv install "$SHARED_RUBY_VERSION"
   fi
 
